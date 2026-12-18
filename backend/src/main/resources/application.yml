@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: course-qa
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:course_qa}?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&characterEncoding=UTF-8
+    username: ${DB_USERNAME:course_app}
+    password: ${DB_PASSWORD:CourseApp@2026}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  storage:
+    upload-dir: ${APP_UPLOAD_DIR:./data/uploads}
+  processing:
+    async: ${APP_PROCESSING_ASYNC:true}
+  upload:
+    max-file-size-bytes: 20971520
+  search:
+    max-results: 5
+    max-candidates: 50
+  security:
+    jwt:
+      # Development default only. In production set the JWT_SECRET environment variable to a long random value.
+      secret: ${JWT_SECRET:course-qa-development-secret-key-change-before-production-0123456789}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+
+logging:
+  level:
+    com.campus.courseqa: INFO
+    org.apache.pdfbox: WARN
+    org.apache.poi: WARN
