@@ -1,0 +1,18 @@
+CS305 Operating Systems - Process Scheduling (Lecture 6)
+
+A process is a program in execution with its own address space. A thread is the smallest unit of execution inside a process; threads of the same process share memory, open files and signals, while each thread has its own stack, program counter and register set. Switching the CPU from one process or thread to another is called a context switch and taking the context switch itself costs time because the operating system must save and restore state.
+
+The CPU scheduler selects which process in the ready queue runs next. Scheduling criteria include CPU utilisation, throughput (number of processes completed per unit time), turnaround time (completion time minus arrival time), waiting time (total time spent in the ready queue) and response time (time from submission to the first response). No single algorithm optimises every criterion; interactive systems favour low response time while batch systems favour high throughput.
+
+First Come First Served (FCFS) runs processes in arrival order. It is simple and non-preemptive, but a long process arriving first creates the convoy effect that delays every process behind it. Shortest Job First (SJF) selects the process with the smallest next CPU burst and is provably optimal for average waiting time, but the next burst length is unknown and must be estimated from past bursts using exponential averaging. Shortest Remaining Time First (SRTF) is the preemptive version of SJF: a newly arriving process preempts the running one when its remaining time is shorter.
+
+Round Robin (RR) scheduling gives every process a fixed time slice called the time quantum, usually 10 to 100 milliseconds. When the quantum expires the process is preempted and placed at the back of the ready queue. RR provides good response time and fairness, and performance depends heavily on the quantum: a very large quantum degenerates into FCFS, while a very small quantum causes excessive context switch overhead.
+
+Priority scheduling runs the process with the highest priority first, with priorities set internally (for example by deadlines or resource needs) or externally by the user. Its main problem is starvation: a low-priority process may wait indefinitely while higher-priority work keeps arriving. Aging solves starvation by gradually increasing the priority of waiting processes.
+
+A multilevel feedback queue uses several ready queues with different priorities and quantum sizes. A new process starts in the highest-priority queue; if it uses up its quantum without finishing, it is moved to a lower-priority queue. This approximates SJF for short jobs while still allowing long jobs to complete.
+
+Consider the following example. Three processes arrive at time 0 in the order P1, P2, P3 with CPU bursts of 8, 4 and 2 milliseconds.
+With FIFO or FCFS the average waiting time is (0 + 8 + 12) / 3 = 6.67 milliseconds.
+With SJF the execution order is P3, P2, P1 and the average waiting time is (0 + 2 + 6) / 3 = 2.67 milliseconds.
+With Round Robin and a time quantum of 2 milliseconds the order is P1, P2, P3, P1, P2, P1, P1, P1 and the average waiting time is 5 milliseconds.
