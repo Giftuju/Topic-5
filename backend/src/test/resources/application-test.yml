@@ -1,0 +1,28 @@
+# Test profile: runs against the dedicated `course_qa_test` database created by database/init-test.sql.
+# Integration tests COMMIT their data because MySQL InnoDB only exposes new rows to its
+# FULLTEXT index after commit. The test suite resets and re-seeds this database before every
+# test (src/test/resources/db/reset-test-data.sql), so the real `course_qa` database is untouched.
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/course_qa_test?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&characterEncoding=UTF-8
+    username: course_app
+    password: CourseApp@2026
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  storage:
+    upload-dir: ./target/test-uploads
+  processing:
+    # Processing runs in the request thread so an upload response already shows READY or FAILED.
+    async: false
+  security:
+    jwt:
+      secret: course-qa-test-secret-key-0123456789-0123456789-abcdef
+      expiration-minutes: 30
+
+logging:
+  level:
+    root: WARN
+    com.campus.courseqa: INFO
