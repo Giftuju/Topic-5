@@ -1,0 +1,341 @@
+# CourseQ — Intelligent Course Material Q&A and Knowledge Retrieval System
+
+> **Topic 5 (Advanced)** — 10-Day Intensive Individual Software Project Training
+
+CourseQ is an academic knowledge management platform for course materials. Instructors upload
+lecture notes and training documents (text-based **PDF**, **DOCX**, **TXT**, **MD**); the system
+extracts the text, splits it into searchable **knowledge chunks**, indexes them in MySQL and lets
+students ask natural-language questions or search with keywords. Students receive **prioritised
+standard FAQ answers** followed by **ranked passages with highlighted keywords and real source
+citations** (document title, PDF page number, section heading, chunk number). All searches are
+stored in a private personal **query history**, and administrators oversee users, course
+categories, courses, the document repository, FAQs and site-wide statistics.
+
+![Student search result](docs/screenshots/05-student-search-result.png)
+
+---
+
+## 1. Key Features (Topic 5)
+
+| Role | Capabilities |
+|------|--------------|
+| **Student** | Secure login; ask a natural-language question or keyword query; filter by course; read prioritised FAQ answers; inspect ranked passages with highlighted keywords and citations; download source documents; browse course materials; review / delete own query history; change own password |
+| **Instructor** | Secure login; upload documents to courses assigned to them; follow processing status (Uploaded → Processing → Ready / Failed); preview chunks; edit metadata, move between own courses, reprocess, download, delete own documents; maintain FAQs for own courses |
+| **Administrator** | Secure login; dashboard statistics and popular/unanswered queries (aggregated, anonymous); manage user accounts and roles; manage categories and courses; oversee and manage the whole document repository; maintain any FAQ including general FAQs |
+
+Core workflows implemented:
+
+1. **Document pipeline:** validate extension + real content (magic bytes) + size → store under a generated UUID name → extract text (PDFBox / Apache POI / UTF-8 readers) → normalise → chunk with overlap → store chunks with page/section/offset metadata → mark READY.
+2. **Retrieval:** question analysis (tokenise, remove stopwords, sanitise operators) → FAQ matching with strict, explainable thresholds → MySQL InnoDB FULLTEXT candidate generation → explainable Java re-ranking → highlighting → citations → history persistence with snapshots.
+3. **History resilience:** when a document, FAQ or course is later deleted, historical results stay readable through stored snapshots and are flagged "source removed".
+
+---
+
+## 2. Technology Stack
+
+| Layer | Technology | Version | Why |
+|-------|-----------|---------|-----|
+| Language | Java (Oracle JDK) | 27 | Already installed; officially supported by Spring Boot 4.2 (verified via start.spring.io metadata) |
+| Backend framework | Spring Boot (Web MVC, Security, Data JPA, Validation) | 4.2.1 | Mature, standard for the course; Spring Boot 4 renamed `spring-boot-starter-web` → `spring-boot-starter-webmvc` |
+| Build tool | Apache Maven | 3.10.3 | Installed during Day 1 setup; checksum-verified download from Maven Central |
+| Database | MySQL Community Server | 8.4.13 LTS (Homebrew) | Required by the topic; InnoDB FULLTEXT index with `MATCH … AGAINST` |
+| PDF parsing | Apache PDFBox | 3.0.8 | Text extraction page by page (real page numbers) |
+| DOCX parsing | Apache POI (`poi-ooxml`) | 6.0.1 | Paragraphs, heading styles and tables |
+| Auth tokens | JJWT | 0.13.0 | Signed JWT (HS256), BCrypt password hashing via Spring Security |
+| Frontend | Vue 3 + Vite + Element Plus + Vue Router + Pinia + Axios | Vue 3.5.47, Vite 8.4.4, Element Plus 2.14.9, Router 5.7.5, Pinia 4.1.1, Axios 1.22.0 | Required stack (Vue 3 + Element Plus) |
+| Tests | JUnit 5, Spring Boot Test, Mockito, Vitest + Vue Test Utils, Playwright-core (Chrome) | Spring Boot 4.2.1 test starters, Vitest 5.1.2 | Unit, integration, frontend and real-browser E2E tests |
+
+No optional extensions (LLM API, vector database, Elasticsearch, SQLite FTS) were added; the
+mandatory full-text retrieval system was completed first. The architecture leaves room for an
+optional LLM synthesis layer (see `docs/01-requirements/requirements-analysis.md`).
+
+---
+
+## 3. Repository Structure
+
+```
+course-qa/
+├── README.md                     ← this file
+├── .env.example                  ← optional environment overrides
+├── .gitignore
+├── database/
+│   ├── init.sql                  ← creates `course_qa`, app user, 8 tables, indexes, seed data
+│   └── init-test.sql             ← creates `course_qa_test` schema for the automated tests
+├── backend/                      ← Spring Boot 4.2.1 / Java 27 / Maven
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/campus/courseqa/
+│       │   ├── CourseQaApplication.java
+│       │   ├── config/           ← AppProperties, SecurityConfig, AsyncConfig
+│       │   ├── common/           ← ApiError, PageResponse, GlobalExceptionHandler, exceptions/
+│       │   ├── security/         ← JwtService, JwtAuthenticationFilter, UserPrincipal, CurrentUser
+│       │   ├── auth/             ← login, me, change password
+│       │   ├── user/             ← User entity, admin user management
+│       │   ├── course/           ← categories + courses
+│       │   ├── document/         ← upload, validation, processing state machine, service, controller
+│       │   ├── storage/          ← DocumentStorage (UUID names, path-traversal protection)
+│       │   ├── extraction/       ← 4 extractors, TextNormalizer, DocumentChunker
+│       │   ├── knowledge/        ← chunks, QueryAnalyzer, PassageRetriever/Ranker, HighlightService, SearchService, history
+│       │   ├── faq/              ← Faq entity, FaqMatcher, management service/controller
+│       │   └── admin/            ← dashboard statistics
+│       ├── main/resources/application.yml
+│       └── test/                 ← 112 JUnit tests + application-test.yml + reset-test-data.sql
+├── frontend/                     ← Vue 3 + Element Plus (Vite)
+│   ├── package.json
+│   ├── vite.config.js            ← dev proxy /api → http://localhost:8080
+│   ├── src/                      ← api/, stores/, router/, layouts/, components/, views/, utils/, styles/
+│   └── tests/                    ← Vitest unit tests + tests/e2e/smoke.e2e.mjs (real Chrome)
+├── samples/
+│   ├── valid/                    ← 4 demonstration course documents (PDF, DOCX, TXT, MD)
+│   ├── invalid/                  ← 8 edge-case files (empty, fake, scanned, locked, corrupted…)
+│   └── tools/GenerateSamples.java← reproducible generator for all sample files
+└── docs/
+    ├── 00-project-management/    ← development plan, environment report
+    ├── 01-requirements/          ← requirements analysis, requirement traceability matrix
+    ├── 02-design/                ← architecture, database design (ERD), workflows, UI wireframes, API spec
+    ├── 03-testing/               ← test plan and genuine results
+    ├── 04-change-requests/       ← (empty until the Day 6 change request is announced)
+    ├── 05-peer-testing/          ← (empty until Day 8 peer testing)
+    ├── 06-report/                ← AI usage log (project report compiled near submission)
+    ├── 07-defence/               ← technical understanding package: overview, code reference, 120-question bank, 16 exercises, demo script, glossary
+    ├── glossary/                 ← cumulative project technical glossary
+    └── screenshots/              ← real screenshots captured by the E2E browser test
+```
+
+---
+
+## 4. Prerequisites (verified on this MacBook Air M1, macOS 27, arm64)
+
+| Tool | Version used | Check command |
+|------|--------------|---------------|
+| Oracle JDK | 27 (`/Library/Java/JavaVirtualMachines/jdk-27.jdk`) | `java -version` |
+| Apache Maven | 3.10.3 (`~/tools/apache-maven-3.10.3`, symlinked in `/opt/homebrew/bin/mvn`) | `mvn -version` |
+| MySQL Server | 8.4.13 LTS (`brew services start mysql@8.4`) | `mysql --version` |
+| Node.js / npm | 26.15.1 / 11.21.3 | `node -v && npm -v` |
+| Google Chrome | installed in `/Applications` (used only by the optional E2E test) | — |
+
+If `mysql` is not found in your shell, add `/opt/homebrew/opt/mysql@8.4/bin` to `PATH`
+(already added to `~/.zprofile` on this machine).
+
+---
+
+## 5. Reproducible Setup
+
+Run all commands from the `course-qa/` project root.
+
+### Step 1 — Start MySQL
+
+```bash
+brew services start mysql@8.4
+mysql -u root -e "SELECT VERSION();"
+```
+
+### Step 2 — Initialise the databases
+
+```bash
+# Main database: drops & recreates `course_qa`, creates app user `course_app`, tables, seed data
+mysql -u root < database/init.sql
+
+# Test database schema (needed only for the automated tests)
+mysql -u root < database/init-test.sql
+```
+
+> ⚠️ `database/init.sql` **deletes and recreates** the `course_qa` database. Re-running it resets
+> the system to the seeded demonstration state.
+
+### Step 3 — Start the backend (terminal 1)
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+Starts on **http://localhost:8080** after ~3 seconds. Uploaded files are stored in
+`backend/data/uploads/`. Hibernate runs with `ddl-auto: validate`, so a schema mismatch fails fast.
+
+### Step 4 — Start the frontend (terminal 2)
+
+```bash
+cd frontend
+npm install        # first time only
+npm run dev
+```
+
+Open **http://localhost:5173** in a browser. The Vite dev server proxies `/api` to port 8080.
+
+### Step 5 — Explore
+
+1. Sign in as `instructor1` → **My Documents** → **Upload document** → choose one of the files in
+   `samples/valid/` → watch the status change to **Ready**.
+2. Sign out, sign in as `student1` → ask *"What is database normalization?"* → see the prioritised
+   FAQ answer followed by cited, highlighted passages.
+3. Try **My History**, the **Course Materials** page, and finally sign in as `admin` for the
+   dashboard, users, categories, courses, repository and FAQ management.
+
+---
+
+## 6. Sample Test Accounts
+
+All passwords are stored as BCrypt hashes in the database (plain text shown only for the demo).
+
+| Username | Password | Role | Notes |
+|----------|----------|------|-------|
+| `admin` | `Admin@123` | ADMIN | Full administration |
+| `instructor1` | `Instructor@123` | INSTRUCTOR | Owns **CS301 Database Systems**, **SE302 Software Engineering** |
+| `instructor2` | `Instructor@123` | INSTRUCTOR | Owns **CS305 Operating Systems**, **DS310 Introduction to Data Science** |
+| `student1` | `Student@123` | STUDENT | Chidi Okeke |
+| `student2` | `Student@123` | STUDENT | Amaka Eze (use to verify history isolation) |
+
+Seeded categories: Computer Science, Software Engineering, Data Science. Seeded FAQs: 5 (four
+course FAQs + one general). Seeded accounts use IDs 1–5; new rows start at 100+.
+
+---
+
+## 7. Sample Course Documents
+
+| File | Format | Content | What to demonstrate |
+|------|--------|---------|---------------------|
+| `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` | PDF (3 pages, text) | Normalisation, keys, SQL, indexes, ACID, transactions | Page-number citations, 1NF/2NF/3NF, deadlock |
+| `samples/valid/SE302_Software_Testing_and_Agile.docx` | DOCX | Verification vs validation, TDD, Agile, Git, estimation + table | Heading-based section citations, table extraction |
+| `samples/valid/CS305_Process_Scheduling_Notes.txt` | TXT | Processes, scheduling criteria, FCFS/SJF/SRTF/RR, examples | Plain text paragraphs, "round robin time quantum" |
+| `samples/valid/DS310_Hashing_and_Hash_Tables.md` | MD | Hash functions, collision resolution, load factor, code block | Markdown headings become section titles, inline markup stripped |
+| `samples/invalid/empty.txt` | invalid | 0 bytes | 400 `EMPTY_FILE` |
+| `samples/invalid/fake_document.pdf` / `.docx` | invalid | Text renamed with document extension | 400 `INVALID_FILE_CONTENT` (magic-byte check) |
+| `samples/invalid/unsupported_format.rtf` | invalid | RTF | 400 `INVALID_FILE_TYPE` |
+| `samples/invalid/binary_as_text.txt` | invalid | NUL bytes inside `.txt` | 400 `INVALID_FILE_CONTENT` |
+| `samples/invalid/blank_scanned_page.pdf` | invalid | Valid PDF with one empty page | Uploaded, then **FAILED**: "scanned image; OCR is not supported" |
+| `samples/invalid/password_protected.pdf` | invalid | Encrypted PDF | Uploaded, then **FAILED**: "password-protected" |
+| `samples/invalid/broken_word_package.docx` | invalid | ZIP with the two expected entries but broken XML | Passes upload validation, then **FAILED**: "corrupted or unreadable" |
+
+Regenerate them at any time (from the project root):
+
+```bash
+mvn -q -f backend/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/courseqa-cp.txt
+java -cp "$(cat /tmp/courseqa-cp.txt)" samples/tools/GenerateSamples.java
+```
+
+`GenerateSamples.java` creates the four valid documents and six of the invalid ones; the other
+two invalid files (`broken_word_package.docx`, `binary_as_text.txt`) are already committed and
+documented in the testing docs.
+
+---
+
+## 8. Running the Tests
+
+| Suite | Command | Result on 18 Dec 2026 |
+|-------|---------|------------------------|
+| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **112 tests, 0 failures** (15 test classes) |
+| Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **12 tests, 0 failures** (3 files) |
+| Browser end-to-end (real Chrome via Playwright-core) | `cd frontend && npm run test:e2e` | **14 checks passed**, 8 screenshots saved to `docs/screenshots/` |
+| Manual API edge-case checks (curl) | see `docs/03-testing/test-plan-and-results.md` | all recorded as executed |
+
+Requirements for the automated tests:
+
+* MySQL running and both `database/init.sql` **and** `database/init-test.sql` executed.
+* Backend tests use the dedicated `course_qa_test` database (profile `test`). Before every test
+  the suite resets that database from `backend/src/test/resources/db/reset-test-data.sql`, so the
+  main `course_qa` database is never modified.
+* Why committed data? MySQL InnoDB only exposes newly inserted rows to its FULLTEXT index after
+  the writing transaction **commits** — a real database behaviour discovered during testing
+  (see `docs/06-report/ai-usage-log.md`).
+* The E2E test expects a freshly initialised `course_qa` database (run `init.sql`) plus both
+  servers running (sections 5.3 and 5.4). It uploads the four valid sample documents and performs
+  searches/history actions through the real UI. On a non-macOS machine set `CHROME_PATH`.
+
+---
+
+## 9. Configuration
+
+All settings have development defaults in `backend/src/main/resources/application.yml`; override
+them with environment variables (see `.env.example`):
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | `localhost`, `3306`, `course_qa` | MySQL location |
+| `DB_USERNAME`, `DB_PASSWORD` | `course_app`, `CourseApp@2026` | Least-privilege application user (DML only) |
+| `APP_UPLOAD_DIR` | `./data/uploads` | Where uploaded files are stored |
+| `APP_PROCESSING_ASYNC` | `true` | Background processing; `false` = process inside the upload request |
+| `JWT_SECRET` | dev-only default (≥ 32 bytes) | **Replace outside local development** |
+| `JWT_EXPIRATION_MINUTES` | `120` | Token lifetime |
+| `SERVER_PORT` | `8080` | Backend HTTP port |
+
+Upload limit: 20 MB (`spring.servlet.multipart.max-file-size` and `app.upload.max-file-size-bytes`).
+Retrieval settings: `app.search.max-results` (5 passages), `app.search.max-candidates` (50).
+
+---
+
+## 10. API Overview
+
+Base URL `/api`. All endpoints except `POST /api/auth/login` require `Authorization: Bearer <jwt>`.
+Errors always use the same JSON shape: `{ timestamp, status, error, code, message, path, fieldErrors }`.
+
+| Method & path | Roles | Purpose |
+|---------------|-------|---------|
+| `POST /api/auth/login` | public | Sign in, receive JWT + user info |
+| `GET /api/auth/me`, `PUT /api/auth/me/password` | any | Own profile / change password |
+| `GET /api/categories` | any | List categories |
+| `POST/PUT/DELETE /api/categories[/{id}]` | ADMIN | Category management |
+| `GET /api/courses`, `GET /api/courses/{id}` | any | Course catalogue (filter `categoryId`, `instructorId`) |
+| `GET /api/courses/mine` | INSTRUCTOR | Courses assigned to the signed-in instructor |
+| `POST/PUT/DELETE /api/courses[/{id}]` | ADMIN | Course management |
+| `POST /api/documents` (multipart: `file`, `courseId`, optional `title`, `description`) | INSTRUCTOR, ADMIN | Upload + validate + schedule processing |
+| `GET /api/documents?courseId=&status=&q=` | INSTRUCTOR (own), ADMIN (all) | Management list |
+| `GET /api/documents/course/{courseId}` | any | READY documents of one course |
+| `GET /api/documents/{id}` | any (READY) / owner, ADMIN (all states) | Metadata |
+| `PUT /api/documents/{id}` | owner, ADMIN | Edit title/description, move between own courses |
+| `DELETE /api/documents/{id}` | owner, ADMIN | Delete document, chunks and stored file |
+| `POST /api/documents/{id}/reprocess` | owner, ADMIN | Re-run extraction/chunking |
+| `GET /api/documents/{id}/chunks?page=&size=` | owner, ADMIN | Chunk preview (processing info) |
+| `GET /api/documents/{id}/download` | any (READY) / owner, ADMIN | Download original file |
+| `POST /api/search` `{ query, courseId? }` | any | FAQ + passage retrieval, recorded in history |
+| `GET /api/faqs?courseId=&documentId=` | any | Active FAQs |
+| `GET /api/faqs/manage`, `POST /api/faqs`, `PUT/DELETE /api/faqs/{id}` | INSTRUCTOR (own courses/own FAQs), ADMIN (all) | FAQ maintenance |
+| `GET /api/history?page=&size=`, `GET/DELETE /api/history/{id}` | owner only | Personal query history |
+| `GET /api/admin/stats` | ADMIN | Dashboard statistics + popular/unanswered queries |
+| `GET/POST /api/admin/users`, `PUT/DELETE /api/admin/users/{id}`, `PUT /api/admin/users/{id}/password` | ADMIN | User & role management |
+
+Full request/response details: `docs/02-design/api-specification.md`.
+
+---
+
+## 11. Security Summary
+
+* **Passwords:** BCrypt (strength 10) via `BCryptPasswordEncoder`; policy = 8–72 chars with upper, lower, digit, special.
+* **Authentication:** stateless JWT (HS256, ≥ 256-bit secret, 120 min default); the filter reloads the user from the database on every request so role changes and disabled accounts apply immediately.
+* **Authorization:** `@PreAuthorize` role checks on controllers **plus** ownership checks in services (document owner / course instructor / FAQ scope / history owner). Students never see non-READY documents.
+* **Uploads:** extension whitelist, magic-byte and ZIP-structure validation, strict UTF-8 check, 20 MB cap, generated UUID filenames, path-traversal guard (`resolveSafely`), original filename never used on disk.
+* **Injection/XSS:** JPA parameter binding and alphanumeric-only tokenisation for the FULLTEXT boolean query; highlighting is returned as offsets and rendered with Vue text interpolation (no `v-html`).
+* **Errors:** global `@RestControllerAdvice` returns consistent safe messages; stack traces and SQL never reach the client.
+* **Database:** least-privilege `course_app` user (SELECT/INSERT/UPDATE/DELETE only), FK constraints, CHECK constraints, unique keys, `ON DELETE SET NULL` snapshots for history.
+* **Secrets:** environment variables with development defaults; `.env` files ignored by Git.
+
+---
+
+## 12. Known Limitations & Optional Extensions
+
+* No OCR: scanned/image-only PDFs end in the FAILED state with a clear message.
+* Exact-term retrieval: MySQL InnoDB FULLTEXT has no English stemmer; prefix wildcards (`normaliz*`) compensate for inflections but synonyms rely on FAQ keywords. An optional LLM synthesis layer (RAG) could be added later using the retrieved passages as grounded context; the application stays fully functional without it.
+* Document processing is single-node local file storage (as required); no distributed storage.
+* DOCX page numbers are not invented — only heading-based section titles are recorded; PDF page numbers are real.
+* Full Element Plus is imported globally (larger JS bundle, acceptable for a campus LAN deployment).
+
+---
+
+## 13. Documentation Index
+
+| Document | Path |
+|----------|------|
+| Requirements analysis (official vs engineering decisions) | `docs/01-requirements/requirements-analysis.md` |
+| Requirement traceability matrix | `docs/01-requirements/requirement-traceability-matrix.md` |
+| Development plan & honest status / recovery plan | `docs/00-project-management/development-plan.md` |
+| Environment verification report | `docs/00-project-management/environment-report.md` |
+| System architecture | `docs/02-design/system-architecture.md` |
+| Database design & ERD | `docs/02-design/database-design.md` |
+| Core business workflows & state diagrams | `docs/02-design/workflows.md` |
+| UI wireframes | `docs/02-design/ui-wireframes.md` |
+| API specification | `docs/02-design/api-specification.md` |
+| Test plan, cases and genuine results | `docs/03-testing/test-plan-and-results.md` |
+| AI usage log (honest) | `docs/06-report/ai-usage-log.md` |
+| Project technical glossary | `docs/glossary/project-technical-glossary.md` |
+| **Technical understanding package (progress presentation, code walkthrough, Q&A bank, exercises, demo script)** | `docs/07-defence/README.md` |
+| Screenshots captured by the E2E test | `docs/screenshots/` |
