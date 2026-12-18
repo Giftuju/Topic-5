@@ -1,0 +1,326 @@
+# 16. Practical Coding Exercises Based on the Actual CourseQ Source Code
+
+Do each exercise yourself in IntelliJ IDEA or VS Code **before** reading the "Reference solution".
+After every change run the relevant tests and restart the backend. Exercises 1–10 are small
+(5–20 minutes), 11–14 touch the frontend or tests, 15–16 are full-stack/live drills.
+
+> Tip: make one commit per exercise once Git is configured — a perfect practice for the final defence.
+
+---
+
+## Exercise 1 — Return 8 passages instead of 5
+
+**Goal:** change the number of ranked passages per search.
+**Where:** `backend/src/main/resources/application.yml` → `app.search.max-results`.
+**Steps:** set `max-results: 8`; restart the backend; search "round robin time quantum" as `student1`;
+count the `.passage-card` elements (8, or fewer if fewer candidates exist).
+**Verify:** also check `app.search.max-candidates` (50) is still ≥ 8.
+**Reference solution:**
+```yaml
+app:
+  search:
+    max-results: 8
+```
+No Java change needed: `AppProperties.Search.maxResults` is injected into `PassageRetriever`, which
+passes it to `PassageRanker.rank(candidates, analysis, maxResults)`. Update the comment in
+`docs/02-design/api-specification.md`/README if you want docs to stay in sync.
+**You learn:** externalised configuration and its flow into `PassageRanker`.
+
+---
+
+## Exercise 2 — Change chunk size and overlap
+
+**Goal:** produce smaller chunks (e.g. 900 characters max, 150 overlap) and observe the effect.
+**Where:** `backend/src/main/java/.../extraction/DocumentChunker.java` (`MAX_CHARS`, `OVERLAP_CHARS`).
+**Steps:** change constants to 900 / 150; run `mvn test -Dtest=DocumentChunkerTest` — some assertions
+still hold (≤ MAX_CHARS, overlap) but any hard-coded expectations about chunk counts may need review;
+restart the backend; open *My Documents* → **Reprocess** one document; compare `chunkCount` before/after
+and click **Chunks**.
+**Verify:** `mvn test` (all 112 should pass — chunker tests use the constants), E2E still passes.
+**Reference solution:**
+```java
+public static final int MAX_CHARS = 900;
+public static final int OVERLAP_CHARS = 150;
+```
+**You learn:** the chunker constants are the single knob for passage granularity; reprocessing makes
+the change effective for existing documents.
+
+---
+
+## Exercise 3 — Change the ranking weights
+
+**Goal:** make term coverage more important than MySQL's raw score.
+**Where:** `knowledge/PassageRanker.java` constants.
+**Steps:** change the four constants to `WEIGHT_FULL_TEXT = 0.20`, `WEIGHT_COVERAGE = 0.50`,
+`WEIGHT_PHRASE = 0.15`, `WEIGHT_SECTION = 0.15` (sum still 1.00). Run
+`mvn test -Dtest=PassageRankerTest`: three expected numbers change and you must recompute them by hand:
+* Row 1 "Database normalization removes redundancy." (ft 1, coverage 1, phrase 1, section 0):
+  100 × (0.20 + 0.50 + 0.15 + 0) = **85.0**
+* Row 2 "A database stores tables." section "Normalization" (ft 0.5, coverage 0.5, phrase 0, section 0.5):
+  100 × (0.10 + 0.25 + 0 + 0.075) = **42.5**
+* LIKE fallback "AI systems learn from data." (coverage 1, phrase 1, section 0; rescaled by
+  0.50 + 0.15 + 0.15 = 0.80): 100 × (0.50 + 0.15) / 0.80 = **81.25**
+**Reference solution:** update the constants and the three assertions in `PassageRankerTest`
+(`85.0`, `42.5`, `81.25`); `mvn test` → 112 pass. Restart the backend and hover a relevance tag to see
+the tooltip still matches the same components.
+**You learn:** the formula is centralised in four constants, every weight change has a visible effect
+on the breakdown tooltip, and tests guard the documented behaviour.
+
+---
+
+## Exercise 4 — Return 5 FAQ matches instead of 3
+
+**Where:** `faq/FaqMatcher.java` `MAX_MATCHES = 3`.
+**Steps:** change to 5; update `FaqMatcherTest.returnsAtMostThreeMatchesSortedByScore` to create 6 FAQs
+and assert 5 results; run tests.
+**Reference solution:** `private static final int MAX_MATCHES = 5;` and rename/adapt the test to
+`returnsAtMostFiveMatches`. Also `FaqService`/`SearchService` need no change (`faqMatches` is a list).
+
+---
+
+## Exercise 5 — Stricter password rule (minimum 10 characters)
+
+**Where:** `user/PasswordPolicy.java` (`REGEX` and `MESSAGE`).
+**Steps:** change `{8,72}` to `{10,72}` and update the message to "10-72 characters…". Check
+`UserDtos.CreateUserRequest`/`ResetPasswordRequest` and `AuthDtos.ChangePasswordRequest` use
+`PasswordPolicy.REGEX` (they do). Run `mvn test` — tests use `NewUser@123` (10 chars), `NewPass@123`
+(10), `ResetPass@123` (12) so they should still pass; add a test that a 9-char password fails.
+Also frontend hint text in `ProfileView.vue` (`pattern` regex) and `FaqManagement`/`UsersView`
+labels mention 8–72 — update them to 10–72.
+**Reference solution:**
+```java
+public static final String REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{10,72}$";
+public static final String MESSAGE = "Password must be 10-72 characters and include an uppercase letter, a lowercase letter, a digit and a special character";
+```
+**You learn:** one constant is shared by every password DTO; UI text must be kept consistent.
+
+---
+
+## Exercise 6 — Reduce the upload limit to 10 MB
+
+**Where:** `application.yml` (`spring.servlet.multipart.max-file-size`, `max-request-size`,
+`app.upload.max-file-size-bytes`) and `AppProperties.Upload` default.
+**Steps:** set `max-file-size: 10MB`, `max-request-size: 11MB`, `max-file-size-bytes: 10485760`.
+Create a 12 MB text file: `mkfile 12m /tmp/big.txt`; upload it → expect 413 `FILE_TOO_LARGE`
+("The uploaded file exceeds the 10 MB size limit" — the message is computed from
+`maxFileSizeBytes / (1024*1024)` in `GlobalExceptionHandler`). Run `mvn test` (the `FileValidatorTest`
+sets its own small limit, unaffected).
+**Reference solution:** the three YAML values plus `AppProperties.Upload` default
+`private long maxFileSizeBytes = 10L * 1024 * 1024;`.
+**You learn:** two layers enforce the limit (Spring multipart parser and the explicit `FileValidator` check).
+
+---
+
+## Exercise 7 — Add a stopword
+
+**Where:** `knowledge/QueryAnalyzer.java` `STOPWORDS`.
+**Steps:** add `"overview"` to the set; add a test in `QueryAnalyzerTest`:
+`analyzer.analyze("overview of hashing").terms()` equals `[hashing]`; run `mvn test -Dtest=QueryAnalyzerTest`.
+**Reference solution:** add `"overview"` to the `Set.of(...)` (mind the commas) and the test:
+```java
+@Test
+void removesNewlyAddedStopword() {
+    assertEquals(List.of("hashing"), analyzer.analyze("overview of hashing").terms());
+}
+```
+**You learn:** stopwords are plain configuration inside the analyzer; FAQ matching uses the same
+`contentTerms` method so FAQ questions are filtered identically.
+
+---
+
+## Exercise 8 — New endpoint: course statistics
+
+**Goal:** `GET /api/courses/{id}/stats` → `{ courseId, code, name, documents, readyDocuments, faqs }`.
+**Where:** `course/CourseDtos.java`, `course/CourseService.java`, `course/CourseController.java`.
+**Reference solution:**
+```java
+// CourseDtos.java — add inside the class
+public record CourseStatsResponse(Long courseId, String code, String name,
+                                  long documents, long readyDocuments, long faqs) {}
+```
+```java
+// CourseService.java — add method (faqRepository is already injected)
+@Transactional(readOnly = true)
+public CourseStatsResponse stats(Long id) {
+    Course course = findWithDetails(id);
+    return new CourseStatsResponse(course.getId(), course.getCode(), course.getName(),
+            documentRepository.countByCourseId(id),
+            documentRepository.countByCourseIdAndStatus(id, DocumentStatus.READY),
+            faqRepository.countByCourseId(id));
+}
+```
+```java
+// CourseController.java — add method
+@GetMapping("/{id}/stats")
+public CourseDtos.CourseStatsResponse stats(@PathVariable Long id) {
+    return courseService.stats(id);
+}
+```
+**Verify:** `cd backend && mvn test`; `curl http://localhost:8080/api/courses/1/stats -H "Authorization: Bearer <token>"`
+→ `{"courseId":1,"code":"CS301","name":"Database Systems","documents":1,"readyDocuments":1,"faqs":3}` (after uploading the PDF; values depend on data).
+**You learn:** controller → service → repositories, DTO record, any authenticated role because no
+`@PreAuthorize` is present.
+
+---
+
+## Exercise 9 — Let the course's instructor manage documents uploaded by an admin
+
+**Goal:** ownership rule change: an instructor may also manage a document if the document's course is
+assigned to them.
+**Where:** `document/DocumentService.java` `requireManageAccess(...)`.
+**Reference solution:**
+```java
+private static void requireManageAccess(CourseDocument document, UserPrincipal principal) {
+    if (principal.getRole() == Role.ADMIN) {
+        return;
+    }
+    if (principal.getRole() == Role.INSTRUCTOR) {
+        boolean uploader = Objects.equals(document.getUploadedBy().getId(), principal.getId());
+        boolean courseOwner = Objects.equals(document.getCourse().getInstructor().getId(), principal.getId());
+        if (uploader || courseOwner) {
+            return;
+        }
+    }
+    throw new ForbiddenException("You can only manage documents that you uploaded");
+}
+```
+**Verify:** add an integration test: admin uploads a TXT to course 1; instructor1 edits it → 200;
+instructor2 edits it → 403. Existing tests still pass because instructor2 is not course 1's owner.
+**You learn:** "ownership" is a business rule you define and test — and you see that `document.getCourse()`
+is loaded because the repository uses `JOIN FETCH d.course`.
+
+---
+
+## Exercise 10 — Validation: FAQ question must be at least 10 characters
+
+**Where:** `faq/FaqDtos.java` `FaqRequest.question`.
+**Reference solution:** change `@Size(max = 500, …)` to
+`@Size(min = 10, max = 500, message = "Question must be 10-500 characters")`.
+**Verify:** `mvn test` (seed questions are longer; `FaqIntegrationTest` uses "Q?" in negative tests
+expecting 403/400 — the invalid-question case still returns 400 `VALIDATION_FAILED`, check the test
+name/message), then `curl -X POST /api/faqs` with `"question":"Short?"` → 400 with `fieldErrors.question`.
+**You learn:** Bean Validation messages flow into `GlobalExceptionHandler` → frontend `errorMessage`.
+Also update the frontend dialog label if you want consistent hints (`FaqManagement.vue`).
+
+---
+
+## Exercise 11 — Backend test: reject a punctuation-only query
+
+**Where:** `src/test/java/com/campus/courseqa/knowledge/QueryAnalyzerTest.java`.
+**Reference solution:**
+```java
+@Test
+void rejectsQueryWithOnlyPunctuation() {
+    BadRequestException ex = assertThrows(BadRequestException.class,
+            () -> analyzer.analyze("!!! ??? *** ---"));
+    assertEquals("NO_SEARCHABLE_TERMS", ex.getCode());
+}
+```
+**Verify:** `mvn test -Dtest=QueryAnalyzerTest` → 9 tests pass.
+**You learn:** how the existing `NO_SEARCHABLE_TERMS` path handles symbols (regex finds no tokens).
+
+---
+
+## Exercise 12 — Frontend citation format: "p. 2" instead of "Page 2"
+
+**Where:** `frontend/src/utils/format.js` `citationText` and `frontend/tests/format.spec.js`.
+**Reference solution:** in `citationText`, change `Page ${passage.pageStart}` to
+`p. ${passage.pageStart}` and `Pages ${pageStart}–${pageEnd}` to `pp. ${pageStart}–${pageEnd}`;
+update the two expectations in `tests/format.spec.js` (`'p. 2 · Chunk 4'`, `'pp. 2–4 · Normalization · Chunk 2'`).
+**Verify:** `cd frontend && npm test` → 12 pass; reload the search page and look at a PDF result.
+**You learn:** presentation strings are isolated in pure functions with unit tests.
+
+---
+
+## Exercise 13 — Admin stats: top 5 popular queries instead of 10
+
+**Where:** `admin/AdminStatsService.java` `TOP_QUERY_LIMIT = 10`.
+**Steps:** change to 5; add/verify via an integration test that inserts 6 different queries as
+student1 and asserts `topQueries.length == 5` in `GET /api/admin/stats` (in
+`AdminManagementIntegrationTest`). Run `mvn test -Dtest=AdminManagementIntegrationTest`.
+**Reference solution:** `private static final int TOP_QUERY_LIMIT = 5;` and a test performing six
+searches with different queries then expecting `jsonPath("$.topQueries", hasSize(5))`.
+**You learn:** a JPQL constructor-expression query with `Pageable` limits the result.
+
+---
+
+## Exercise 14 — Frontend component test: `PassageCard` shows the "source removed" tag
+
+**Where:** new file `frontend/tests/PassageCard.spec.js`.
+**Reference solution (idea):**
+```js
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import PassageCard from '../src/components/PassageCard.vue'
+
+describe('PassageCard', () => {
+  it('marks removed source documents and hides the download button', () => {
+    const wrapper = mount(PassageCard, {
+      props: {
+        passage: {
+          rank: 1, documentId: null, documentTitle: 'Old Notes', courseCode: 'CS301',
+          sectionTitle: null, pageStart: 2, pageEnd: 2, chunkIndex: 1,
+          content: 'Database normalization removes redundancy.', highlights: [],
+          matchedTerms: ['database'], score: 90, breakdown: null, sourceAvailable: false
+        }
+      },
+      global: { stubs: { 'el-tag': true, 'el-tooltip': true, 'el-button': true } }
+    })
+    expect(wrapper.text()).toContain('Source document removed')
+    expect(wrapper.findComponent({ name: 'ElButton' }).exists()).toBe(false)
+  })
+})
+```
+(Element Plus components can be stubbed with `global.stubs` to keep the test light; adjust to what
+renders in your setup.) Run `npm test`.
+**You learn:** how to test a presentational component with props and Element Plus stubs.
+
+---
+
+## Exercise 15 — Full-stack feature: "Clear my history"
+
+**Goal:** a button on *My History* that deletes **all** of the signed-in user's history entries.
+**Hints (implement yourself first):**
+* Backend: `QueryHistoryRepository` — add `@Modifying @Query("DELETE FROM QueryHistory h WHERE h.user.id = :userId") int deleteAllByUserId(Long userId)`; `HistoryService.clearMine()` (`@Transactional`, uses `currentUser.id()`); `HistoryController` `@DeleteMapping` returning 204.
+* Frontend: `historyApi.clearAll = () => http.delete('/history')`; in `HistoryView.vue` a danger button with `ElMessageBox.confirm` then `historyApi.clearAll()`, reload and reset `page = 1`.
+* Tests: integration test — student1 searches twice, `DELETE /api/history` → 204, list empty, student2's history unaffected.
+**Reference solution sketch:**
+```java
+// HistoryService
+@Transactional
+public void clearMine() {
+    historyRepository.deleteAllByUserId(currentUser.id());   // passages removed by ON DELETE CASCADE
+}
+// HistoryController
+@DeleteMapping
+public ResponseEntity<Void> clearMine() {
+    historyService.clearMine();
+    return ResponseEntity.noContent().build();
+}
+```
+Note: bulk delete `DELETE FROM QueryHistory` triggers the database `ON DELETE CASCADE` for
+`query_result_passages`. **You learn:** a complete vertical slice through every layer.
+**Warning:** never accept a `userId` from the client — always use `currentUser.id()`.
+
+---
+
+## Exercise 16 — Live micro-modification drill (defence practice)
+
+Practise these quick edits with a stopwatch (target ≤ 2 minutes each):
+
+1. **Token lifetime:** start the backend with
+   `JWT_EXPIRATION_MINUTES=5 mvn spring-boot:run`; login; decode the JWT payload (base64url of the
+   middle part) and confirm `exp − iat = 300`. Say which class reads the property (`JwtService`,
+   `AppProperties.Security.Jwt`).
+2. **Result count:** edit `app.search.max-results: 3` in `application.yml`, restart, search
+   "round robin time quantum" → 3 passages; explain the call chain
+   `PassageRetriever.retrieve → PassageRanker.rank(…, maxResults)`.
+3. **Error message text:** change the message in `QueryAnalyzer` for `EMPTY_QUERY` to
+   `"Please type a question"`; send `POST /api/search {"query":""}` — Bean Validation (`@NotBlank`)
+   answers first (`VALIDATION_FAILED`), so to see your change send `{"query":"   "}`… which is also
+   blank for `@NotBlank`; instead test a stopword-only query message (`NO_SEARCHABLE_TERMS`) to prove
+   you understand which validation layer fires first. **Lesson:** `@NotBlank` runs before the service.
+4. **Chunk size:** set `DocumentChunker.MAX_CHARS = 600`, reprocess the Markdown sample, observe
+   more chunks in the drawer, then revert the constant and reprocess again.
+
+**You learn:** confidence that you can change the real system live and explain every step.
