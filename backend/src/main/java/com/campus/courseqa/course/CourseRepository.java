@@ -26,5 +26,5 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     long countByCategoryId(Long categoryId);
 
-    boolean existsByInstructorId(Long instructorId);
+    long countByInstructorId(Long instructorId);
 }

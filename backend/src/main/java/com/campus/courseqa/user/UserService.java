@@ -115,8 +115,7 @@ public class UserService {
         if (user.getId().equals(currentUser.id())) {
             throw new BadRequestException("You cannot delete your own account");
         }
-        long courseCount = courseRepository.findAllWithDetails().stream()
-                .filter(course -> course.getInstructor().getId().equals(id)).count();
+        long courseCount = courseRepository.countByInstructorId(id);
         if (courseCount > 0) {
             throw new ConflictException("Cannot delete user: they are assigned to " + courseCount
                     + " course(s). Reassign the courses or disable the account instead");

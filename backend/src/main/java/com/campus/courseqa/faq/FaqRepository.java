@@ -25,7 +25,5 @@ public interface FaqRepository extends JpaRepository<Faq, Long> {
 
     long countByDocumentId(Long documentId);
 
-    boolean existsByDocumentId(Long documentId);
-
     long countByCreatedById(Long createdBy);
 }
