@@ -3,6 +3,7 @@ package com.campus.courseqa.knowledge;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +56,14 @@ public class HighlightService {
                 ranges.add(new HighlightRange(span.start(), span.end(), bestTerm));
             }
         }
-        return new MatchAnalysis(Set.copyOf(matched), List.copyOf(ranges));
+        // Return matched terms in query-term order (deterministic) instead of token order.
+        Set<String> ordered = new LinkedHashSet<>();
+        for (String term : terms) {
+            if (matched.contains(term)) {
+                ordered.add(term);
+            }
+        }
+        return new MatchAnalysis(Collections.unmodifiableSet(ordered), List.copyOf(ranges));
     }
 
     /**

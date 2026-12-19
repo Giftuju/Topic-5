@@ -11,7 +11,7 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** two earlier Homebrew attempts (`brew install --cask temurin@21`, `brew install openjdk@21`) failed after ~9 MB / ~21 MB of ~200 MB.
 * **Cause:** network timeouts/HTTP2 errors on large downloads.
 * **Fix:** checked the official `start.spring.io/metadata/client` endpoint — it offers **Java 27** with Spring Boot 4.2.x. The already-installed Oracle JDK 27 was used. No Java 21 installation, nothing uninstalled.
-* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all 112 tests pass on it.
+* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all 113 tests pass on it.
 
 ### 2. Maven was not installed
 * **Symptom:** `mvn: command not found`.
@@ -99,5 +99,5 @@ Every problem below was really observed in command output, logs, tests or the br
 |-------------|-------------|
 | After deleting the only document about "normalization", a search for it still returned one DS310 passage with `Relevance 60` matching only "database" | MySQL returned the best remaining candidate, `fullText` is normalised **relative to the best candidate** (1.0), coverage was 0.5. The FAQ answer still appeared. Ranking is relative; the score is explained by its breakdown. |
 | Query "AI" over documents containing "chain"/"maintain" returns NO_RESULTS | The LIKE fallback produced substring candidates, but whole-word verification in Java rejected them (there was no standalone "AI" token). After uploading a document containing "AI", the same query returned it with only the "AI" tokens highlighted (E2E/IT `shortTermsUseWholeWordMatchingOnly`). |
-| `matchedTerms` order is not guaranteed to equal query term order | They come from an immutable `Set` in `MatchAnalysis`; highlight ranges are still exact. No functional impact. |
+| ~~`matchedTerms` order was not guaranteed to equal query term order~~ — **fixed 19 Dec 2026** | `MatchAnalysis` originally wrapped matched terms in `Set.copyOf` (unordered). `HighlightService.analyzeMatch` now builds an unmodifiable `LinkedHashSet` in query-term order, guarded by `HighlightServiceTest.matchedTermsFollowQueryTermOrder` (commit `fix(search): return matched terms in query-term order`). |
 | DOCX headings written with `p.setStyle("Heading1")` display as plain text in some editors | POI creates the style reference; heading detection in the extractor works (section titles correct). Formatting in Word is cosmetic and does not affect extraction. |

@@ -69,4 +69,13 @@ class HighlightServiceTest {
         MatchAnalysis match = service.analyzeMatch("DEADLOCK and Deadlocks", List.of("deadlock"));
         assertEquals(2, match.ranges().size());
     }
+
+    @Test
+    void matchedTermsFollowQueryTermOrderRegardlessOfTextOrder() {
+        // Text mentions normalization first, but the API must report matched terms in query order.
+        MatchAnalysis match = service.analyzeMatch(
+                "Normalization of a database removes anomalies.", List.of("database", "normalization"));
+
+        assertEquals(List.of("database", "normalization"), List.copyOf(match.matchedTerms()));
+    }
 }
