@@ -33,8 +33,8 @@ app:
   upload:
     max-file-size-bytes: 20971520
   search:
-    max-results: 5
-    max-candidates: 50
+    max-results: ${SEARCH_MAX_RESULTS:5}
+    max-candidates: ${SEARCH_MAX_CANDIDATES:50}
   security:
     jwt:
       # Development default only. In production set the JWT_SECRET environment variable to a long random value.
