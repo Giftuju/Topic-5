@@ -26,8 +26,8 @@ testing. Everything below reflects the actual state.
 | Area | Delivered | Verification |
 |------|-----------|--------------|
 | Environment | Verified JDK 27, Node 26, Git; installed Maven 3.10.3 (checksum-verified); installed and started MySQL 8.4.13 LTS via Homebrew; fixed `~/.zshrc` `PATH` typo; added MySQL to `~/.zprofile` | commands in `environment-report.md` |
-| Database | `init.sql` (8 tables, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests |
-| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics | `mvn test`: 112/112 pass |
+| Database | `init.sql` (8 tables, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests on 18 Dec (113 after the 19 Dec test addition) |
+| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics | `mvn test`: 112/112 pass on 18 Dec (113/113 after the 19 Dec fixes) |
 | Frontend | Vue 3 + Element Plus SPA: login, student search/history/courses, instructor dashboard/documents/FAQs, admin dashboard/users/categories/courses/repository/FAQs, profile | `npm test`: 12/12; `npm run build`; 14-step browser E2E pass |
 | Samples | 4 valid course documents + 8 edge-case invalid files + reproducible Java generator | uploaded/processed in E2E and tests |
 | Evidence | 8 real screenshots from the E2E run | `docs/screenshots/` |
