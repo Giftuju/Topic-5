@@ -94,8 +94,8 @@ course-qa/
     ├── 01-requirements/          ← requirements analysis, requirement traceability matrix
     ├── 02-design/                ← architecture, database design (ERD), workflows, UI wireframes, API spec
     ├── 03-testing/               ← test plan and genuine results
-    ├── 04-change-requests/       ← (empty until the Day 6 change request is announced)
-    ├── 05-peer-testing/          ← (empty until Day 8 peer testing)
+    ├── 04-change-requests/       ← Day 6 change-request analysis & implementation template (ready; awaiting announcement)
+    ├── 05-peer-testing/          ← Day 8 peer-testing plan, scenario sheet, issue template and trackers
     ├── 06-report/                ← AI usage log (project report compiled near submission)
     ├── 07-defence/               ← technical understanding package: overview, code reference, 120-question bank, 16 exercises, demo script, glossary
     ├── glossary/                 ← cumulative project technical glossary
@@ -329,6 +329,9 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | Requirement traceability matrix | `docs/01-requirements/requirement-traceability-matrix.md` |
 | Development plan & honest status / recovery plan | `docs/00-project-management/development-plan.md` |
 | Environment verification report | `docs/00-project-management/environment-report.md` |
+| Honest daily work log | `docs/00-project-management/daily-log.md` |
+| Day 6 change-request template | `docs/04-change-requests/00-change-request-template.md` |
+| Day 8 peer-testing plan & issue template | `docs/05-peer-testing/00-peer-testing-plan.md`, `01-issue-report-template.md` |
 | System architecture | `docs/02-design/system-architecture.md` |
 | Database design & ERD | `docs/02-design/database-design.md` |
 | Core business workflows & state diagrams | `docs/02-design/workflows.md` |
