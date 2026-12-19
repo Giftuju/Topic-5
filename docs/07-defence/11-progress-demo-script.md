@@ -111,7 +111,7 @@ backup in case the network/MySQL misbehaves.
 
 ### 3:20 – 4:00 · Evidence and honest status (no clicks, or open docs)
 
-> "Engineering evidence: 112 backend tests pass against real MySQL — unit tests for the chunker,
+> "Engineering evidence: 113 backend tests pass against real MySQL — unit tests for the chunker,
 > ranking formula, FAQ rules, extractors, JWT and upload validation, plus integration tests through
 > MockMvc for permissions and the full search/history flow. 12 frontend tests and a 14-check real
 > Chrome end-to-end test pass and saved eight screenshots. Twenty-six manual API edge cases are
@@ -149,7 +149,7 @@ backup in case the network/MySQL misbehaves.
 ## 3. Commands to show test evidence live (optional, fast)
 
 ```bash
-# Backend (≈ 30 s) — expect: Tests run: 112, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+# Backend (≈ 30 s) — expect: Tests run: 113, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
 cd backend && mvn -B test | tail -25
 
 # Frontend unit tests (≈ 1 s) — expect: Test Files 3 passed, Tests 12 passed
@@ -182,7 +182,7 @@ npm run test:e2e
   backend with FULLTEXT retrieval and explainable ranking, Vue 3 + Element Plus frontend, three
   roles, document pipeline with four format extractors, FAQ prioritisation, private history and an
   admin dashboard.
-* **"What works right now?"** — Every mandatory Topic 5 workflow, verified by 112 backend tests,
+* **"What works right now?"** — Every mandatory Topic 5 workflow, verified by 113 backend tests,
   12 frontend tests, a 14-check real-browser E2E run and 26 recorded manual API checks.
 * **"What is not finished?"** — Pushing the local commits to GitHub and building a multi-day
   history, the Day 6 change request (not yet announced), Day 8 peer testing, optional AI answer

@@ -769,8 +769,8 @@ sidebar/header structure.
 ## Part G — Testing, process and edge cases (Q109–Q120)
 
 **Q109. How many backend tests are there and how are they divided?**
-**112 tests in 15 test classes, 0 failures** (`cd backend && mvn test`): **72 unit tests** in 10
-classes — QueryAnalyzerTest 8, HighlightServiceTest 6, PassageRankerTest 5, FaqMatcherTest 10,
+**113 tests in 15 test classes, 0 failures** (`cd backend && mvn test`): **73 unit tests** in 10
+classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5, FaqMatcherTest 10,
 TextNormalizerTest 6, DocumentChunkerTest 7, ExtractorsTest 10, JwtServiceTest 6,
 DocumentStorageTest 5, FileValidatorTest 9 — and **40 integration tests** in 5 classes that go
 through the real HTTP layer and MySQL: AuthSecurityIntegrationTest 11, DocumentIntegrationTest 8,

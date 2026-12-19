@@ -41,7 +41,7 @@ exists in this repository and was executed on 18 December 2026.
 | API specification (all endpoints, request/response JSON) | `../02-design/api-specification.md` |
 | Workflow and state diagrams | `../02-design/workflows.md` |
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
-| Test plan, 112 backend + 12 frontend + 14 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Test plan, 113 backend + 12 frontend + 14 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |
 | Environment verification report | `../00-project-management/environment-report.md` |
 | Development plan, recovery plan, rubric self-assessment | `../00-project-management/development-plan.md` |

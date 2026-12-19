@@ -179,7 +179,7 @@ course-qa/
 │               ├── extraction/ExtractorsTest.java        (10 tests)
 │               ├── extraction/TextNormalizerTest.java    (6 tests)
 │               ├── faq/FaqMatcherTest.java               (10 tests)
-│               ├── knowledge/HighlightServiceTest.java   (6 tests)
+│               ├── knowledge/HighlightServiceTest.java   (7 tests)
 │               ├── knowledge/PassageRankerTest.java      (5 tests)
 │               ├── knowledge/QueryAnalyzerTest.java      (8 tests)
 │               ├── security/JwtServiceTest.java          (6 tests)
@@ -244,7 +244,7 @@ course-qa/
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format
     ├── 03-testing/
-    │   └── test-plan-and-results.md  Strategy, 112 backend tests, 12 frontend tests, 14 E2E checks, 26 manual checks, limitations
+    │   └── test-plan-and-results.md  Strategy, 113 backend tests, 12 frontend tests, 14 E2E checks, 26 manual checks, limitations
     ├── 04-change-requests/           (empty — ready for the Day 6 requirement change)
     ├── 05-peer-testing/              (empty — ready for Day 8)
     ├── 06-report/

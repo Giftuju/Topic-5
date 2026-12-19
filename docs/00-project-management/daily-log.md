@@ -6,7 +6,7 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 | Date | Summary | Commits |
 |------|---------|---------|
 | 2026-12-18 | Environment setup, database, full backend + frontend implementation, samples, tests, documentation, technical understanding package, first GitHub push | 15 logical commits + merge (`ce197e2`) |
-| 2026-12-19 | Prepared Day 6 change-request handling template, Day 8 peer-testing kit and this daily log; updated README index (no application code changed) | `docs: add daily work log, change-request template and peer-testing kit` |
+| 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
 
 ---
 
@@ -52,8 +52,7 @@ slides and final report not yet compiled; optional LLM synthesis not implemented
 
 ## 2026-12-19 — second day of actual work
 
-**Work done (documentation / process preparation only; application code unchanged and still at the
-verified state of 18 Dec — 112 / 12 / 14 tests passing)**
+**Work done**
 
 1. Prepared **`docs/04-change-requests/00-change-request-template.md`** so the Day 6 requirement
    change, when announced, is analysed and implemented systematically across database, backend,
@@ -62,12 +61,27 @@ verified state of 18 Dec — 112 / 12 / 14 tests passing)**
    `docs/05-peer-testing/00-peer-testing-plan.md` (scenario sheet + issue-quality bar + tracker) and
    `docs/05-peer-testing/01-issue-report-template.md` (reproducible Git Issue template).
 3. Created this **daily work log** and linked the new documents from `README.md`.
-4. Committed with message `docs: add daily work log, change-request template and peer-testing kit`
-   and pushed to `origin/main` the same day.
+4. Committed with message `docs: add daily work log, change-request template and peer-testing kit`.
+5. **Evening — four small code-quality fixes (A1–A4), each verified and committed separately:**
+   - `fix(search)`: `HighlightService.analyzeMatch` now returns matched terms in query-term order
+     (unmodifiable `LinkedHashSet`) instead of an unordered `Set.copyOf`; new test
+     `matchedTermsFollowQueryTermOrder` → backend suite **113 tests, 0 failures**; live check
+     returned `matchedTerms: ["database", "normalization"]`.
+   - `refactor(security)`: removed the manual `DaoAuthenticationProvider` bean from `SecurityConfig`;
+     Spring Boot auto-configures it from `CustomUserDetailsService` + `PasswordEncoder`. The startup
+     warning is gone (0 occurrences in the log) and all security/login tests pass.
+   - `refactor(backend)`: `UserService.delete` now uses `CourseRepository.countByInstructorId(id)`
+     instead of streaming all courses; removed unused `existsByInstructorId`,
+     `UserRepository.existsByUsername`, `FaqRepository.existsByDocumentId`.
+   - `chore(config)`: search limits are overridable via `SEARCH_MAX_RESULTS` / `SEARCH_MAX_CANDIDATES`
+     (verified live with `SEARCH_MAX_RESULTS=3` → 3 passages returned); README and `.env.example`
+     updated.
+   - Documentation (this log, README, test report, package docs) updated to 113 backend tests.
 
-**Why no application-code commit today:** the product code was complete and verified on 18 Dec;
-no code change was needed or made. Honest practice is to commit only real work — not empty or
-backdated commits.
+**Note:** the earlier preparation made no application-code change; the evening fixes (A1–A4) came
+from a real review of the existing code (`Set.copyOf` ordering, startup warning, hard-coded search
+limits, unused repository helpers) and were verified by tests and a live run. No empty or backdated
+commits were created.
 
 **Next planned real work (in order):** instructor's Day 6 change request (implement + test + commit
 per layer), presentation slides, final project report compilation, personal defence rehearsal

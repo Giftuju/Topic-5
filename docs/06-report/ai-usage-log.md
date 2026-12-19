@@ -17,8 +17,8 @@ AI assistance was used for **all modules**, always followed by real builds and t
 | Area | AI contribution | How it was verified in this session |
 |------|-----------------|-------------------------------------|
 | Environment setup | Commands to inspect tools, download/install Maven, install/start MySQL | version commands, checksum check, `SELECT VERSION()` |
-| Database | `init.sql`, `init-test.sql`, ERD, design notes | script executed in MySQL, 112 tests against real schema |
-| Backend | All Spring Boot code (security, users, courses, documents, extraction, chunking, retrieval, FAQ, history, admin) | `mvn test`: 112/112 passed; curl smoke tests |
+| Database | `init.sql`, `init-test.sql`, ERD, design notes | script executed in MySQL, 113 tests against real schema |
+| Backend | All Spring Boot code (security, users, courses, documents, extraction, chunking, retrieval, FAQ, history, admin) | `mvn test`: 113/113 passed; curl smoke tests |
 | Frontend | All Vue views/components, router, store, API layer, CSS | `npm test` 12/12, `npm run build`, 14-step browser E2E |
 | Sample files | Generator (`GenerateSamples.java`) and invalid edge-case files | uploaded through the real pipeline; extraction unit tests |
 | Documentation | README, requirements, traceability, design, test report, glossary, this log | cross-checked against the actual code and test output |
@@ -67,8 +67,9 @@ No commit history was fabricated; no command output or test result was invented.
 * Every fix was followed by a real build/test run (`mvn test`, `npm test`, `npm run build`,
   `npm run test:e2e`) and, where relevant, by direct database/API inspection (`curl`, `mysql` CLI).
 * I did **not** accept AI output on trust: the failing tests and startup errors above were observed
-  in tool output before they were fixed; the final state is 112 backend tests, 12 frontend tests
+  in tool output before they were fixed; the final state is 113 backend tests, 12 frontend tests
   and 14 browser checks passing, plus 26 manually executed API checks.
 * **Student responsibility:** before the defence I will re-run every command myself and be able to
   explain each module line by line (study guide: `docs/glossary/` and `docs/07-defence/`). I will
   add to this log any further AI-generated mistakes that I personally discover during that review.
+* **Update 19 Dec 2026:** after four same-day code-quality fixes (matched-term ordering in `HighlightService`, removing the manual authentication-provider bean, environment-configurable search limits, repository cleanup), the backend suite was re-run: **113 tests, 0 failures**.

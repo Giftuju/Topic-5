@@ -65,7 +65,7 @@ analytics for administrators.
 |------|----------|
 | Database: 8 tables, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `SHOW TABLES` shows 8 tables |
 | Backend: 90 Java source files (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
-| Backend automated tests | **112 tests, 0 failures** (`cd backend && mvn test`) |
+| Backend automated tests | **113 tests, 0 failures** (`cd backend && mvn test`) |
 | Frontend: 26 source files (Vue 3 + Element Plus) | `npm test` → **12 tests passed**; `npm run build` succeeds |
 | Browser end-to-end test (real Chrome) | **14 checks passed**; 8 screenshots saved in `docs/screenshots/` |
 | Manual API edge-case checks | 26 checks recorded as executed (`docs/03-testing/test-plan-and-results.md` MAN-01…MAN-26) |

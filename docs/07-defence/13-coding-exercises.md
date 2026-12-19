@@ -36,7 +36,7 @@ passes it to `PassageRanker.rank(candidates, analysis, maxResults)`. Update the 
 still hold (≤ MAX_CHARS, overlap) but any hard-coded expectations about chunk counts may need review;
 restart the backend; open *My Documents* → **Reprocess** one document; compare `chunkCount` before/after
 and click **Chunks**.
-**Verify:** `mvn test` (all 112 should pass — chunker tests use the constants), E2E still passes.
+**Verify:** `mvn test` (all 113 should pass — chunker tests use the constants), E2E still passes.
 **Reference solution:**
 ```java
 public static final int MAX_CHARS = 900;
@@ -61,7 +61,7 @@ the change effective for existing documents.
 * LIKE fallback "AI systems learn from data." (coverage 1, phrase 1, section 0; rescaled by
   0.50 + 0.15 + 0.15 = 0.80): 100 × (0.50 + 0.15) / 0.80 = **81.25**
 **Reference solution:** update the constants and the three assertions in `PassageRankerTest`
-(`85.0`, `42.5`, `81.25`); `mvn test` → 112 pass. Restart the backend and hover a relevance tag to see
+(`85.0`, `42.5`, `81.25`); `mvn test` → 113 pass. Restart the backend and hover a relevance tag to see
 the tooltip still matches the same components.
 **You learn:** the formula is centralised in four constants, every weight change has a visible effect
 on the breakdown tooltip, and tests guard the documented behaviour.

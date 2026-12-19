@@ -79,7 +79,7 @@ course-qa/
 │       │   ├── faq/              ← Faq entity, FaqMatcher, management service/controller
 │       │   └── admin/            ← dashboard statistics
 │       ├── main/resources/application.yml
-│       └── test/                 ← 112 JUnit tests + application-test.yml + reset-test-data.sql
+│       └── test/                 ← 113 JUnit tests + application-test.yml + reset-test-data.sql
 ├── frontend/                     ← Vue 3 + Element Plus (Vite)
 │   ├── package.json
 │   ├── vite.config.js            ← dev proxy /api → http://localhost:8080
@@ -222,9 +222,9 @@ documented in the testing docs.
 
 ## 8. Running the Tests
 
-| Suite | Command | Result on 18 Dec 2026 |
+| Suite | Command | Result (last full run 19 Dec 2026; E2E last run 18 Dec 2026) |
 |-------|---------|------------------------|
-| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **112 tests, 0 failures** (15 test classes) |
+| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **113 tests, 0 failures** (15 test classes) |
 | Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **12 tests, 0 failures** (3 files) |
 | Browser end-to-end (real Chrome via Playwright-core) | `cd frontend && npm run test:e2e` | **14 checks passed**, 8 screenshots saved to `docs/screenshots/` |
 | Manual API edge-case checks (curl) | see `docs/03-testing/test-plan-and-results.md` | all recorded as executed |
@@ -257,6 +257,8 @@ them with environment variables (see `.env.example`):
 | `APP_PROCESSING_ASYNC` | `true` | Background processing; `false` = process inside the upload request |
 | `JWT_SECRET` | dev-only default (≥ 32 bytes) | **Replace outside local development** |
 | `JWT_EXPIRATION_MINUTES` | `120` | Token lifetime |
+| `SEARCH_MAX_RESULTS` | `5` | Number of ranked passages returned per search |
+| `SEARCH_MAX_CANDIDATES` | `50` | FULLTEXT candidates fetched before re-ranking (keep ≥ `SEARCH_MAX_RESULTS`) |
 | `SERVER_PORT` | `8080` | Backend HTTP port |
 
 Upload limit: 20 MB (`spring.servlet.multipart.max-file-size` and `app.upload.max-file-size-bytes`).

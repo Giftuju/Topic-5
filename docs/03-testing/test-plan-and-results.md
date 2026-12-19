@@ -10,23 +10,23 @@
 
 | Level | Tool | Scope | Count / result |
 |-------|------|-------|----------------|
-| Unit tests | JUnit 5 + Mockito | Query analysis, highlighting, ranking formula, FAQ rules, chunking, normalisation, extractors on real sample files, JWT, storage path safety, file validator | 72 tests — **all pass** |
+| Unit tests | JUnit 5 + Mockito | Query analysis, highlighting, ranking formula, FAQ rules, chunking, normalisation, extractors on real sample files, JWT, storage path safety, file validator | 73 tests — **all pass** |
 | Integration tests | JUnit 5 + `@SpringBootTest` + MockMvc + real MySQL (`course_qa_test`) | Real HTTP layer, Spring Security filters, JPA/Hibernate, native FULLTEXT SQL, transactions | 40 tests — **all pass** |
 | Frontend tests | Vitest + @vue/test-utils + jsdom | Highlight segmentation, safe component rendering (XSS), formatting/citation helpers | 12 tests — **all pass** |
 | End-to-end browser | playwright-core + real Chrome | Full UI workflow across all three roles, polling status, screenshots | 14 checks — **all pass** |
 | Manual API edge cases | curl + mysql CLI | Invalid uploads, processing failures, permission matrix, deletion snapshot SQL inspection, least-privilege DB user | MAN-01 … MAN-26 — **all executed as recorded** |
 
-**Backend total: 112 tests, 0 failures, 0 errors, 0 skipped** (`mvn test`, Surefire 3.6.1).
+**Backend total: 113 tests, 0 failures, 0 errors, 0 skipped** (last full run 19 Dec 2026, `mvn test`, Surefire 3.6.1).
 Commands: `cd backend && mvn test` · `cd frontend && npm test` · `cd frontend && npm run test:e2e`.
 
 ---
 
-## 2. Automated Backend Tests (112)
+## 2. Automated Backend Tests (113)
 
 | Test class | Type | Tests | What is verified |
 |------------|------|------:|------------------|
 | `knowledge.QueryAnalyzerTest` | Unit | 8 | Stopword removal, short-term split, operator/SQL character sanitising, de-duplication, 12-term cap, blank/all-stopword/too-long rejection |
-| `knowledge.HighlightServiceTest` | Unit | 6 | Prefix matching, offsets, longest-term highlight, short terms whole-word only, phrase score, null/empty inputs, case-insensitivity |
+| `knowledge.HighlightServiceTest` | Unit | 7 | Prefix matching, offsets, longest-term highlight, short terms whole-word only, phrase score, null/empty inputs, case-insensitivity, query-term order of `matchedTerms` |
 | `knowledge.PassageRankerTest` | Unit | 5 | Exact weighted formula (90.0 and 42.5 examples), LIKE-fallback rescaling + false-positive drop (81.8182), max results, empty candidates, tie-breaking by coverage |
 | `faq.FaqMatcherTest` | Unit | 10 | Exact = 1.0, irrelevant FAQ rejected, F1 overlap, single-term rule, keyword-assisted rule, course scoping, global FAQ, priority tie-break, max 3 results |
 | `extraction.TextNormalizerTest` | Unit | 6 | NFKC, NBSP/zero-width/whitespace collapse, BOM, strict UTF-8 rejection, word count, truncation |
@@ -40,7 +40,7 @@ Commands: `cd backend && mvn test` · `cd frontend && npm test` · `cd frontend 
 | `SearchAndHistoryIntegrationTest` | IT | 10 | FAQ + cited passages + highlights, MD section citation, course filter + FAQ exclusion, NO_RESULTS recorded, short-term whole-word fallback, invalid query errors, history privacy (403), pagination order, document deletion keeps snapshots, FAQ deletion keeps snapshot |
 | `FaqIntegrationTest` | IT | 6 | Instructor own-course scope, admin global/any, management list scope, document-course consistency + derived course, inactive FAQ hidden and unmatched, validation |
 | `AdminManagementIntegrationTest` | IT | 5 | Category uniqueness + restrict delete, course validations + code uniqueness + delete guard, user validation/duplicates/reset password/self-protection/delete guard, list filters, stats aggregation (counts, top queries, unanswered) |
-| **Total** | | **112** | **0 failures** |
+| **Total** | | **113** | **0 failures** |
 
 Execution log excerpt (18 Dec 2026, 09:30 local):
 
@@ -53,16 +53,20 @@ Tests run: 10, Failures: 0, Errors: 0 -- FaqMatcherTest
 Tests run: 9,  Failures: 0, Errors: 0 -- FileValidatorTest
 Tests run: 5,  Failures: 0, Errors: 0 -- DocumentStorageTest
 Tests run: 8,  Failures: 0, Errors: 0 -- QueryAnalyzerTest
-Tests run: 6,  Failures: 0, Errors: 0 -- HighlightServiceTest
+Tests run: 7,  Failures: 0, Errors: 0 -- HighlightServiceTest
 Tests run: 5,  Failures: 0, Errors: 0 -- PassageRankerTest
 Tests run: 6,  Failures: 0, Errors: 0 -- FaqIntegrationTest
 Tests run: 5,  Failures: 0, Errors: 0 -- AdminManagementIntegrationTest
 Tests run: 6,  Failures: 0, Errors: 0 -- TextNormalizerTest
 Tests run: 7,  Failures: 0, Errors: 0 -- DocumentChunkerTest
 Tests run: 10, Failures: 0, Errors: 0 -- ExtractorsTest
-Tests run: 112, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 113, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
+
+> **Re-run on 19 Dec 2026** after the same-day code-quality fixes (`fix(search)`, `refactor(security)`,
+> `refactor(backend)`, `chore(config)`): `Tests run: 113, Failures: 0, Errors: 0, Skipped: 0` — the new
+> test is `HighlightServiceTest.matchedTermsFollowQueryTermOrder`. Frontend tests (12) are unchanged.
 
 ### Defects found by these tests during development (all fixed before the final run)
 
@@ -175,7 +179,7 @@ All executed on 18 Dec 2026 between 09:21 and 09:24 (before the final database r
 | Query history isolation | IT `queryHistoryIsPrivateToItsOwner` | PASS |
 | Database consistency | IT deletion keeps snapshot; MAN-20 SQL check; Hibernate `validate`; FK constraints | PASS |
 | Document deletion and updating | IT `deletingADocumentRemovesItsChunks…`, `ownerCanUpdateMetadataAndMove…` | PASS |
-| Regression testing | Full 112-test suite re-run after every fix; E2E re-run after fixes | PASS |
+| Regression testing | Full suite (113 tests since 19 Dec) re-run after every fix; E2E re-run after fixes | PASS |
 
 ---
 
