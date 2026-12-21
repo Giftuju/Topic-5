@@ -287,6 +287,30 @@ class SearchAndHistoryIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void courseScopedHistoryFilteringReturnsOnlyMatchingEntries() throws Exception {
+        search(student1Token, "hash table", null);   // unfiltered -> no course recorded
+        search(student1Token, "hash table", 4L);     // CR-5B: filtered to DS310 (course 4)
+
+        mockMvc.perform(get("/api/history?page=0&size=10&courseId=4").header(HttpHeaders.AUTHORIZATION, student1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].courseName", containsString("DS310")));
+
+        mockMvc.perform(get("/api/history?page=0&size=10").header(HttpHeaders.AUTHORIZATION, student1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get("/api/history?courseId=999999").header(HttpHeaders.AUTHORIZATION, student1Token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_COURSE_FILTER"));
+
+        // Another student has no entries for that course.
+        mockMvc.perform(get("/api/history?courseId=4").header(HttpHeaders.AUTHORIZATION, student2Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
     void historyPageSizeIsClampedToFifty() throws Exception {
         search(student1Token, "hash table", null);
 

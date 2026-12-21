@@ -160,6 +160,24 @@ class FaqIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void activeFaqsCanBeScopedToACourse() throws Exception {
+        // Course 1 has FAQs 1 and 2; the general FAQ 5 stays visible; course-3 FAQ 4 is excluded.
+        String course1 = mockMvc.perform(get("/api/faqs?courseId=1").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andReturn().getResponse().getContentAsString();
+        List<Integer> idsCourse1 = JsonPath.read(course1, "$[*].id");
+        assertTrue(idsCourse1.contains(1) && idsCourse1.contains(2) && idsCourse1.contains(5));
+
+        String course3 = mockMvc.perform(get("/api/faqs?courseId=3").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andReturn().getResponse().getContentAsString();
+        List<Integer> idsCourse3 = JsonPath.read(course3, "$[*].id");
+        assertTrue(idsCourse3.contains(4) && idsCourse3.contains(5));
+    }
+
+    @Test
     void faqValidationRejectsMissingQuestionOrAnswer() throws Exception {
         mockMvc.perform(post("/api/faqs").header(HttpHeaders.AUTHORIZATION, admin())
                         .contentType(MediaType.APPLICATION_JSON)
