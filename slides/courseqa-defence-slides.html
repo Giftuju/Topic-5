@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseQ — Project Defence Slides (Topic 5)</title>
+  <style>
+    :root {
+      --navy: #172544;
+      --primary: #2b5aa7;
+      --primary-dark: #1f4380;
+      --accent: #0f8f83;
+      --accent-soft: #dff3ef;
+      --bg: #eef3fb;
+      --surface: #ffffff;
+      --border: #d9e2f0;
+      --ink: #1f2a44;
+      --muted: #5d6b85;
+      --amber: #b7791f;
+      --danger: #b83232;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--navy);
+      color: var(--ink);
+    }
+    #deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column;
+      padding: 46px 68px 54px;
+      background: linear-gradient(160deg, #f8faff 0%, var(--bg) 100%);
+      overflow: auto;
+    }
+    .slide.active { display: flex; }
+    .slide::after {
+      content: "CourseQ · Topic 5 — Intelligent Course Material Q&A and Knowledge Retrieval · Gift Ujunwa";
+      position: absolute; bottom: 14px; left: 68px; font-size: 12px; color: #8a97ad;
+    }
+    .kicker {
+      display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+    }
+    h1 { font-size: 46px; margin: 0 0 10px; line-height: 1.1; color: var(--navy); }
+    h2 { font-size: 31px; margin: 0 0 18px; color: var(--navy); line-height: 1.18; }
+    h3 { font-size: 19px; margin: 0 0 8px; color: var(--primary-dark); }
+    p, li { font-size: 19px; line-height: 1.5; }
+    ul { margin: 6px 0 0; padding-left: 22px; }
+    li { margin-bottom: 7px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 15px; }
+    .big { font-size: 58px; font-weight: 800; color: var(--primary); line-height: 1; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; align-content: start; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; align-content: start; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; box-shadow: 0 2px 10px rgba(23, 37, 68, 0.06);
+    }
+    .card.accent { border-left: 5px solid var(--accent); }
+    .card.primary { border-left: 5px solid var(--primary); }
+    .card.amber { border-left: 5px solid var(--amber); }
+    .card p, .card li { font-size: 16.5px; }
+    .pill {
+      display: inline-block; background: #e8effa; color: var(--primary-dark);
+      border-radius: 999px; padding: 3px 11px; font-size: 13.5px; font-weight: 600; margin: 2px 4px 2px 0;
+    }
+    .pill.ok { background: var(--accent-soft); color: #0b6b62; }
+    .pill.warn { background: #fdf1d7; color: #845b0c; }
+    .formula {
+      background: #10203f; color: #ffffff; border-radius: 14px; padding: 18px 24px;
+      font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 20px; line-height: 1.6;
+    }
+    .formula .hl { color: #7fe3d6; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; font-size: 16px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #eaf0f9; color: var(--primary-dark); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:last-child td { border-bottom: none; }
+    .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; margin-top: 10px; }
+    .flow .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14.5px; flex: 1 1 0; min-width: 120px; box-shadow: 0 1px 5px rgba(23,37,68,.05);
+    }
+    .flow .step b { display: block; color: var(--primary-dark); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; }
+    .flow .arrow { display: flex; align-items: center; padding: 0 5px; color: var(--primary); font-size: 22px; font-weight: 700; }
+    .title-slide { justify-content: center; background: linear-gradient(150deg, #14223f 0%, #24407a 58%, #0f8f83 135%); color: #fff; }
+    .title-slide h1 { color: #fff; font-size: 62px; }
+    .title-slide .subtitle { font-size: 25px; color: #d7e3f6; margin-bottom: 26px; max-width: 980px; line-height: 1.35; }
+    .title-slide .author { font-size: 20px; color: #eaf1fc; }
+    .title-slide .kicker { color: #8ee7dc; }
+    .title-slide::after { color: #a9bbd8; }
+    .quote { font-size: 21px; color: var(--muted); font-style: italic; margin-top: 12px; }
+    .shot { max-width: 100%; max-height: 68vh; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(23,37,68,.16); display: block; margin: 6px auto 0; }
+    .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .thumbs img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+    .ok::before { content: "✔ "; color: var(--accent); font-weight: 700; }
+    .no::before { content: "✖ "; color: var(--danger); font-weight: 700; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { margin-bottom: 6px; }
+    .split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; flex: 1; align-content: start; }
+
+    /* Navigation */
+    .nav {
+      position: fixed; right: 22px; bottom: 14px; display: flex; align-items: center; gap: 10px;
+      background: rgba(23, 37, 68, 0.92); color: #fff; border-radius: 999px; padding: 6px 10px; z-index: 10;
+      font-size: 13.5px;
+    }
+    .nav button {
+      background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px;
+      padding: 4px 12px; cursor: pointer; font-size: 13.5px;
+    }
+    .nav button:hover { background: rgba(255,255,255,.12); }
+    .progress { position: fixed; left: 0; bottom: 0; height: 5px; width: 100%; background: rgba(255,255,255,.14); z-index: 9; }
+    .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #2b5aa7, #0f8f83); transition: width .2s ease; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      body { background: #fff; }
+      #deck { width: auto; height: auto; overflow: visible; }
+      .slide { display: flex !important; position: relative; inset: auto; width: 297mm; height: 210mm; page-break-after: always; padding: 14mm 16mm 16mm; }
+      .nav, .progress { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- 1 · TITLE -->
+  <section class="slide title-slide active">
+    <span class="kicker">Topic 5 · Advanced · Individual Software Project Training</span>
+    <h1>CourseQ</h1>
+    <div class="subtitle">Intelligent Course Material Q&amp;A and Knowledge Retrieval System<br/>From course documents to cited answers</div>
+    <div class="author"><strong>Gift Ujunwa (Giftuju)</strong> · 10-Day Intensive Individual Project · December 2026</div>
+    <div class="author small" style="margin-top:14px;color:#bcd0ec">Repository: github.com/Giftuju/Topic-5</div>
+  </section>
+
+  <!-- 2 · PROBLEM / SOLUTION -->
+  <section class="slide">
+    <span class="kicker">01 · The problem and the solution</span>
+    <h2>Students need answers they can trust — instructors need less repetition</h2>
+    <div class="grid2">
+      <div class="card amber">
+        <h3>The problem</h3>
+        <ul>
+          <li>Course notes are long and spread across PDF, Word, text and Markdown files.</li>
+          <li>A plain search box cannot show <em>where</em> an answer came from — students cannot verify it.</li>
+          <li>Instructors answer the same question every semester instead of recording a standard answer.</li>
+          <li>Lecturers cannot see which topics students ask about most — or what the materials fail to answer.</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>CourseQ's answer</h3>
+        <ul>
+          <li>Uploads are extracted, cleaned and split into <strong>overlapping knowledge chunks</strong> indexed in MySQL FULLTEXT.</li>
+          <li>Every result shows <strong>real citations</strong>: document, PDF page, section, chunk — never invented.</li>
+          <li><strong>FAQs</strong> maintained by instructors are prioritised, with strict rules so irrelevant FAQs never hide passages.</li>
+          <li>Private <strong>query history</strong> with snapshots; anonymous <strong>analytics</strong> for administrators.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · USERS & ROLES -->
+  <section class="slide">
+    <span class="kicker">02 · Users and permissions</span>
+    <h2>Three roles — enforced on the backend, not only in the interface</h2>
+    <div class="grid3">
+      <div class="card primary">
+        <h3>🎓 Student</h3>
+        <ul>
+          <li>Ask natural-language questions or keyword queries</li>
+          <li>Read prioritised FAQ answers and ranked passages with highlights and citations</li>
+          <li>Filter by course, download ready materials</li>
+          <li>Review and delete own query history only</li>
+        </ul>
+      </div>
+      <div class="card primary">
+        <h3>🧑‍🏫 Instructor</h3>
+        <ul>
+          <li>Upload PDF / DOCX / TXT / MD to <strong>own</strong> courses</li>
+          <li>Follow processing states, preview chunks, edit, move, reprocess, delete own documents</li>
+          <li>Maintain FAQs for own courses</li>
+        </ul>
+      </div>
+      <div class="card primary">
+        <h3>🛠️ Administrator</h3>
+        <ul>
+          <li>Manage users and roles (safeguards against lock-out)</li>
+          <li>Manage categories, courses and the whole document repository</li>
+          <li>Maintain any FAQ, including general FAQs</li>
+          <li>Dashboard: counts, top queries, unanswered questions</li>
+        </ul>
+      </div>
+    </div>
+    <p class="quote">"Hiding a button is not security — every rule is checked again by the server."</p>
+  </section>
+
+  <!-- 4 · SCOPE -->
+  <section class="slide">
+    <span class="kicker">03 · Scope against the official Topic 5 requirements</span>
+    <h2>Every mandatory feature is implemented and verified</h2>
+    <div class="split">
+      <ul class="checklist">
+        <li class="ok">Login &amp; role permissions (Student / Instructor / Admin)</li>
+        <li class="ok">Upload text-based PDF, DOCX, TXT, MD (OCR not required)</li>
+        <li class="ok">Automatic text extraction → searchable knowledge chunks in DB</li>
+        <li class="ok">Natural-language questions and keyword queries</li>
+        <li class="ok">Top passages with highlighted keywords and real source citations</li>
+        <li class="ok">FAQs with standard answers, prioritised during lookup</li>
+        <li class="ok">Automatic logging of queries &amp; results for analysis</li>
+        <li class="ok">Admin: categories, repository oversight, user roles</li>
+      </ul>
+      <div class="card">
+        <h3>Deliberately out of scope</h3>
+        <p><span class="pill warn">Optional</span> LLM answer synthesis (RAG)</p>
+        <p><span class="pill warn">Optional</span> Vector database / Elasticsearch / SQLite FTS</p>
+        <p><span class="pill warn">Not required</span> OCR for scanned PDFs — they fail with a clear message</p>
+        <p class="small muted">Retrieval returns grounded passages with citations, so an LLM answer layer could be added later without redesigning the system.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · TECH STACK -->
+  <section class="slide">
+    <span class="kicker">04 · Technology stack and why</span>
+    <h2>Chosen for the topic, the course and the machine</h2>
+    <table>
+      <tr><th>Layer</th><th>Technology (version)</th><th>Why</th></tr>
+      <tr><td>Backend</td><td>Spring Boot <strong>4.2.1</strong> · Java <strong>27</strong> · Maven 3.10.3</td><td>Already-installed JDK 27 is officially supported by Boot 4.2; Boot 4 starter is <code>spring-boot-starter-webmvc</code></td></tr>
+      <tr><td>Security</td><td>Spring Security · JWT (JJWT 0.13.0, HS256) · BCrypt</td><td>Stateless API; slow salted password hashes; role + ownership checks</td></tr>
+      <tr><td>Database</td><td>MySQL <strong>8.4.13 LTS</strong> (InnoDB, FULLTEXT index)</td><td>Mandatory retrieval works with MySQL alone — no extra search server</td></tr>
+      <tr><td>Parsing</td><td>Apache PDFBox 3.0.8 · Apache POI 6.0.1</td><td>Recommended by the topic bank; PDF page numbers; DOCX headings &amp; tables</td></tr>
+      <tr><td>Frontend</td><td>Vue 3.5.47 · Element Plus 2.14.9 · Router 5 · Pinia 4 · Axios · Vite 8</td><td>Required stack; dev proxy keeps same-origin in development</td></tr>
+      <tr><td>Testing</td><td>JUnit 5 · MockMvc · Vitest · Vue Test Utils · Playwright-core + Chrome</td><td>Unit, integration (real MySQL), component and real-browser end-to-end tests</td></tr>
+    </table>
+  </section>
+
+  <!-- 6 · ARCHITECTURE -->
+  <section class="slide">
+    <span class="kicker">05 · System architecture</span>
+    <h2>Clear separation of responsibilities</h2>
+    <div class="flow">
+      <div class="step"><b>Browser</b>Vue 3 SPA · Pinia auth store · Router guards · Axios adds Bearer JWT</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Security</b>JwtAuthenticationFilter · SecurityFilterChain · @PreAuthorize</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Controllers</b>REST + @Valid DTOs · return JSON only</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Services</b>ownership checks · @Transactional business rules</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Data</b>Spring Data JPA repositories · native FULLTEXT SQL → MySQL 8.4</div>
+    </div>
+    <div class="grid2" style="margin-top:18px;flex:0">
+      <div class="card">
+        <h3>Document pipeline (async)</h3>
+        <p class="small">After the upload commits, <code>documentTaskExecutor</code> (2–4 threads) runs: FileValidator → DocumentStorage (UUID) → 4 extractors → TextNormalizer → DocumentChunker → chunks saved in one transaction.</p>
+      </div>
+      <div class="card">
+        <h3>Transparent error handling</h3>
+        <p class="small">All failures become one JSON shape <code>{ status, code, message, fieldErrors }</code> via <code>GlobalExceptionHandler</code>; stack traces never reach the client. Search / FAQ / history live in <code>SearchService</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · DATABASE -->
+  <section class="slide">
+    <span class="kicker">06 · Database design</span>
+    <h2>8 tables · 14 foreign keys · 1 FULLTEXT index</h2>
+    <div class="grid4">
+      <div class="card"><h3>users</h3><p class="small">Accounts &amp; roles (STUDENT / INSTRUCTOR / ADMIN), BCrypt hash, active flag</p></div>
+      <div class="card"><h3>course_categories</h3><p class="small">Top-level grouping; name UNIQUE</p></div>
+      <div class="card"><h3>courses</h3><p class="small">code UNIQUE, category, instructor</p></div>
+      <div class="card"><h3>course_documents</h3><p class="small">Metadata + status (UPLOADED→PROCESSING→READY / FAILED) + UUID file name</p></div>
+      <div class="card"><h3>knowledge_chunks</h3><p class="small">Passages, page / section / offsets; <strong>FULLTEXT (content, section_title)</strong></p></div>
+      <div class="card"><h3>faqs</h3><p class="small">Standard Q&amp;A, optional course &amp; document, keywords, priority, active</p></div>
+      <div class="card"><h3>query_history</h3><p class="small">One row per search + FAQ snapshot</p></div>
+      <div class="card"><h3>query_result_passages</h3><p class="small">Ranked passage snapshots with score &amp; matched terms</p></div>
+    </div>
+    <table style="margin-top:16px">
+      <tr><th>Referential action</th><th>Example</th><th>Why</th></tr>
+      <tr><td><strong>RESTRICT</strong> (5)</td><td>courses.category_id, course_documents.course_id</td><td>Never delete a parent that is still in use</td></tr>
+      <tr><td><strong>CASCADE</strong> (4)</td><td>knowledge_chunks.document_id, query_result_passages.query_history_id</td><td>Children have no meaning without the parent</td></tr>
+      <tr><td><strong>SET NULL</strong> (5)</td><td>query_result_passages.document_id, faqs.document_id</td><td>History snapshots stay readable after deletion</td></tr>
+    </table>
+  </section>
+
+  <!-- 8 · PIPELINE -->
+  <section class="slide">
+    <span class="kicker">07 · Document processing pipeline</span>
+    <h2>From an uploaded file to searchable, citable chunks</h2>
+    <div class="flow">
+      <div class="step"><b>1 · Validate</b>extension, magic bytes (%PDF-, PK zip entries), UTF-8, ≤ 20 MB</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>2 · Store</b>UUID.ext on disk; original name display only</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>3 · Row</b>INSERT status UPLOADED</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>4 · Extract</b>PDFBox pages · POI headings/tables · TXT · Markdown</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>5 · Normalise</b>NFKC · unicode spaces · whitespace</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>6 · Chunk</b>≤ 1200 chars · ~200 overlap · sentence-aware</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>7 · READY</b>chunks + metadata stored in one transaction</div>
+    </div>
+    <div class="grid2" style="margin-top:18px;flex:0">
+      <div class="card accent">
+        <h3>What each chunk remembers</h3>
+        <p class="small"><code>chunk_index</code> · <code>section_title</code> (real DOCX/MD heading or NULL) · <code>page_start/page_end</code> (real PDF pages or NULL) · character offsets · word count</p>
+        <p class="small muted">Nothing is invented: PDF has no section title, DOCX/TXT/MD have no page numbers.</p>
+      </div>
+      <div class="card amber">
+        <h3>Failures are explained</h3>
+        <p class="small">Scanned PDF → "OCR is not supported"; encrypted file → "password-protected"; damaged DOCX → "corrupted or unreadable". Stored in <code>error_message</code>, shown in the UI; students never see non-READY documents (404).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · SEARCH -->
+  <section class="slide">
+    <span class="kicker">08 · Search and relevance scoring</span>
+    <h2>Explainable two-stage retrieval — no AI black box</h2>
+    <div class="split">
+      <div>
+        <div class="formula">
+          score = 100 × ( <span class="hl">0.45</span>·fullText + <span class="hl">0.30</span>·coverage<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="hl">0.15</span>·phrase + <span class="hl">0.10</span>·section )
+        </div>
+        <ul style="margin-top:14px">
+          <li><strong>Query analysis:</strong> lowercase tokens [letters/digits only], stopwords removed, duplicates removed, ≤ 12 terms; terms ≥ 3 chars → FULLTEXT, shorter → LIKE fallback.</li>
+          <li><strong>Stage 1:</strong> <code>MATCH(content, section_title) AGAINST('term* …' IN BOOLEAN MODE)</code> over READY documents, LIMIT 50. Prefix <code>*</code> compensates for missing stemming.</li>
+          <li><strong>Stage 2:</strong> weighted re-rank in Java with word-prefix matching, phrase proximity, section match; top 5 returned with highlight offsets.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card accent">
+          <h3>FAQ matching first — strict rules</h3>
+          <ul class="small">
+            <li><strong>Exact</strong> term set → 1.0</li>
+            <li><strong>Overlap:</strong> ≥ 2 matched terms and precision &amp; recall ≥ 0.5 → F1</li>
+            <li><strong>Single term:</strong> recall ≥ 1/3 → F1</li>
+            <li><strong>Keyword-assisted:</strong> synonyms in <code>keywords</code> → max(F1, 0.6)</li>
+          </ul>
+          <p class="small muted">At most 3 matches; ties by priority then id. Passages are always returned separately — an irrelevant FAQ can never replace the document results.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <p class="small"><strong>Observed:</strong> "What is database normalization?" → FAQ #1 exact (1.0) + CS301 PDF passage <strong>Page 1, Chunk 2, score 90</strong> (0.45·1 + 0.30·1 + 0.15·1) in ~54 ms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · HISTORY -->
+  <section class="slide">
+    <span class="kicker">09 · Query history and privacy</span>
+    <h2>Every search is recorded — and stays truthful after data changes</h2>
+    <div class="grid3">
+      <div class="card primary">
+        <h3>Recorded per search</h3>
+        <ul>
+          <li>raw &amp; normalised query</li>
+          <li>course filter + name snapshot</li>
+          <li>FAQ count, top FAQ question &amp; answer snapshot</li>
+          <li>ranked passages: text, title, course code, section, page, chunk, score, matched terms</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>Snapshots survive deletion</h3>
+        <ul>
+          <li>Deleting a document → <code>chunk_id</code>/<code>document_id</code> become NULL; text stays, tagged <em>"Source document removed"</em></li>
+          <li>Deleting an FAQ → <code>top_faq_id</code> NULL; answer snapshot stays</li>
+          <li>FKs <code>ON DELETE SET NULL</code></li>
+        </ul>
+      </div>
+      <div class="card primary">
+        <h3>Privacy &amp; analytics</h3>
+        <ul>
+          <li>History is owner-only: another user → <strong>403</strong></li>
+          <li>Admins see only anonymous aggregates</li>
+          <li>Top 10 queries and unanswered questions (knowledge gaps)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · SECURITY -->
+  <section class="slide">
+    <span class="kicker">10 · Security engineering</span>
+    <h2>Defence in depth on the server side</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Authentication</h3>
+        <ul>
+          <li>BCrypt hashes (strength 10); policy 8–72 chars with upper/lower/digit/special</li>
+          <li>JWT HS256 with ≥ 32-byte secret, 120-minute expiry</li>
+          <li>Filter re-loads the user each request → disabling account or changing role takes effect immediately</li>
+          <li>Generic "Invalid username or password" for every failure</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Authorisation</h3>
+        <ul>
+          <li><code>@PreAuthorize</code> role gates on every sensitive endpoint</li>
+          <li>Ownership checks in services: document uploader, course instructor, FAQ scope, history owner</li>
+          <li>Admin safeguards: no self-demotion, last admin protected</li>
+          <li>Least-privilege DB user: DML only, DDL denied</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Input &amp; files</h3>
+        <ul>
+          <li>Extension whitelist + magic bytes / ZIP entries / strict UTF-8</li>
+          <li>Server-generated UUID names; <code>resolveSafely</code> blocks path traversal</li>
+          <li>Bean Validation on every DTO + business rules in services</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Injection &amp; XSS</h3>
+        <ul>
+          <li>JPA parameter binding; FULLTEXT query built only from <code>[a-z0-9]</code> tokens</li>
+          <li>Highlights are offsets rendered by Vue text interpolation — no <code>v-html</code></li>
+          <li>Tested: <code>&lt;script&gt;</code> text renders as harmless characters</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · SCREENSHOT -->
+  <section class="slide">
+    <span class="kicker">11 · The system in action</span>
+    <h2>Student question → prioritised FAQ → cited, highlighted passages</h2>
+    <img class="shot" src="../docs/screenshots/05-student-search-result.png" alt="CourseQ student search result: FAQ answer and ranked passages with highlighted keywords and citations" />
+  </section>
+
+  <!-- 13 · EVIDENCE -->
+  <section class="slide">
+    <span class="kicker">12 · Verification evidence</span>
+    <h2>Tested at every layer — results actually executed</h2>
+    <div class="grid4" style="margin-bottom:14px">
+      <div class="card" style="text-align:center"><div class="big">118</div><p class="small">backend tests<br/>73 unit · 45 integration<br/>0 failures</p></div>
+      <div class="card" style="text-align:center"><div class="big">12</div><p class="small">Vitest frontend tests<br/>highlight · XSS · format</p></div>
+      <div class="card" style="text-align:center"><div class="big">14</div><p class="small">real-Chrome E2E checks<br/>8 screenshots captured</p></div>
+      <div class="card" style="text-align:center"><div class="big">26</div><p class="small">manual API edge checks<br/>recorded MAN-01…26</p></div>
+    </div>
+    <div class="thumbs" style="max-height:36vh">
+      <img src="../docs/screenshots/03-instructor-documents.png" alt="Instructor document management: Ready documents with chunk counts" />
+      <img src="../docs/screenshots/07-admin-dashboard.png" alt="Admin dashboard with statistics, top queries and unanswered questions" />
+    </div>
+  </section>
+
+  <!-- 14 · PROBLEMS FIXED -->
+  <section class="slide">
+    <span class="kicker">13 · Real problems found and fixed</span>
+    <h2>Honest engineering log — symptom → cause → fix</h2>
+    <table>
+      <tr><th>Problem observed</th><th>Cause</th><th>Fix</th></tr>
+      <tr><td>Spring Boot parent <code>4.2.0.RELEASE</code> → 404</td><td>Initializr id ≠ Maven Central artifact</td><td>Verified &amp; used <code>4.2.1</code>; Boot 4 starter <code>spring-boot-starter-webmvc</code></td></tr>
+      <tr><td>App failed to start: missing <code>TaskExecutor</code></td><td>Executor bean typed as <code>java.util.concurrent.Executor</code></td><td>Return Spring <code>TaskExecutor</code>; app starts in ~2.5 s</td></tr>
+      <tr><td>"What is a deadlock?" missed a relevant FAQ</td><td>Single-term recall threshold 0.5 too strict (1/3)</td><td>Threshold ≥ 1/3, keep highest score among rules</td></tr>
+      <tr><td>Integration search tests returned NO_RESULTS</td><td>InnoDB FULLTEXT exposes rows only after COMMIT</td><td>Dedicated <code>course_qa_test</code> DB + reset script per test</td></tr>
+      <tr><td><code>TransientPropertyValueException</code> on delete</td><td>Bulk JPQL delete left managed chunks in persistence context</td><td><code>@Modifying(flush/clear Automatically)</code> + reorder deletes</td></tr>
+      <tr><td>Startup warning; unordered <code>matchedTerms</code>; hard-coded limits</td><td>Manual auth-provider bean; <code>Set.copyOf</code>; literal YAML</td><td>Auto-config, <code>LinkedHashSet</code> in query order, env vars</td></tr>
+    </table>
+  </section>
+
+  <!-- 15 · STATUS -->
+  <section class="slide">
+    <span class="kicker">14 · Honest status</span>
+    <h2>What is done, what is pending — no fabrication</h2>
+    <div class="grid2">
+      <div class="card accent">
+        <h3>Done and verified</h3>
+        <ul>
+          <li>Complete mandatory Topic 5 system (all 3 roles, pipeline, retrieval, FAQ, history, admin)</li>
+          <li>Database schema, sample documents, 118 backend + 12 frontend + 14 E2E + 26 manual checks</li>
+          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package</li>
+          <li>Git history with real timestamps (24 commits through 19 Dec), pushed to GitHub</li>
+        </ul>
+      </div>
+      <div class="card amber">
+        <h3>Pending / honest notes</h3>
+        <ul>
+          <li>Work started on <strong>18 Dec 2026</strong>; official Day 2 / Day 5 checkpoints were not delivered on their days</li>
+          <li>Day 6 change request: not yet announced — template ready</li>
+          <li>Day 8 peer testing: not yet performed — scenario sheet + issue template ready</li>
+          <li>Final report compilation; optional LLM synthesis not started</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 · ROADMAP -->
+  <section class="slide">
+    <span class="kicker">15 · Next steps</span>
+    <h2>From working product to complete submission</h2>
+    <div class="grid3">
+      <div class="card primary"><h3>1 · Change request</h3><p class="small">When the instructor announces it: update database, backend, frontend, tests and docs; migrate existing data; regression-test everything; commit per layer.</p></div>
+      <div class="card primary"><h3>2 · Peer testing &amp; fixes</h3><p class="small">File 3–5 reproducible issues with screenshots on a classmate's repository; fix and close issues received on ours; add regression tests.</p></div>
+      <div class="card primary"><h3>3 · Final deliverables</h3><p class="small">Compile the final report from the documentation, rehearse the live demo and code walkthrough, and practise live code modifications.</p></div>
+    </div>
+    <p class="quote">"The product is complete and tested; the remaining work is process evidence, the announced change, and defence mastery."</p>
+  </section>
+
+  <!-- 17 · THANK YOU -->
+  <section class="slide title-slide">
+    <span class="kicker">Questions &amp; live demonstration</span>
+    <h1>Thank you</h1>
+    <div class="subtitle">CourseQ — Topic 5<br/>Demo: student question → FAQ + cited passages → history → instructor upload → admin dashboard</div>
+    <div class="author"><strong>Gift Ujunwa (Giftuju)</strong><br/>github.com/Giftuju/Topic-5</div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" type="button" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter">1 / 17</span>
+  <button id="next" type="button" aria-label="Next slide">Next ›</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var counter = document.getElementById('counter');
+    var bar = document.getElementById('bar');
+    var current = 0;
+
+    function show(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      slides[current].classList.remove('active');
+      slides[index].classList.add('active');
+      current = index;
+      counter.textContent = (current + 1) + ' / ' + slides.length;
+      bar.style.width = ((current + 1) / slides.length * 100) + '%';
+      if (history.replaceState) history.replaceState(null, '', '#slide=' + (current + 1));
+    }
+
+    document.getElementById('prev').addEventListener('click', function () { show(current - 1); });
+    document.getElementById('next').addEventListener('click', function () { show(current + 1); });
+    document.addEventListener('keydown', function (event) {
+      var key = event.key;
+      if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') { event.preventDefault(); show(current + 1); }
+      else if (key === 'ArrowLeft' || key === 'PageUp') { event.preventDefault(); show(current - 1); }
+      else if (key === 'Home') { event.preventDefault(); show(0); }
+      else if (key === 'End') { event.preventDefault(); show(slides.length - 1); }
+    });
+    window.addEventListener('hashchange', function () {
+      var m = /slide=(\d+)/.exec(window.location.hash || '');
+      if (m) show(parseInt(m[1], 10) - 1);
+    });
+
+    var hashMatch = /slide=(\d+)/.exec(window.location.hash || '');
+    var start = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+    if (start > 0 && start < slides.length) { slides[0].classList.remove('active'); show(start); }
+    else { show(0); }
+  })();
+</script>
+</body>
+</html>
