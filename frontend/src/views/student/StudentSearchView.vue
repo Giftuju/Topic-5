@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { courseApi, historyApi, searchApi } from '../../api'
@@ -16,6 +16,17 @@ const loading = ref(false)
 const searched = ref(false)
 const result = ref(null)
 const error = ref('')
+
+// CR-5B: the course dropdown groups courses under their document category (e.g. Computer Science).
+const groupedCourses = computed(() => {
+  const groups = new Map()
+  for (const course of courses.value) {
+    const label = course.categoryName || 'Other courses'
+    if (!groups.has(label)) groups.set(label, [])
+    groups.get(label).push(course)
+  }
+  return Array.from(groups, ([label, options]) => ({ label, options }))
+})
 
 // CR-5A — answer feedback for the latest search result
 const feedback = ref(null)
@@ -106,10 +117,15 @@ function editFeedback() {
           @keydown.ctrl.enter="runSearch"
           @keydown.meta.enter="runSearch"
         />
-        <el-select v-model="courseId" clearable placeholder="All courses" style="width: 220px">
-          <el-option v-for="course in courses" :key="course.id" :label="`${course.code} — ${course.name}`" :value="course.id" />
+        <el-select v-model="courseId" clearable placeholder="All courses" style="width: 240px" data-testid="search-course-filter">
+          <el-option-group v-for="group in groupedCourses" :key="group.label" :label="group.label">
+            <el-option v-for="course in group.options" :key="course.id" :label="`${course.code} — ${course.name}`" :value="course.id" />
+          </el-option-group>
         </el-select>
         <el-button type="primary" size="large" :loading="loading" @click="runSearch">Search</el-button>
+      </div>
+      <div style="margin-top: 8px; font-size: 12.5px; color: #d5e2f5">
+        Choosing a course limits the search to that course only — its FAQs and its document passages (general FAQs are not recalled).
       </div>
       <div style="margin-top: 10px; font-size: 12.5px; color: #d5e2f5">
         Tip: press Ctrl/⌘ + Enter to search. Example questions:

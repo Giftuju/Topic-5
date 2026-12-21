@@ -70,6 +70,11 @@ export const historyApi = {
   submitFeedback: (id, data) => http.put(`/history/${id}/feedback`, data)
 }
 
+/** CR-5A (instructor side): Low-Satisfaction Questions + conversion to official FAQs. */
+export const lowSatisfactionApi = {
+  list: (params) => http.get('/instructor/low-satisfaction', { params })
+}
+
 export const adminApi = {
   stats: () => http.get('/admin/stats'),
   users: (params) => http.get('/admin/users', { params }),

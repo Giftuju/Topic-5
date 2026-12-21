@@ -65,6 +65,12 @@ const routes = [
         meta: { roles: ['INSTRUCTOR', 'ADMIN'] }
       },
       {
+        path: 'low-satisfaction',
+        name: 'low-satisfaction',
+        component: () => import('../views/instructor/LowSatisfactionView.vue'),
+        meta: { roles: ['INSTRUCTOR', 'ADMIN'] }
+      },
+      {
         path: 'admin',
         name: 'admin-dashboard',
         component: () => import('../views/admin/AdminDashboard.vue'),

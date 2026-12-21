@@ -12,7 +12,8 @@ import {
   Odometer,
   Reading,
   Search,
-  User
+  User,
+  Warning
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -30,6 +31,7 @@ const menusByRole = {
     { path: '/instructor', label: 'Dashboard', icon: Odometer },
     { path: '/instructor/documents', label: 'My Documents', icon: Document },
     { path: '/instructor/faqs', label: 'FAQ Management', icon: ChatLineSquare },
+    { path: '/low-satisfaction', label: 'Low Satisfaction', icon: Warning },
     { path: '/search', label: 'Knowledge Search', icon: Search }
   ],
   ADMIN: [
@@ -38,7 +40,8 @@ const menusByRole = {
     { path: '/admin/categories', label: 'Categories', icon: FolderOpened },
     { path: '/admin/courses', label: 'Courses', icon: Reading },
     { path: '/admin/documents', label: 'Document Repository', icon: Folder },
-    { path: '/admin/faqs', label: 'FAQ Management', icon: ChatLineSquare }
+    { path: '/admin/faqs', label: 'FAQ Management', icon: ChatLineSquare },
+    { path: '/low-satisfaction', label: 'Low Satisfaction', icon: Warning }
   ]
 }
 

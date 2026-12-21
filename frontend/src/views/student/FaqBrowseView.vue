@@ -59,7 +59,8 @@ function onCourseChange() {
       <div>
         <h1 class="cq-page-title">Course FAQs</h1>
         <p class="cq-page-subtitle">
-          Standard questions and answers published by your instructors. Choose a course to see its FAQs — general FAQs that are not tied to a course are shown for every course.
+          Standard questions and answers published by your instructors. Choose a course to see only that course's FAQs;
+          general FAQs that are not tied to a course are shown when no course is selected.
         </p>
       </div>
       <el-button type="primary" @click="router.push('/search')">Ask a question</el-button>
