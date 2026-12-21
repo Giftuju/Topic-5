@@ -10,8 +10,10 @@ requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**
 > **Honest status reminder:** implementation started on 18 December 2026. The system is complete
 > and verified (mandatory Topic 5 features + CR-5A + CR-5B), but the official Day 2 / Day 5
 > milestones were not met on time, and Day 8 peer testing with a classmate is scheduled for
-> 22 December — it is not claimed until it actually happens. Git history: 35 commits across 18, 19
-> and 21 Dec 2026 (author Giftuju), remote https://github.com/Giftuju/Topic-5. See
+> 22 December — it is not claimed until it actually happens. The **official Mid-Term Change
+> document was read verbatim on 22 December 2026**; the CR-5A instructor flow was completed and
+> CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history: 42 commits across
+> 18, 19, 21 and 22 Dec 2026 (author Giftuju), remote https://github.com/Giftuju/Topic-5. See
 > `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package
@@ -32,8 +34,8 @@ requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**
 | 12 | All important backend classes and frontend components | `09-backend-class-reference.md` and `08-api-and-frontend.md` §4 |
 | 13 | Actual problems encountered and how they were resolved | `10-problems-and-resolutions.md` |
 | 14 | Short progress demonstration script for the instructor | `11-progress-demo-script.md` |
-| 15 | At least 100 project-specific questions with reference answers | `12-question-bank.md` (**126 questions**, incl. Q121–Q126 on CR-5A/CR-5B) |
-| 16 | Practical coding exercises based on the actual source code | `13-coding-exercises.md` (**22 exercises** + solutions; 17–22 cover CR-5A/CR-5B) |
+| 15 | At least 100 project-specific questions with reference answers | `12-question-bank.md` (**130 questions**, incl. Q121–Q130 on the official CR-5A/CR-5B flows) |
+| 16 | Practical coding exercises based on the actual source code | `13-coding-exercises.md` (**24 exercises** + solutions; 17–24 cover the CR-5A/CR-5B flows) |
 | 17 | Complete technical glossary | `14-glossary.md` (also `../glossary/project-technical-glossary.md`) |
 
 ## Supporting documents already in the repository
@@ -45,15 +47,15 @@ requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**
 | API specification (all endpoints, request/response JSON) | `../02-design/api-specification.md` |
 | Workflow and state diagrams | `../02-design/workflows.md` |
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
-| Test plan, 124 backend + 12 frontend + 21 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
-| Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering) | `../04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
+| Test plan, 134 backend + 15 frontend + 28 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering — both with verbatim official text and verification tables §8) | `../04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
 | Presentation slides (19 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |
 | Final project report material | `../06-report/final-project-report.md` |
 | Honest daily work log | `../00-project-management/daily-log.md` |
 | Environment verification report | `../00-project-management/environment-report.md` |
 | Development plan, recovery plan, rubric self-assessment | `../00-project-management/development-plan.md` |
-| Real screenshots captured by the E2E browser test | `../screenshots/01-login.png` … `10-admin-feedback.png` (10 screenshots) |
+| Real screenshots captured by the E2E browser test | `../screenshots/01-login.png` … `14-student-converted-faq.png` (14 screenshots) |
 | Root README: setup, accounts, tests | `../../README.md` |
 
 ## How to study this package (suggested order for the student)

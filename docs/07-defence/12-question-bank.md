@@ -1,11 +1,12 @@
-# 15. Project-Specific Question Bank — 126 Questions with Reference Answers
+# 15. Project-Specific Question Bank — 130 Questions with Reference Answers
 
 **How to use:** cover the answer column, answer aloud in your own words, then compare. Every answer
 refers to the real code/files. Group difficulty: **A** = beginner/foundation (Q1–Q20),
 **B** = database (Q21–Q36), **C** = backend & security (Q37–Q58), **D** = document pipeline
 (Q59–Q74), **E** = retrieval, FAQ & history (Q75–Q96), **F** = frontend & API (Q97–Q108),
-**G** = testing, process & edge cases (Q109–Q120), **H** = mid-term change requests CR-5A /
-CR-5B (Q121–Q126, added 21 December 2026).
+**G** = testing, process & edge cases (Q109–Q120), **H** = official mid-term change requests
+CR-5A / CR-5B (Q121–Q130: Q121–Q126 added 21 December 2026, Q127–Q130 added 22 December 2026
+after the official Mid-Term Change document was read verbatim).
 
 ---
 
@@ -631,10 +632,14 @@ at most `MAX_MATCHES = 3` are returned (`FaqMatcher`). The repository also fetch
 by `priority DESC, id ASC`. Test: two FAQs with equal score, priority 9 wins over priority 1.
 
 **Q90. How does the course filter affect FAQ scope versus passages?**
-`FaqMatcher.match(analysis, courseId)`: when `courseId != null`, FAQs whose `course.id` differs are
-skipped; general FAQs (`course == null`) stay eligible. `PassageRetriever` passes `courseId` to the
+`FaqMatcher.match(analysis, courseId)`: when `courseId != null`, **only FAQs whose `course.id` equals
+`courseId` are eligible** — FAQs of other courses **and general (course-less) FAQs are skipped**
+(CR-5B strict, 22 Dec 2026; official wording "仅在该课程对应文档片段与 FAQ 中召回"). Without a filter
+every active FAQ, including general ones, is eligible. `PassageRetriever` passes `courseId` to the
 SQL query which adds `AND d.course_id = :courseId`. Verified: "deadlock" with `courseId=1` returns
-CS301 passages only and excludes FAQ #4 (course 3); without the filter FAQ #4 appears.
+CS301 passages only and excludes FAQ #4 (course 3); the general FAQ 5 matches "How do I search the
+course materials?" without a filter and is **not** returned with `courseId=1`
+(`courseFilterDoesNotRecallGeneralFaqs`); without the filter FAQ #4 appears.
 
 **Q91. What is saved to `query_history` and `query_result_passages` for each search?**
 `SearchService`: history row with user reference, `query_text` (raw trimmed), `normalized_query`,
@@ -770,15 +775,19 @@ sidebar/header structure.
 ## Part G — Testing, process and edge cases (Q109–Q120)
 
 **Q109. How many backend tests are there and how are they divided?**
-**124 tests in 16 test classes, 0 failures** (`cd backend && mvn test`, 21 Dec 2026): **73 unit
-tests** in 10 classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5,
-FaqMatcherTest 10, TextNormalizerTest 6, DocumentChunkerTest 7, ExtractorsTest 10, JwtServiceTest 6,
-DocumentStorageTest 5, FileValidatorTest 9 — and **51 integration tests** in 6 classes that go
-through the real HTTP layer and MySQL: AuthSecurityIntegrationTest 12, DocumentIntegrationTest 9,
-SearchAndHistoryIntegrationTest 12, FaqIntegrationTest 8, AdminManagementIntegrationTest 6,
-FeedbackIntegrationTest 4 (9 of the integration tests were added on 21 Dec 2026: 5 edge-case tests
-in the morning, 1 CR-5B history-filter test, 1 CR-5B FAQ-scoping test and 4 CR-5A feedback tests).
-In addition: 12 Vitest frontend tests, 21 browser E2E checks and 26 manual API checks (18 Dec).
+**134 tests in 18 test classes, 0 failures** (`cd backend && mvn test`, 22 Dec 2026): **77 unit
+tests** in 11 classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5,
+FaqMatcherTest 10, **FaqQuestionNormalizerTest 4**, TextNormalizerTest 6, DocumentChunkerTest 7,
+ExtractorsTest 10, JwtServiceTest 6, DocumentStorageTest 5, FileValidatorTest 9 — and
+**57 integration tests** in 7 classes that go through the real HTTP layer and MySQL:
+AuthSecurityIntegrationTest 12, DocumentIntegrationTest 9, SearchAndHistoryIntegrationTest 13,
+FaqIntegrationTest 8, AdminManagementIntegrationTest 6, FeedbackIntegrationTest 4,
+**LowSatisfactionIntegrationTest 5**. History: 112 tests on 18 Dec; five edge-case tests + CR-5A/CR-5B
+first tests on 21 Dec (→ 124); on 22 Dec the official-document verification added 10 tests
+(`LowSatisfactionIntegrationTest` 5 for the instructor Low-Satisfaction/convert-to-FAQ flow,
+`FaqQuestionNormalizerTest` 4, `courseFilterDoesNotRecallGeneralFaqs` 1) and updated three tests
+to the strict CR-5B rule (→ 134). In addition: **15 Vitest frontend tests** (incl.
+`faqPrefill.spec.js` 3), **28 browser E2E checks**, 14 screenshots and 26 manual API checks (18 Dec).
 
 **Q110. Why do integration tests use a separate database and commit instead of rolling back?**
 Because MySQL InnoDB only exposes newly inserted rows to its FULLTEXT index after the writing
@@ -830,16 +839,23 @@ return type to `TaskExecutor`; the app then started in ~2.5 s on port 8080.
 
 **Q116. What does the browser E2E test do, and what state does it leave behind?**
 `frontend/tests/e2e/smoke.e2e.mjs` (`npm run test:e2e`) launches the installed Chrome headlessly with
-playwright-core and runs **21 checks**: instructor1 uploads PDF + DOCX via the dialog and checks FAQ
+playwright-core and runs **28 checks**: instructor1 uploads PDF + DOCX via the dialog and checks FAQ
 management; instructor2 uploads TXT + MD; student1 searches a natural-language question → FAQ +
 cited passage + 6 highlighted words, **rates the answer Helpful with a comment (CR-5A)**, runs the
 example-chip search with the DS310 course filter → DS310 + "Collision Resolution" section, makes a
 no-result query and **marks it Not helpful (CR-5A)**, opens history (**feedback tags + drawer
-feedback**), **filters history by course (CR-5B)**, **opens Course FAQs and scopes them to CS301
-(CR-5B)**; admin sees the dashboard including **feedback counts and the recent feedback table**,
-then users. It fails on any console error, page error or HTTP 5xx. It requires a freshly initialised
-`course_qa`; it leaves four READY documents, three history entries and two feedback rows in the
-database and saves **10 screenshots** in `docs/screenshots/`.
+feedback**), **filters history by course (CR-5B)**, opens **Course FAQs** (5 active incl. the
+general FAQ; scoped to CS301 → **2 only** — general and other-course FAQs excluded, CR-5B strict);
+**instructor2 opens Low Satisfaction, sees the Not-helpful DS310 question with its statistics and
+comment, clicks Convert to FAQ → the form is prefilled (question, keywords "capital, france",
+course DS310) → an empty answer is rejected → after writing the answer and saving, the row shows
+`FAQ #` and Open FAQ Management (CR-5A official instructor flow)**; instructor1 does **not** see
+instructor2's question (ownership); student1 then gets the converted FAQ as the answer in
+course-scoped search; admin sees the dashboard (feedback counts + recent feedback), opens Low
+Satisfaction (sees the converted FAQ) and then users. It fails on any console error, page error or
+HTTP 5xx. It requires a freshly initialised `course_qa`; it leaves four READY documents, four
+history entries, two feedback rows and the converted FAQ (#100, course DS310) in the database and
+saves **14 screenshots** in `docs/screenshots/`.
 
 **Q117. Name five manual edge cases executed against the running backend and their results.**
 From `test-plan-and-results.md` MAN-01…MAN-26: MAN-11 `empty.txt` → 400 `EMPTY_FILE`; MAN-12
@@ -855,13 +871,16 @@ supplied the author identity `Giftuju <giftujunwa16@gmail.com>` and **15 logical
 created that same day in feature order (plus a remote merge commit → 17 commits on 18 Dec) with real
 same-day timestamps — nothing was backdated. Seven commits followed on 19 December (documentation
 templates, four code-quality fixes), and on 21 December the extra tests, the slides and the CR-5A /
-CR-5B work (database, backend, tests, frontend, E2E, docs) — **35 commits in total**. The remote is
-`https://github.com/Giftuju/Topic-5`; after the 21 Dec work the push succeeded and `origin/main`
-was confirmed at `8dc5bd7` (35 commits, in sync). Real work started 18 December
-2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their official days;
-the Day 6 change requests were implemented on 21 December; Day 8 peer testing with a classmate is
-scheduled for 22 December and has **not** happened yet. See
-`../00-project-management/development-plan.md`.
+CR-5B work (database, backend, tests, frontend, E2E, docs) — 12 commits on 21 December; and
+**6 commits on 22 December** after the official Mid-Term Change document was read verbatim
+(instructor Low-Satisfaction/Convert-to-FAQ flow `11816aa`, tests `be7f35a`, frontend `bbe5571`,
+E2E `556295c`, docs) — **42 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`;
+after the 21 Dec work `origin/main` was confirmed at `8dc5bd7` (35 commits) and the 22 Dec commits
+were pushed and confirmed in sync. Real work started 18 December 2026; the Day 2 design and Day 5
+MVP artefacts exist but were not delivered on their official days; the Day 6 change requests were
+first implemented on 21 December and **corrected and verified against the official document on
+22 December**; Day 8 peer testing with a classmate is scheduled for 22 December and has **not**
+happened yet. See `../00-project-management/development-plan.md`.
 
 **Q119. Without writing code yet: if the instructor asks "return 10 passages instead of 5", what would you change?**
 `backend/src/main/resources/application.yml` → `app.search.max-results: 10` (or environment variable
@@ -883,21 +902,31 @@ strategy pattern working.
 
 ---
 
-## Part H — Mid-Term Change Requests CR-5A and CR-5B (Q121–Q126, added 21 December 2026)
+## Part H — Official Mid-Term Change Requests CR-5A and CR-5B (Q121–Q130)
+
+> Q121–Q126 were written on 21 December 2026 from the change-request titles; they were **revised on
+> 22 December 2026 after reading the instructor's `Mid-Term Change.docx` verbatim**, and Q127–Q130
+> were added for the newly verified official requirements. Official text is quoted in the CR records
+> (`../04-change-requests/CR-5A-answer-feedback.md` §1, `CR-5B-course-scoped-filtering.md` §1).
 
 **Q121. What is CR-5A (Answer Feedback) and how is it implemented end-to-end?**
-After a search, the student sees a "Was this answer helpful?" card on the Ask / Search page. They
-choose **Helpful** or **Not helpful** and may add an optional comment (≤ 500 characters). Frontend:
-`StudentSearchView.vue` calls `historyApi.submitFeedback(result.historyId, { helpful, comment })`
-→ `PUT /api/history/{id}/feedback`; `HistoryView.vue` shows a Feedback column and the same widget
-in the detail drawer; `AdminDashboard.vue` shows an "Answer feedback" stat card and a "Recent answer
-feedback" table. Backend: `HistoryController.submitFeedback` → `HistoryService.submitFeedback`
-(ownership + upsert, `@Transactional`) → `AnswerFeedbackRepository` → entity `AnswerFeedback` →
-table `answer_feedback` (UNIQUE `query_history_id`, two `ON DELETE CASCADE` FKs, indexes on
-`user_id` and `helpful`). Admin stats: `AdminStatsService` adds `helpfulFeedbackCount`,
-`notHelpfulFeedbackCount` and `recentFeedback` (5 latest by `updated_at`, no student identity).
-Tests: `FeedbackIntegrationTest` (4) and 4 browser E2E checks. Full record:
-`../04-change-requests/CR-5A-answer-feedback.md`.
+The official CR-5A has three parts: (1) students rate each Q&A result Helpful / Not helpful with
+an optional comment; (2) **instructors view a list of "Low-Satisfaction Questions" in the backend**;
+(3) **instructors convert any of those questions into an official FAQ with one click** (a prefilled
+form saved to the database). Implementation: the rating is the `answer_feedback` table (UNIQUE
+`query_history_id` — tied 1:1 to the Q&A record `query_history`; two `ON DELETE CASCADE` FKs;
+indexes on `user_id`, `helpful`), `PUT /api/history/{id}/feedback`
+(`HistoryService.submitFeedback`, ownership + upsert), the feedback card on `StudentSearchView.vue`,
+Feedback column + drawer block in `HistoryView.vue`; admin statistics `helpfulFeedbackCount`,
+`notHelpfulFeedbackCount`, `recentFeedback` on `AdminDashboard.vue` (`AdminStatsService`). Instructor
+side: `LowSatisfactionDtos/Service/Controller` → `GET /api/instructor/low-satisfaction?courseId=`
+(aggregated Not-helpful questions of the instructor's own courses, with statistics, latest comment,
+suggested keywords and `faqExists`), `LowSatisfactionView.vue` (`/low-satisfaction`, menu "Low
+Satisfaction") with the **Convert to FAQ** dialog prefilled by `utils/faqPrefill.js`; saving calls
+`POST /api/faqs` (ownership + validation + duplicate 409 via `FaqQuestionNormalizer` and
+`FaqService.requireUniqueQuestion`). Tests: `FeedbackIntegrationTest` (4),
+`LowSatisfactionIntegrationTest` (5), `FaqQuestionNormalizerTest` (4), `faqPrefill.spec.js` (3),
+11 E2E checks. Full record + verification table: `../04-change-requests/CR-5A-answer-feedback.md` §8.
 
 **Q122. Walk through `HistoryService.submitFeedback`. How does the upsert work, and where are ownership and validation enforced?**
 ```java
@@ -971,28 +1000,120 @@ entries survive as unfiltered entries. Test:
 `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries` (4
 assertions: filtered 1, unfiltered 2, unknown course 400, student2 0) plus E2E check 15.
 
-**Q125. When filtering Course FAQs by course, why do general FAQs stay visible? Show the predicate.**
-`FaqService.listActive(courseId, documentId)` first validates the course (same
-`400 INVALID_COURSE_FILTER` as history), then filters the active FAQs with:
-`courseId == null || faq.getCourse() == null || faq.getCourse().getId().equals(courseId)`.
-A general FAQ has `course_id = NULL` in the database (created by an administrator for questions
-that apply to every course, e.g. seeded FAQ 5 "How do I search the course materials?"). It is
-therefore shown for every course, while another course's FAQ is excluded. Example verified by
-`FaqIntegrationTest.activeFaqsCanBeScopedToACourse`: course 1 (CS301) → FAQs 1, 2 and 5; course 3
-(CS305) → FAQs 4 and 5; unknown course → 400. The search page applies the same rule in
-`FaqMatcher` (course FAQ must match the filter; general FAQ stays eligible), which keeps the search
-results and the FAQ page consistent.
+**Q125. When a course filter is active, are general (course-less) FAQs recalled? Show the predicate.**
+**No — corrected on 22 December 2026.** The official CR-5B text says "仅在该课程对应文档片段与 FAQ
+中召回" (recall only that course's document passages and FAQs), so a general FAQ (`course_id NULL`,
+e.g. seeded FAQ 5 "How do I search the course materials?") is **not** recalled when a course filter
+is active; it is available only when no course filter is used. Predicates:
+* `FaqService.listActive`: `courseId == null || (faq.getCourse() != null && faq.getCourse().getId().equals(courseId))`
+* `FaqMatcher.match`: `if (courseId != null && (faq.getCourse() == null || !faq.getCourse().getId().equals(courseId))) continue;`
+
+Verified by `FaqIntegrationTest.activeFaqsCanBeScopedToACourse`: course 1 (CS301) → FAQs **1, 2
+only**; course 3 (CS305) → FAQ **4 only**; no filter → all 5 including general FAQ 5; unknown
+course → 400 `INVALID_COURSE_FILTER`. `SearchAndHistoryIntegrationTest.courseFilterDoesNotRecallGeneralFaqs`:
+the general FAQ matches without a filter and its `faqMatches` is empty with `courseId=1`, while all
+returned passages are CS301. `FaqMatcherTest.generalFaqIsExcludedByACourseFilterAndMatchedWithoutOne`
+covers the unit level. The earlier 21 Dec rule ("general FAQs stay visible for every course") was
+wrong against the official wording and was replaced.
 
 **Q126. What are the honest limitations of CR-5A and CR-5B, and what would you add next?**
 CR-5A: the rating is a boolean with an optional comment — no stars, no categories; a "Not helpful"
-rating is stored and shown to administrators but does **not** automatically change ranking, trigger
-an FAQ suggestion, or hide anything; there is no moderation of comments beyond the 500-character
-limit (they are stored as plain text and rendered escaped by Vue). CR-5B: history filtering matches
-the course filter recorded when the question was asked, so a question asked with "All courses" is
-not attributed to a course even if all its passages came from one course; the filter is
-single-select; an unknown course id is a 400 error rather than an empty list on purpose, to surface
-client mistakes. Also, the instructor's change-request wording was known as the titles "Answer
-Feedback" and "Course-Scoped Filtering"; the interpretation is documented openly in both CR records
-and should be confirmed with the instructor. Next steps if more time existed: an admin
-"feedback review" filter, optional feedback shown next to the FAQ/document so instructors can
-improve weak answers, and validated course-id filters on the instructor management lists too.
+rating does **not** automatically change ranking or create an FAQ — the instructor converts it
+deliberately by writing and reviewing the official answer in the prefilled form (nothing is
+auto-generated); comments have no moderation beyond the 500-character limit (plain text rendered
+escaped by Vue); Low-Satisfaction Questions are grouped by normalised query text, so paraphrases
+appear as separate rows; questions asked with "All courses" are visible to administrators only
+(they cannot be attributed to an instructor's course). CR-5B: the filter is single-select and
+course-level; history filtering matches the course filter recorded when the question was asked
+("All courses" entries are not attributed to a course); an unknown course id is a 400 error rather
+than an empty list, on purpose; the English wording also mentions "document category" — the Chinese
+text and acceptance point specify the course (`course_id`), so the dropdown groups courses by
+document category but no separate category filter parameter exists (see Q130). Next steps: a
+minimum-Not-helpful filter and admin feedback review; optional feedback shown next to FAQs and
+documents; a validated category filter; validated course filters on instructor management lists.
+
+**Q127. What are "Low-Satisfaction Questions" and how does the backend compute them?**
+Every student question (a `query_history` row) whose answer received at least one **Not helpful**
+rating (`answer_feedback.helpful = 0`). `LowSatisfactionService.list(courseId)`:
+(1) checks the role (`@PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")` plus a service check;
+students get 403); (2) loads all feedback with its Q&A record and course in one query
+(`AnswerFeedbackRepository.findAllWithHistoryAndCourse()`: `JOIN FETCH f.queryHistory h LEFT JOIN
+FETCH h.course ORDER BY f.updatedAt DESC, f.id DESC`); (3) for an INSTRUCTOR keeps only rows whose
+`query_history.course_id` is one of the instructor's courses (`courseRepository.findByInstructorIdWithDetails`);
+questions asked with "All courses" (`course_id IS NULL`) are kept only for ADMIN; an explicit
+`courseId` is validated (unknown → 400 `INVALID_COURSE_FILTER`; another instructor's → 403);
+(4) groups rows by `(courseId, normalizedQuery)` and keeps groups with `notHelpful ≥ 1`;
+(5) computes `notHelpfulCount`, `helpfulCount`, `lastFeedbackAt`, the latest non-blank comment on a
+Not-helpful rating, `suggestedKeywords` (normalised content terms joined by commas), and
+`faqExists`/`faqId`/`faqQuestion`/`faqActive` by normalising the question with
+`FaqQuestionNormalizer` and looking it up among existing FAQs of the same scope;
+(6) sorts by not-helpful count desc → last feedback desc → question, and returns totals
+(`totalQuestions`, `totalNotHelpful`, `totalHelpful`). No student identity is returned.
+Endpoint: `GET /api/instructor/low-satisfaction?courseId=`; page: `LowSatisfactionView.vue`.
+
+**Q128. Walk through the one-click "Convert to official FAQ" flow. What is prefilled, what must the instructor write, and how is it saved?**
+On the Low-Satisfaction Questions page each row without an official FAQ has a **Convert to FAQ**
+button. Clicking it opens a dialog that `openConvert(item)` fills using
+`faqPrefillFromQuestion(item)` (`utils/faqPrefill.js`): `question = item.queryText` (trimmed,
+≤ 500, editable), `keywords = item.suggestedKeywords` (e.g. "capital, france"), `courseId =
+item.courseId`, `priority = 10`, `active = true`, `documentId = null`, and **`answer = ''`** — the
+official answer is deliberately empty so the instructor writes and reviews it. The dialog also
+shows how many "Not helpful" ratings the question received. Client validation requires both
+question and answer; the instructor may adjust keywords/course (admins can also pick General) and
+optionally link a document of the course. "Save official FAQ" calls `faqApi.create(payload)` →
+`POST /api/faqs` → `FaqService.create` (instructor must own the course via `resolveCourse`,
+Bean Validation, `requireUniqueQuestion`). On success the dialog closes, the list reloads and the
+row shows `FAQ #<id>` with "Open FAQ Management" (`faqExists = true`). The new active FAQ is
+matched by `FaqMatcher` for the same question — subject to CR-5B strict scoping, only when that
+course is selected. Tested by `LowSatisfactionIntegrationTest.convertingAQuestionCreatesAnOfficialFaqAndIsShownInListAndSearch`
+and E2E checks 18–23 (screenshot 12 shows the prefilled dialog, 13 the converted row, 14 the
+converted FAQ answering a student's search); the E2E created FAQ #100 in the database.
+
+**Q129. How is duplicate FAQ handling implemented, and why is it in the service instead of a database unique index?**
+`FaqQuestionNormalizer.normalize(question)` builds a canonical key: NFKC normalisation → lower-case
+→ every run of characters that is not a Unicode letter or digit becomes one space → trim. So
+"What is a composite key?" and "  what is a COMPOSITE   key " are the same question. In
+`FaqService`, `requireUniqueQuestion(question, courseId, excludeId)` scans the existing FAQs
+(`findAllWithDetails`) and compares the normalised key **within the same scope** — same course, or
+general when `courseId` is null. It is called in `create` (excludeId null) and in `update`
+(excludeId = the FAQ's own id, so an FAQ can keep its own question even when re-capitalised). A
+duplicate throws `ConflictException` → HTTP 409 `CONFLICT` with a message naming the existing FAQ,
+e.g. `An FAQ with this question already exists for this course (FAQ #1)` or `... as a general FAQ
+(FAQ #2)`. Rules: the same question in **another course** is allowed (different scope); moving an
+FAQ into a course where the question already exists is rejected; an **inactive** FAQ still blocks
+a duplicate (it can be re-activated by editing); the Low-Satisfaction list exposes `faqExists` /
+`faqId` / `faqActive` (and switches the button to "Open FAQ Management") so the instructor normally
+avoids a duplicate in the first place. The check lives in the service because the equality is
+defined by Java normalisation (case, punctuation, whitespace) that a plain MySQL unique index cannot
+express; the dataset is small and the check is covered by integration tests
+(`duplicateFaqQuestionsAreRejectedWithinTheSameScopeButAllowedInAnotherCourse`,
+`updatingAnFaqToADuplicateQuestionIsRejectedWhileKeepingItsOwnQuestionIsAllowed`) and a unit test
+(`FaqQuestionNormalizerTest`, 4 tests).
+
+**Q130. Review the official CR-5B wording: "restrict search/Q&A to a specific course or document category" — how is that satisfied and how is cross-course leakage prevented?**
+The official document has three parts: **EN** "students can restrict search/Q&A to a specific
+course or document category instead of searching the entire repository"; **中文** "学生提问时可下拉选择
+指定课程，仅在该课程对应文档片段与 FAQ 中召回"; **acceptance** "检索/召回 SQL 或向量过滤增加 course_id
+条件；防止跨课程数据泄漏". Decision: the scoping unit is the **course**, because the Chinese
+official sentence and the acceptance point both specify the course (`course_id` condition). In
+CourseQ's data model documents belong to a course (`course_documents.course_id`) and courses belong
+to a **course category** (`courses.category_id`), so the Ask / Search dropdown groups courses under
+their document-category heading to make the hierarchy visible, while the applied SQL condition is
+`d.course_id = :courseId` as required. There is no separate category-level parameter; that is
+stated as a limitation. Prevention of leakage:
+* **Passages:** `KnowledgeChunkRepository.findFullTextCandidatesByCourse` / `findLikeCandidatesByCourse`
+  contain `AND d.course_id = :courseId` and only READY documents; unfiltered variants are used only
+  when no course is chosen.
+* **FAQs:** `FaqMatcher.match` skips FAQs with `course == null` or another course when `courseId !=
+  null`; `FaqService.listActive(courseId, …)` returns only that course's active FAQs (strict from
+  22 Dec; general FAQs only when no filter is used).
+* **Validation:** every course filter (search, `/api/faqs`, `/api/history`, low-satisfaction list)
+  rejects an unknown course with `400 INVALID_COURSE_FILTER`.
+* **History/feedback:** always scoped to `currentUser.id()` from the JWT, so another student's
+  rows can never be returned; `GET /api/history?courseId=` adds `AND course_id = ?`.
+* **Proof tests:** `courseFilterRestrictsFaqsAndPassagesToThatCourse`,
+  `courseFilterDoesNotRecallGeneralFaqs`, `FaqMatcherTest.generalFaqIsExcludedByACourseFilterAndMatchedWithoutOne`,
+  `FaqIntegrationTest.activeFaqsCanBeScopedToACourse` (CS301 → FAQs 1, 2 only; CS305 → FAQ 4 only;
+  unfiltered → 5), `courseScopedHistoryFilteringReturnsOnlyMatchingEntries`, and
+  `LowSatisfactionIntegrationTest` (the converted CS305 FAQ is recalled with `courseId=3` and not
+  with `courseId=1`); E2E checks 9, 15, 16, 17, 23.

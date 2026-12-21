@@ -4,7 +4,8 @@ Do each exercise yourself in IntelliJ IDEA or VS Code **before** reading the "Re
 After every change run the relevant tests and restart the backend. Exercises 1–10 are small
 (5–20 minutes), 11–14 touch the frontend or tests, 15–16 are full-stack/live drills, and 17–22
 (added 21 December 2026) are follow-on exercises on the mid-term changes **CR-5A Answer Feedback**
-and **CR-5B Course-Scoped Filtering**.
+and **CR-5B Course-Scoped Filtering**, and 23–24 (added 22 December 2026) cover the official CR-5A
+instructor flow (Low-Satisfaction Questions → Convert to official FAQ) and a live drill of it.
 
 > Tip: make one commit per exercise once Git is configured — a perfect practice for the final defence.
 
@@ -38,7 +39,7 @@ passes it to `PassageRanker.rank(candidates, analysis, maxResults)`. Update the 
 still hold (≤ MAX_CHARS, overlap) but any hard-coded expectations about chunk counts may need review;
 restart the backend; open *My Documents* → **Reprocess** one document; compare `chunkCount` before/after
 and click **Chunks**.
-**Verify:** `mvn test` (all 124 should pass — chunker tests use the constants; if a chunk-count assertion now fails because chunking really changed, update the expectation after checking the new output), E2E still passes.
+**Verify:** `mvn test` (all 134 should pass — chunker tests use the constants; if a chunk-count assertion now fails because chunking really changed, update the expectation after checking the new output), E2E still passes.
 **Reference solution:**
 ```java
 public static final int MAX_CHARS = 900;
@@ -63,7 +64,7 @@ the change effective for existing documents.
 * LIKE fallback "AI systems learn from data." (coverage 1, phrase 1, section 0; rescaled by
   0.50 + 0.15 + 0.15 = 0.80): 100 × (0.50 + 0.15) / 0.80 = **81.25**
 **Reference solution:** update the constants and the three assertions in `PassageRankerTest`
-(`85.0`, `42.5`, `81.25`); `mvn test` → 124 pass. Restart the backend and hover a relevance tag to see
+(`85.0`, `42.5`, `81.25`); `mvn test` → 134 pass. Restart the backend and hover a relevance tag to see
 the tooltip still matches the same components.
 **You learn:** the formula is centralised in four constants, every weight change has a visible effect
 on the breakdown tooltip, and tests guard the documented behaviour.
@@ -453,9 +454,86 @@ Practise these with a stopwatch (target ≤ 2 minutes each), on a freshly starte
 4. **Filter:** ask one question with the DS310 course filter selected in the search box, then
    `GET /api/history?courseId=4` → only entries asked with course 4 (not the "All courses" ones);
    `GET /api/history?courseId=999999` → `400 INVALID_COURSE_FILTER`;
-   `GET /api/faqs?courseId=1` → 3 FAQs (1, 2 and the general 5); `GET /api/faqs?courseId=999999` → 400.
+   `GET /api/faqs?courseId=1` → 2 FAQs (1 and 2 only — the general FAQ 5 is NOT included, CR-5B strict); `GET /api/faqs` (no filter) → 5 incl. the general FAQ 5; `GET /api/faqs?courseId=999999` → 400.
 5. **Explain while typing:** where the caller id comes from (JWT → `currentUser.id()`), why
    `UNIQUE (query_history_id)` exists, and why `409`/`400` codes differ (409 = duplicate conflict
    on other tables; feedback uses an upsert, not a duplicate insert).
 
 **You learn:** confidence to reproduce, explain and modify the two mid-term changes live.
+
+---
+
+## Exercise 23 — Low-Satisfaction Questions: filter by minimum Not-helpful count (CR-5A)
+
+**Goal:** add an optional query parameter `minNotHelpful` (default 1) to
+`GET /api/instructor/low-satisfaction` so that instructors can see only questions with at least N
+"Not helpful" ratings.
+**Where:** `knowledge/LowSatisfactionController.java` (`@RequestParam(defaultValue = "1") int minNotHelpful`),
+`knowledge/LowSatisfactionService.java` (`list(Long courseId, int minNotHelpful)`).
+**Steps:** pass the parameter from the controller; in the service reject values below 1 with
+`throw new BadRequestException("INVALID_PARAMETER", "minNotHelpful must be at least 1")`; when
+building the items skip groups with `group.notHelpful < minNotHelpful`; totals should reflect the
+returned items only. Update `LowSatisfactionIntegrationTest`: with two questions (one rated Not
+helpful once, one rated Not helpful twice), `?minNotHelpful=2` returns only the second, and
+`?minNotHelpful=0` returns 400 `INVALID_PARAMETER`.
+**Reference solution sketch:**
+```java
+// LowSatisfactionController
+@GetMapping
+@PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+public LowSatisfactionReport list(@RequestParam(required = false) Long courseId,
+                                  @RequestParam(defaultValue = "1") int minNotHelpful) {
+    return lowSatisfactionService.list(courseId, minNotHelpful);
+}
+// LowSatisfactionService.list(Long courseId, int minNotHelpful)
+if (minNotHelpful < 1) {
+    throw new BadRequestException("INVALID_PARAMETER", "minNotHelpful must be at least 1");
+}
+// ... inside the grouping loop
+if (group.notHelpful == 0 || group.notHelpful < minNotHelpful) continue;
+```
+**You learn:** how optional query parameters flow from controller to service, how validation
+errors use the typed exception, and why the totals must be computed after the filter.
+**Warning:** keep the ownership checks (own courses only) before any filtering.
+
+---
+
+## Exercise 24 — Live drill: CR-5A instructor flow with curl and SQL (defence practice)
+
+Practise with a stopwatch (target ≤ 3 minutes), on a freshly reset database
+(`mysql -u root < database/init.sql`) and the backend running:
+
+1. **Student asks with a course filter and rates the answer Not helpful.**
+   ```bash
+   TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
+     -d '{"username":"student1","password":"Student@123"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+   curl -s -X POST localhost:8080/api/search -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"query":"What is the capital of France?","courseId":3}'        # note historyId
+   curl -s -X PUT localhost:8080/api/history/<historyId>/feedback -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" -d '{"helpful":false,"comment":"No material about France"}'
+   ```
+2. **Instructor 2 (owns CS305 = course 3) sees the Low-Satisfaction Question.**
+   ```bash
+   T2=$(curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
+     -d '{"username":"instructor2","password":"Instructor@123"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+   curl -s localhost:8080/api/instructor/low-satisfaction -H "Authorization: Bearer $T2"
+   ```
+   Expect one item: `courseCode "CS305"`, `notHelpfulCount 1`, `latestComment "No material about France"`,
+   `suggestedKeywords "capital, france"`, `faqExists false`. As instructor1 the same call must NOT
+   contain this question (403 if you pass `?courseId=3`).
+3. **Convert to FAQ with the prefilled payload.**
+   ```bash
+   curl -s -X POST localhost:8080/api/faqs -H "Authorization: Bearer $T2" -H "Content-Type: application/json" \
+     -d '{"question":"What is the capital of France?","answer":"Not covered by CS305; check the course outline.","keywords":"capital, france","priority":10,"active":true,"courseId":3}'
+   ```
+   Expect `201` with `id` (e.g. 100). Repeat the same POST → `409 CONFLICT`
+   `An FAQ with this question already exists for this course (FAQ #100)`.
+   Call the low-satisfaction endpoint again → `faqExists true`, `faqId 100`.
+4. **Students now get the official answer — only in that course.**
+   Search `{"query":"What is the capital of France?","courseId":3}` as student1 → `answerMode "FAQ_ONLY"`,
+   one FAQ match with the new answer; the same query with `"courseId":1` → `faqMatches` empty (strict CR-5B).
+5. **SQL proof:** `SELECT id, course_id, question, priority, active FROM course_qa.faqs WHERE id = 100;`
+   and `SELECT DISTINCT normalized_query FROM course_qa.query_history;`
+
+**You learn:** to reproduce and explain the official CR-5A instructor flow and the strict CR-5B
+scoping live — scope rules, prefilled conversion payload, duplicate rejection and search recall.

@@ -264,7 +264,8 @@ Indexes: `uk_passages_history_rank`, `idx_passages_history`, `idx_passages_chunk
 
 Indexes: `uk_feedback_history (query_history_id)` (unique), `idx_feedback_user (user_id)`, `idx_feedback_helpful (helpful)`.
 Upgrade script for existing databases: `database/migrations/CR-5A_answer_feedback.sql` (`CREATE TABLE IF NOT EXISTS`, same DDL).
-**CR-5B needed no schema change** — the course filter reads the existing indexed `query_history.course_id` and `faqs.course_id` columns.
+**CR-5B needed no schema change** — the course filter reads the existing indexed `query_history.course_id` and `faqs.course_id` columns (and `courses.category_id` for the category grouping shown in the dropdown).
+**CR-5A instructor flow (22 Dec 2026) needed no schema change either** — Low-Satisfaction Questions are aggregated from `answer_feedback` JOIN `query_history` (grouped by course + normalised query) plus `courses` (ownership) and `faqs` (conversion status); the conversion inserts a normal row into `faqs`. Duplicate questions are detected in `FaqService` using `FaqQuestionNormalizer` (409 `CONFLICT`) rather than a database unique index, because normalisation happens in Java.
 
 ---
 
@@ -302,8 +303,17 @@ Additional database rules enforced **in services** (not by FKs):
   the last active administrator;
 * **(CR-5A)** a student can rate only their own history entry (`HistoryService.findOwned` → 404 unknown / 403 not owner);
   a second rating updates the same row through the UNIQUE `query_history_id`;
-* **(CR-5B)** a `courseId` filter on `/api/history` or `/api/faqs` must reference an existing course, otherwise
-  `400 INVALID_COURSE_FILTER`; a general FAQ (`course_id IS NULL`) stays visible for every course.
+* **(CR-5A instructor view, 22 Dec 2026)** Low-Satisfaction Questions are entries with `helpful = 0`, grouped by
+  (course, `normalized_query`); an INSTRUCTOR sees only entries whose `query_history.course_id` is one of their
+  courses (another instructor's course → 403); questions asked with "All courses" (`course_id IS NULL`) are
+  ADMIN-only; responses contain no student identity;
+* **(CR-5A duplicate rule, 22 Dec 2026)** creating or editing an FAQ whose normalised question equals another FAQ's
+  question in the same scope (same course, or general for administrators) is rejected with `409 CONFLICT` naming
+  the existing FAQ; the same question in another course is allowed; an inactive FAQ still blocks a duplicate;
+* **(CR-5B, strict from 22 Dec 2026)** a `courseId` filter on search, `/api/history`, `/api/faqs` or the
+  low-satisfaction list must reference an existing course, otherwise `400 INVALID_COURSE_FILTER`; **under a course
+  filter only that course's active FAQs are recalled** — a general FAQ (`course_id IS NULL`) is returned only when
+  no course filter is used.
 
 ---
 
@@ -493,3 +503,4 @@ erDiagram
 | 18 Dec 2026 | Initial 8 tables, 14 foreign keys | `database/init.sql` |
 | 21 Dec 2026 | **CR-5A:** + `answer_feedback` (9 tables, 16 foreign keys) | `database/migrations/CR-5A_answer_feedback.sql` applied to the populated dev database (4 documents preserved), then `init.sql` / `init-test.sql` updated |
 | 21 Dec 2026 | **CR-5B:** no schema change | Existing `query_history.course_id` / `faqs.course_id` columns reused |
+| 22 Dec 2026 | **CR-5A instructor flow + CR-5B strict FAQ scope:** no schema change | Aggregation over existing tables; strict FAQ scope in `FaqMatcher`/`FaqService`; duplicate rule in `FaqService` (`FaqQuestionNormalizer`) |

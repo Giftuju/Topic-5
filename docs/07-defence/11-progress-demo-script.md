@@ -1,8 +1,10 @@
 # 14. Demonstration Script for the Instructor
 
-**Updated 21 December 2026** for the final project state, including the mid-term change requests
-**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering** (the additions are marked
-`(CR-5A)` / `(CR-5B)` and can be skipped if time is short).
+**Updated 22 December 2026** — the official Mid-Term Change document was read verbatim; the demo
+now covers the complete **CR-5A** flow (student rating → **instructor Low-Satisfaction Questions →
+one-click Convert to official FAQ** with a prefilled, reviewed form → the new FAQ answering the
+question) and the **strict CR-5B** course scope (only the chosen course's passages and FAQs).
+Additions are marked `(CR-5A)` / `(CR-5B)`.
 
 **Target duration:** about 5–6 minutes (demo ≈ 4–5 min + ≈ 1 min honest status and questions); the
 final defence slot is 5–8 minutes, so the optional parts can be expanded or trimmed.
@@ -74,15 +76,20 @@ backup in case the network/MySQL misbehaves.
    > against this history entry; pressing again or using Change feedback updates the same row instead
    > of creating duplicates, and a student can only rate their own history entry — the backend
    > returns 403 otherwise."
-5. Click the example chip **Separate chaining vs open addressing**.
-   > "This one is keyword search. Top result is the DS310 Markdown file with the section citation
-   > **Collision Resolution** — no page number because Markdown has no pages; we never invent citations."
-   *(Optional: choose DS310 in the course list before clicking the chip to show the existing search
-   course filter.)*
-6. Type `What is the capital of France?` → Search.
+5. **(CR-5B)** Open the course dropdown (courses are grouped under their **document category**),
+   choose `DS310 — Introduction to Data Science`, then click the example chip **Separate chaining vs
+   open addressing**.
+   > "This is keyword search under a course filter: the candidate SQL adds `d.course_id = :courseId`,
+   > so only DS310 passages and DS310 FAQs are recalled — other courses' data and general FAQs
+   > cannot leak in. Top result is the DS310 Markdown file with the section citation **Collision
+   > Resolution** — no page number because Markdown has no pages; we never invent citations."
+6. Type `What is the capital of France?` → Search (the DS310 filter stays selected, so the question
+   is recorded with course DS310).
    > "When nothing matches we show a clear empty state with suggestions, and the query is still
    > recorded so the administrator can see it as a knowledge gap."
-   *(Optional CR-5A: type `No matching material yet` → **Not helpful**.)*
+6a. **(CR-5A)** In the feedback card type `No matching material yet` → click **Not helpful**.
+   > "This unanswered result is still a Q&A record, so the student can rate it Not helpful. That
+   > rating will show up on the instructor's Low-Satisfaction Questions page.
 
 ### 1:20 – 2:00 · Student: private query history, feedback and course filter
 
@@ -98,15 +105,39 @@ backup in case the network/MySQL misbehaves.
    sent directly to the API returns 400 `INVALID_COURSE_FILTER`).
    > "This is CR-5B, Course-Scoped Filtering. The filter runs in SQL on the caller's own rows — the
    > user id comes from the JWT, so it can never return another student's history."
-9. **(CR-5B)** Sidebar **Course FAQs** → shows 5 active FAQs → choose `CS301 — Database Systems` →
-   3 FAQ(s): the two CS301 FAQs plus the general FAQ.
-   > "The second half of CR-5B: a Course FAQs page for students, scoped by course, while general
-   > FAQs that are not tied to a course stay visible for every course. Both list endpoints validate
-   > the course id and return 400 INVALID_COURSE_FILTER for an unknown course."
+9. **(CR-5B)** Sidebar **Course FAQs** → shows 5 active FAQs (including the general FAQ) → choose
+   `CS301 — Database Systems` → **2 FAQ(s)**: only the two CS301 FAQs.
+   > "This is the strict course scope of CR-5B: with a course selected only that course's FAQs are
+   > returned — the general course-less FAQ and other courses' FAQs are excluded, matching the
+   > official wording 'only that course's document passages and FAQs'. Without a course selected,
+   > all five active FAQs appear. Unknown course ids return 400 INVALID_COURSE_FILTER."
 
-### 2:00 – 2:50 · Instructor: upload, processing states, chunks, FAQ management
+### 2:00 – 2:45 · Instructor: Low-Satisfaction Questions → Convert to official FAQ (official CR-5A)
 
-10. Header avatar → **Sign out**. Login as `instructor1`.
+9a. Header avatar → **Sign out** → login as `instructor2` → sidebar **Low Satisfaction** (the
+    Low-Satisfaction Questions page).
+    > "The official CR-5A flow for instructors: every question whose answer received at least one
+    > **Not helpful** rating, grouped per question, with the counts, the latest student comment,
+    > suggested keywords and whether an official FAQ exists. Instructor2 owns CS305 and DS310, so the
+    > DS310 question is listed: 1 not helpful, the comment 'No matching material yet', Not converted
+    > yet. An instructor only sees questions asked with one of their own courses selected — asks for
+    > another instructor's course are rejected with 403, and questions asked with All courses are
+    > visible to administrators only."
+9b. Click **Convert to FAQ** on the row.
+    > "One click opens the FAQ form prefilled from the student question: the question, the keywords
+    > from the search terms ('capital, france'), the course DS310, priority 10 and active. The
+    > official answer is deliberately empty — I write and review the standard answer myself."
+    Type the answer `The CS305 / DS310 course materials do not cover the capital of France. Select a course on the Ask / Search page to see only the topics that course covers.` → click **Save official FAQ**.
+    > "Saving calls the normal FAQ creation endpoint, so the ownership rule applies — an instructor
+    > can create FAQs only for their own courses — and a duplicate question in the same course is
+    > rejected with 409 naming the existing FAQ. The row now shows **FAQ #100** and Open FAQ
+    > Management."
+9c. Sign out → login as `instructor1` → **Low Satisfaction** → empty ("No low-satisfaction questions
+    yet") because the DS310 question belongs to instructor2 → sign out.
+
+### 2:45 – 3:30 · Instructor: upload, processing states, chunks, FAQ management
+
+10. Login as `instructor1`.
    > "Instructor dashboard: my courses CS301 and SE302, my documents, chunk counts."
 11. Sidebar **My Documents** → **Upload document** → Course `CS301 — Database Systems` → choose
    `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` → click **Upload and process**.
@@ -125,9 +156,9 @@ backup in case the network/MySQL misbehaves.
     > general ones. The matcher uses strict rules — exact, overlap, single-term, keyword-assisted —
     > so an irrelevant FAQ never pushes out document passages."
 
-### 2:50 – 3:30 · Administrator: dashboard, answer feedback and user management
+### 3:30 – 4:10 · Administrator: dashboard, answer feedback, low-satisfaction page, user management
 
-14. Sign out → login as `admin`.
+14. Login as `admin`.
     > "Dashboard: users by role, categories, courses, documents by status, chunks, FAQs, queries in
     > the last seven days and no-result queries. Most frequent questions and unanswered questions
     > are aggregated anonymously — no student names. Recent documents with uploader and status."
@@ -137,33 +168,39 @@ backup in case the network/MySQL misbehaves.
     > "CR-5A also adds anonymous feedback analytics: the counts and the five latest ratings with
     > their optional comments, so I can see which answers students found helpful without exposing
     > who rated what."
+    Then sidebar **Low Satisfaction** → point at the same question now marked **FAQ #100**.
+    > "Administrators can open the same Low-Satisfaction Questions page for all courses and for
+    > questions asked with All courses; here the converted official FAQ is already shown."
 15. Sidebar **Users** → point at the list.
     > "Admin can create accounts, change roles, disable accounts and reset passwords. You cannot
     > demote or delete yourself, the last active administrator is protected, and users who own
     > courses or documents cannot be deleted — they are disabled instead."
 
-### 3:30 – 4:30 · Evidence and honest status (no clicks, or open docs)
+### 4:10 – 5:10 · Evidence and honest status (no clicks, or open docs)
 
-> "Engineering evidence: 124 backend tests pass against real MySQL — 73 unit tests for the chunker,
-> ranking formula, FAQ rules, extractors, JWT and upload validation, and 51 integration tests
-> through MockMvc for permissions, the search/history flow, answer feedback and course-scoped
-> filtering. 12 frontend tests and a 21-check real Chrome end-to-end test pass and saved ten
-> screenshots. Twenty-six manual API edge cases are recorded, including scanned PDF,
-> password-protected PDF, corrupted DOCX, fake PDF, empty file, path traversal and cross-user
-> access attempts.
+> "Engineering evidence: 134 backend tests pass against real MySQL — 77 unit tests for the chunker,
+> ranking formula, FAQ rules, question normaliser, extractors, JWT and upload validation, and
+> 57 integration tests through MockMvc for permissions, the search/history flow, answer feedback,
+> the instructor Low-Satisfaction and convert-to-FAQ flow, duplicates and strict course scoping.
+> 15 frontend tests and a 28-check real Chrome end-to-end test pass and saved fourteen screenshots.
+> Twenty-six manual API edge cases are recorded, including scanned PDF, password-protected PDF,
+> corrupted DOCX, fake PDF, empty file, path traversal and cross-user access attempts.
 >
-> Mid-term changes: the two change requests, CR-5A Answer Feedback and CR-5B Course-Scoped
-> Filtering, are implemented end-to-end — database migration for the new answer_feedback table,
-> backend endpoints with ownership checks, frontend screens, new integration tests and browser
-> checks, with a full change record for each.
+> Mid-term changes: the instructor's official Mid-Term Change document was read verbatim. CR-5A is
+> complete — students rate every Q&A result, administrators see anonymous statistics, and
+> instructors see a Low-Satisfaction Questions list for their own courses and convert a question
+> into an official FAQ with one click: a prefilled form, a reviewed answer and duplicate
+> protection (409). CR-5B is strict — with a course selected, only that course's document passages
+> and FAQs are recalled; general FAQs are shown only when no course is selected. Every official
+> clause has a verification table in the change records.
 >
 > Honest status: I started implementation on 18 December. The system is working, but the Day 2 and
-> Day 5 checkpoints were not met on time. The Git history shows 35 commits across 18, 19 and
-> 21 December — honestly dated, not backdated — and each real work day adds commits. Peer testing
+> Day 5 checkpoints were not met on time. The Git history shows 42 commits across 18, 19, 21 and
+> 22 December — honestly dated, not backdated — and each real work day adds commits. Peer testing
 > with a classmate is scheduled for 22 December and any issues found will be fixed on 23 December;
 > nothing is claimed before it actually happens."
 
-### 4:30+ · Invite questions
+### 5:10+ · Invite questions
 
 > "Which part would you like me to open — the security configuration, the ranking method, or the
 > database schema?"
@@ -182,8 +219,10 @@ backup in case the network/MySQL misbehaves.
 | "Can instructor2 edit instructor1's document?" | As instructor2 call `PUT /api/documents/1` (curl) or observe instructor2's list contains only own docs | 403 "You can only manage documents that you uploaded" |
 | "What happens if a document is deleted?" | Delete a document as its owner, then open student1's old history entry | Passages still readable, badge "Source document removed", warning alert in the drawer |
 | "Is the database least-privilege?" | `mysql -u course_app -p'CourseApp@2026' course_qa -e "CREATE TABLE x(id INT);"` | `ERROR 1142 … CREATE command denied` |
-| "Show CR-5A (answer feedback)." | In *My History* open an entry → rate Helpful / Not helpful with a comment → check the Feedback column and the admin dashboard | Rating saved and updated in place; admin sees counts + comment, no student name |
-| "Show CR-5B (course-scoped filtering)." | History **Filter by course**; **Course FAQs** with a course selected; `curl "localhost:8080/api/history?courseId=999999" -H "Authorization: Bearer <student token>"` | Only that course's entries / its FAQs + general FAQ; API returns `400 INVALID_COURSE_FILTER` |
+| "Show CR-5A (answer feedback + convert to FAQ)." | In *My History* rate an entry → check the Feedback column and admin dashboard; **as instructor2 open Low Satisfaction → Convert to FAQ → write the answer → Save** | Rating saved/updated; admin sees counts + comment (no names); instructor sees only own courses' questions; FAQ saved, row shows FAQ #id; the new FAQ answers the same question in that course |
+| "Show duplicate handling." | Repeat the same conversion (or `POST /api/faqs` with the same question and course, different case/punctuation) | `409 CONFLICT` — "An FAQ with this question already exists for this course (FAQ #id)"; another course with the same question is allowed |
+| "Show CR-5B (course-scoped filtering)." | Pick a course in Ask / Search (dropdown grouped by document category); **Course FAQs** with a course selected; `curl "localhost:8080/api/history?courseId=999999" -H "Authorization: Bearer <student token>"` | Only that course's passages and FAQs are recalled (general FAQs excluded under a filter); CS301 → 2 FAQ(s) only; API returns `400 INVALID_COURSE_FILTER` |
+| "Can instructor2 see instructor1's low-satisfaction questions?" | As instructor2 call `GET /api/instructor/low-satisfaction?courseId=1` | `403 FORBIDDEN` "You can only view low-satisfaction questions for your own courses" |
 | "Can student2 rate student1's answer?" | `curl -X PUT localhost:8080/api/history/1/feedback -H "Authorization: Bearer <student2 token>" -H "Content-Type: application/json" -d '{"helpful":true}'` | `403 FORBIDDEN` "You can only view your own query history" |
 
 ---
@@ -191,13 +230,13 @@ backup in case the network/MySQL misbehaves.
 ## 3. Commands to show test evidence live (optional, fast)
 
 ```bash
-# Backend (≈ 30 s) — expect: Tests run: 124, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+# Backend (≈ 30 s) — expect: Tests run: 134, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
 cd backend && mvn -B test | tail -25
 
-# Frontend unit tests (≈ 1 s) — expect: Test Files 3 passed, Tests 12 passed
+# Frontend unit tests (≈ 1 s) — expect: Test Files 4 passed, Tests 15 passed
 cd ../frontend && npm test
 
-# Real-browser E2E (≈ 40 s; run on freshly initialised course_qa) — expect 21 PASS
+# Real-browser E2E (≈ 45 s; run on freshly initialised course_qa) — expect 28 PASS
 npm run test:e2e
 ```
 
@@ -224,9 +263,10 @@ npm run test:e2e
   backend with FULLTEXT retrieval and explainable ranking, Vue 3 + Element Plus frontend, three
   roles, document pipeline with four format extractors, FAQ prioritisation, private history and an
   admin dashboard.
-* **"What works right now?"** — Every mandatory Topic 5 workflow plus the two mid-term changes
-  CR-5A (answer feedback) and CR-5B (course-scoped filtering), verified by 124 backend tests,
-  12 frontend tests, a 21-check real-browser E2E run and 26 recorded manual API checks.
+* **"What works right now?"** — Every mandatory Topic 5 workflow plus the official mid-term changes
+  CR-5A (answer feedback + instructor Low-Satisfaction Questions → Convert to official FAQ) and
+  CR-5B (strict course-scoped filtering), verified by 134 backend tests, 15 frontend tests, a
+  28-check real-browser E2E run and 26 recorded manual API checks.
 * **"What is not finished?"** — Day 8 peer testing with a classmate (scheduled 22 Dec, fixes
   23 Dec), the final report compilation, optional AI answer synthesis (not implemented), and my
   personal defence preparation — which this package supports.

@@ -219,8 +219,11 @@ decimals): `ScoreBreakdown(fullText, coverage, phrase, section)` — displayed i
 Active FAQs are loaded once with `FaqRepository.findActiveWithDetails()` (ordered by `priority DESC,
 id ASC`, with course and document fetched). For a query with distinct content terms **Q**:
 
-1. **Scope filter:** if a course filter is applied (`courseId != null`) and the FAQ belongs to a
-   *different* course → skip. General FAQs (`course_id NULL`) always stay eligible.
+1. **Scope filter (CR-5B, strict since 22 Dec 2026):** if a course filter is applied
+   (`courseId != null`), skip every FAQ whose `course` is `null` or belongs to a *different*
+   course — **only active FAQs of the selected course are eligible**. Without a course filter all
+   active FAQs, including general (course-less) ones, are eligible. This matches the official
+   CR-5B wording "仅在该课程对应文档片段与 FAQ 中召回".
 2. **FAQ question terms F** = `QueryAnalyzer.contentTerms(question)` (same tokeniser + stopword list).
 3. `matched = Q ∩ F`; `precision = |matched| / |Q|`;
    `recall = |matched| / |F|`;
@@ -379,11 +382,14 @@ class, and MAN-20).
 
 ---
 
-## 11. Mid-Term Change Requests CR-5A and CR-5B — Implementation Walkthrough (added 21 December 2026)
+## 11. Mid-Term Change Requests CR-5A and CR-5B — Implementation Walkthrough
 
-> These two change requests were relayed on 21 December 2026 (titles: "Answer Feedback" and
-> "Course-Scoped Filtering") and implemented the same day. Full records:
-> `docs/04-change-requests/CR-5A-answer-feedback.md` and `CR-5B-course-scoped-filtering.md`.
+> First implemented on 21 December 2026 from the change-request titles; **on 22 December 2026 the
+> instructor's official Mid-Term Change document was read verbatim** and the implementation was
+> verified/corrected: the **CR-5A instructor flow** (Low-Satisfaction Questions → Convert to
+> official FAQ) was added and **CR-5B was made strict** (general FAQs excluded under a course
+> filter). Full records with per-clause verification tables:
+> `docs/04-change-requests/CR-5A-answer-feedback.md` §8 and `CR-5B-course-scoped-filtering.md` §8.
 
 ### 11.1 CR-5A — Answer Feedback
 
@@ -427,6 +433,31 @@ foreign keys, indexes `idx_feedback_user`, `idx_feedback_helpful`; migration fil
 "Change feedback"); `HistoryView.vue` Feedback column and drawer block; `AdminDashboard.vue`
 "Answer feedback" stat card + "Recent answer feedback" table.
 
+#### 11.1.1 Instructor side — Low-Satisfaction Questions → Convert to official FAQ (official document, added 22 Dec 2026)
+
+**Files**
+
+| File | Role |
+|------|------|
+| `knowledge/LowSatisfactionDtos.java` | `LowSatisfactionReport(totalQuestions, totalNotHelpful, totalHelpful, items)` and `LowSatisfactionItem(courseId, courseCode, courseName, queryText, normalizedQuery, suggestedKeywords, notHelpfulCount, helpfulCount, lastFeedbackAt, latestComment, faqExists, faqId, faqQuestion, faqActive)` — no student identity |
+| `knowledge/LowSatisfactionService.java` | `list(Long courseId)` (`@Transactional(readOnly = true)`): role check (INSTRUCTOR/ADMIN; student → 403); instructor owns only rows whose `query_history.course` is one of the courses from `courseRepository.findByInstructorIdWithDetails` ("All courses" rows admin-only); explicit `courseId`: unknown → 400 `INVALID_COURSE_FILTER`, another instructor's → 403; loads `AnswerFeedbackRepository.findAllWithHistoryAndCourse()` (ORDER BY `updatedAt DESC, id DESC`), groups by `(courseId, normalizedQuery)`, keeps groups with `notHelpful ≥ 1`, computes counts, `lastFeedbackAt`, latest non-blank Not-helpful comment, `suggestedKeywords` (normalised terms joined by ", ") and `faqExists`/`faqId`/`faqQuestion`/`faqActive` via `FaqQuestionNormalizer.normalize(queryText)` looked up in existing FAQs of the same scope; sorts by Not-helpful count desc → last feedback desc → question; returns totals |
+| `knowledge/LowSatisfactionController.java` | `GET /api/instructor/low-satisfaction?courseId=` — `@PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")` → `LowSatisfactionReport` |
+| `knowledge/AnswerFeedbackRepository.java` | new `@Query("SELECT f FROM AnswerFeedback f JOIN FETCH f.queryHistory h LEFT JOIN FETCH h.course ORDER BY f.updatedAt DESC, f.id DESC") List<AnswerFeedback> findAllWithHistoryAndCourse()` |
+| `faq/FaqQuestionNormalizer.java` | `normalize(question)`: NFKC → lower-case → `[^\p{L}\p{N}]+` replaced by one space → trim (`"What is a composite key?"` = `"  what is a COMPOSITE   key "`) |
+| `faq/FaqService.java` | `requireUniqueQuestion(question, courseId, excludeId)` called in `create` and `update` → 409 `ConflictException("An FAQ with this question already exists for this course (FAQ #id)")` / `"... as a general FAQ (FAQ #id)"`; same question in another course allowed; the FAQ being edited is excluded from its own check; converting uses the normal `POST /api/faqs` |
+
+**The flow in one paragraph.** `LowSatisfactionService` answers "which questions of my courses did
+students find unhelpful, and how often?" and tells the page whether an FAQ already exists.
+`LowSatisfactionView.vue` renders stat cards, a course filter and the table; **Convert to FAQ**
+opens the dialog prefilled by `utils/faqPrefill.js` (`question = item.queryText`,
+`keywords = item.suggestedKeywords`, `courseId = item.courseId`, `priority = 10`, `active = true`,
+`answer = ''`, `documentId = null`). The instructor writes and reviews the official answer; Save
+calls `faqApi.create` → `POST /api/faqs` → `FaqService.create` (ownership via `resolveCourse`,
+validation, `requireUniqueQuestion`). On success the list reloads: `faqExists = true`, the row shows
+`FAQ #id` and the button becomes "Open FAQ Management". The new active FAQ is then matched by
+`FaqMatcher` for the same question — under the CR-5B strict rule only when the matching course is
+selected.
+
 ### 11.2 CR-5B — Course-Scoped Filtering
 
 **Backend files**
@@ -436,20 +467,30 @@ foreign keys, indexes `idx_feedback_user`, `idx_feedback_helpful`; migration fil
 | `knowledge/QueryHistoryRepository.java` | `Page<QueryHistory> findByUserIdAndCourseIdOrderByCreatedAtDesc(Long userId, Long courseId, Pageable pageable)` — derived Spring Data query: `WHERE user_id = ? AND course_id = ? ORDER BY created_at DESC` |
 | `knowledge/HistoryService.java` | `listMine(int page, int size, Long courseId)` — validates the course (`existsById` → `BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist")`), chooses filtered or unfiltered repository call; user id always `currentUser.id()` |
 | `knowledge/HistoryController.java` | `@RequestParam(required = false) Long courseId` on `GET /api/history` |
-| `faq/FaqService.java` | `listActive(courseId, documentId)` now asks `courseRepository.existsById(courseId)` when `courseId != null` → same `400 INVALID_COURSE_FILTER`; the stream filter `courseId == null || faq.course == null || faq.course.id == courseId` keeps **general FAQs visible for every course** |
+| `faq/FaqService.java` | `listActive(courseId, documentId)` asks `courseRepository.existsById(courseId)` when `courseId != null` → same `400 INVALID_COURSE_FILTER`; **strict filter (22 Dec):** `courseId == null || (faq.course != null && faq.course.id.equals(courseId))` — only that course's active FAQs (general FAQs only without a filter) |
+| `faq/FaqMatcher.java` | **strict scope (22 Dec):** `if (courseId != null && (faq.getCourse() == null || !faq.getCourse().getId().equals(courseId))) continue;` — general and other-course FAQs are not recalled under a course filter |
+| `knowledge/KnowledgeChunkRepository.java` | (unchanged, verified) `AND d.course_id = :courseId` in both FULLTEXT and LIKE candidate queries, READY documents only |
 
 **Frontend files:** `HistoryView.vue` — "Filter by course" `el-select` (`courseFilter`) calls
 `historyApi.list({ page, size, courseId })` and resets to page 1; new
 `views/student/FaqBrowseView.vue` — loads `faqApi.listActive({ courseId })`, local keyword filter,
-course selector; route `/faqs` in `router/index.js` (`meta.roles: ALL_ROLES`); menu item
-**Course FAQs** for STUDENT in `layouts/MainLayout.vue`.
+course selector (strict: a chosen course shows only its FAQs); route `/faqs` in `router/index.js`
+(`meta.roles: ALL_ROLES`); menu item **Course FAQs** for STUDENT in `layouts/MainLayout.vue`.
+**22 Dec:** `StudentSearchView.vue` course dropdown groups courses by **document category**
+(`el-option-group` over `course.categoryName`) with a hint explaining that choosing a course limits
+the search to that course's FAQs and passages and that general FAQs are not recalled.
 
 **Why no database change:** the applied course filter was already stored in
 `query_history.course_id` (indexed by `idx_history_course`), and FAQ scope in `faqs.course_id`.
 Filtering therefore uses the existing schema and survives course deletion via `ON DELETE SET NULL`
 (a deleted course turns the old entries into unfiltered history instead of deleting them).
 
-**Tests:** `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries`
+**Tests (updated 22 Dec to strict):** `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries`
 (1 filtered result with course name DS310, 2 unfiltered, unknown course 400, student2 → 0);
-`FaqIntegrationTest.activeFaqsCanBeScopedToACourse` (course 1 → FAQs 1,2,5; course 3 → FAQs 4,5;
-unknown → 400); E2E checks 15–17.
+new `SearchAndHistoryIntegrationTest.courseFilterDoesNotRecallGeneralFaqs` (general FAQ 5 matches
+without a filter; absent with `courseId=1`; passages all CS301);
+`FaqIntegrationTest.activeFaqsCanBeScopedToACourse` (course 1 → FAQs **1,2**; course 3 → FAQ **4**;
+unfiltered → all 5 incl. general 5; unknown → 400);
+`FaqMatcherTest.generalFaqIsExcludedByACourseFilterAndMatchedWithoutOne`;
+`LowSatisfactionIntegrationTest` (converted CS305 FAQ not recalled with `courseId=1`);
+E2E checks 9, 15, 16, 17, 23 (total 28).

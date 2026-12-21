@@ -33,9 +33,9 @@ hides the navigation buttons.
 | 5–6 | 0:50 | Stack and architecture |
 | 7–8 | 0:50 | Database design (9 tables) and document pipeline |
 | 9–10 | 0:50 | Search formulas and history / privacy |
-| 11–12 | 1:00 | **Mid-term change requests: CR-5A Answer Feedback, CR-5B Course-Scoped Filtering** (with screenshots 09/10) |
+| 11–12 | 1:00 | **Official mid-term changes: CR-5A Answer Feedback (incl. instructor Low-Satisfaction → Convert to FAQ), CR-5B strict Course-Scoped Filtering** (with screenshots 09/11/12/14) |
 | 13 | 0:35 | Security engineering |
-| 14–15 | 0:45 | Screenshot and test evidence (124 / 12 / 21 / 26) |
+| 14–15 | 0:45 | Screenshot and test evidence (134 / 15 / 28 / 26) |
 | 16–17 | 0:50 | Real problems fixed, honest status |
 | 18–19 | 0:25 | Next steps → hand over to live demo / Q&A |
 
@@ -51,7 +51,8 @@ The deck is plain HTML: each slide is a `<section class="slide">…</section>` b
 `courseqa-defence-slides.html` (the first one also has class `title-slide`). Edit the text directly,
 keep the classes, save, refresh the browser. The screenshots on slides 12, 14 and 15 are loaded
 from `../docs/screenshots/` (relative path), so keep the `slides/` folder inside the repository.
+(Slide 11 is text-only; slide 12 shows `09-student-course-faqs.png` and `10-admin-feedback.png`.)
 
-**Keep numbers accurate:** test counts shown (**124 backend, 12 frontend, 21 E2E, 26 manual**, 9 tables,
-16 foreign keys, 35 commits) match `docs/03-testing/test-plan-and-results.md` as of 21 December 2026 —
+**Keep numbers accurate:** test counts shown (**134 backend, 15 frontend, 28 E2E, 26 manual**, 9 tables,
+16 foreign keys, 42 commits) match `docs/03-testing/test-plan-and-results.md` as of 22 December 2026 —
 update both if tests change.

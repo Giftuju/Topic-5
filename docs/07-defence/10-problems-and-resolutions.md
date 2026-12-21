@@ -1,7 +1,7 @@
 # 13. Actual Problems Encountered During Implementation and How They Were Resolved
 
 Every problem below was really observed in command output, logs, tests or the browser on
-18, 19 and 21 December 2026 (problems 14–16 were added on 19 and 21 December). Format:
+18, 19, 21 and 22 December 2026 (problems 14–16 were added on 19 and 21 December; problems 17–18 on 22 December). Format:
 **Symptom → Cause → Fix → Proof**.
 
 ---
@@ -12,7 +12,7 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** two earlier Homebrew attempts (`brew install --cask temurin@21`, `brew install openjdk@21`) failed after ~9 MB / ~21 MB of ~200 MB.
 * **Cause:** network timeouts/HTTP2 errors on large downloads.
 * **Fix:** checked the official `start.spring.io/metadata/client` endpoint — it offers **Java 27** with Spring Boot 4.2.x. The already-installed Oracle JDK 27 was used. No Java 21 installation, nothing uninstalled.
-* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all **124 tests pass on it** (21 Dec 2026).
+* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all **134 tests pass on it** (22 Dec 2026).
 
 ### 2. Maven was not installed
 * **Symptom:** `mvn: command not found`.
@@ -96,13 +96,25 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** the first run of the extended E2E passed all 21 checks, but when the screenshots were inspected, `06-student-history-detail.png` showed two stacked "Thank you — your feedback was saved" toasts over the history table, and `09-student-course-faqs.png` showed the course dropdown still half-visible while fading out.
 * **Cause:** Element Plus toasts stay for about 3 seconds and are not part of the page flow; the test moved on to the next screenshot immediately. The select dropdown has a short close animation after choosing an option.
 * **Fix:** added a `clearToasts(page)` helper (`waitForFunction` until no `.el-message` elements remain) and waited for `.el-select-dropdown:visible` to become hidden before taking screenshots 06 and 09; added `scrollIntoViewIfNeeded()` for the new admin feedback table screenshot.
-* **Proof:** re-ran the E2E on a freshly initialised 9-table database and a restarted backend — 21/21 checks passed again and the inspected screenshots (05, 06, 09, 10) are clean.
+* **Proof:** re-ran the E2E on a freshly initialised 9-table database and a restarted backend — 21/21 checks passed again and the inspected screenshots (05, 06, 09, 10) are clean. (On 22 Dec the extended 28-check run kept the same helper and added a short settle wait before screenshots 11–12 after the dialog-open animation.)
 
 ### 16. Unknown course id was silently accepted on the FAQ listing (21 Dec 2026)
 * **Symptom:** while reviewing CR-5B, `GET /api/history?courseId=999999` correctly returned `400 INVALID_COURSE_FILTER`, but `GET /api/faqs?courseId=999999` returned `200` with only the general FAQs — the same filter parameter behaved differently on two endpoints.
 * **Cause:** `FaqService.listActive` filtered the already-loaded active FAQs in Java and never checked that the course existed.
 * **Fix:** `listActive` now calls `courseRepository.existsById(courseId)` when a `courseId` is supplied and throws `BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist")`; the integration test `FaqIntegrationTest.activeFaqsCanBeScopedToACourse` gained the 400 assertion; committed as `fix(backend): reject unknown course filter on active FAQ listing (CR-5B)`.
-* **Proof:** full suite re-run — 124 tests, 0 failures; E2E 21/21 on the fresh database.
+* **Proof:** full suite re-run — 124 tests, 0 failures; E2E 21/21 on the fresh database (later on 22 Dec: 134 tests, 0 failures; E2E 28/28).
+
+### 17. Independent review found the CR interpretation did not match the official Mid-Term Change document (22 Dec 2026)
+* **Symptom:** a review of the source-code study archive reported that CR-5A was incomplete and that CR-5B's handling of general FAQs needed checking. The instructor's official document (`Mid-Term Change.docx`) was located and read verbatim: CR-5A requires instructors to **view a list of "Low-Satisfaction Questions" and convert any of them into an official FAQ entry with one click** (prefilled form saved to the DB) — this instructor flow was missing; CR-5B requires that **"仅在该课程对应文档片段与 FAQ 中召回"** (only that course's document passages and FAQs are recalled) — the 21 Dec code deliberately kept general (course-less) FAQs visible under a course filter, which does not satisfy that wording.
+* **Cause:** the change requests reached the development session on 21 Dec only as the titles "Answer Feedback" and "Course-Scoped Filtering"; the implementation was derived from those titles instead of the original document.
+* **Fix:** (a) implemented `GET /api/instructor/low-satisfaction` (`LowSatisfactionDtos/Service/Controller`) with own-course restrictions, statistics, latest comment, suggested keywords and conversion status; `LowSatisfactionView.vue` with the prefilled **Convert to FAQ** dialog (`utils/faqPrefill.js`) saving through `POST /api/faqs`; `FaqQuestionNormalizer` + `FaqService.requireUniqueQuestion` for duplicate rejection (409); (b) made FAQ scoping strict in `FaqMatcher.match` and `FaqService.listActive` (general FAQs excluded while a course filter is active; returned when no filter is used); (c) updated the course dropdown to group courses by document category and explain the strict filter; (d) updated tests (`LowSatisfactionIntegrationTest`, `FaqQuestionNormalizerTest`, `faqPrefill.spec.js`, updated FAQ/search/matcher tests) and the E2E (28 checks, screenshots 11–14); (e) rewrote both CR records around the verbatim official text with per-clause verification tables (§8).
+* **Proof:** 134 backend tests, 15 Vitest tests, 28 E2E checks, 0 failures; the E2E converts the "capital of France" question into FAQ #100 and shows the converted FAQ answered in course-scoped student search (SHOT 14); database inspection confirms FAQ #100 and `faq_match_count = 1`.
+* **Lesson:** read the original requirement document verbatim before implementing a change request — titles alone are not a specification.
+
+### 18. Wrong expectations in the first test/E2E draft for the new instructor flow (22 Dec 2026)
+* **Symptom:** the first run of `LowSatisfactionIntegrationTest` failed twice: (1) the course-1 test question "What is database normalization?" was expected to have `faqExists=false`, but it IS seeded FAQ 1, so `true` was correct; (2) the move-duplicate test created a course-2 FAQ with a different question than the one being moved. The normalised query expectation also missed that "explain" is a `QueryAnalyzer` stopword ("Explain BCNF with an example" → "bcnf example"). In the browser run, `[data-testid="convert-question"] input` did not match because Element Plus forwards `data-testid` to the inner `<input>`, and screenshot 12 was taken during the dialog fade-in.
+* **Fix:** corrected the test data/expectations after inspecting the real API output; changed the E2E selectors to match either placement (`input[data-testid=…], [data-testid=…] input`) and added short settle waits before screenshots 11–12. No production behaviour was changed and no check was weakened.
+* **Proof:** `mvn test` → 134 tests, 0 failures; `npm run test:e2e` → 28/28 passed on a fresh database; screenshots inspected.
 
 ---
 

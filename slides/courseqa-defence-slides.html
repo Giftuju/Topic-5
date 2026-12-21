@@ -67,7 +67,7 @@
     .crcards ul { margin-top: 2px; padding-left: 18px; }
     .crcards li { font-size: 14.5px; line-height: 1.38; margin-bottom: 4px; }
     .crthumbs { margin-top: 12px; max-width: 620px; width: 100%; margin-left: auto; margin-right: auto; }
-    .crthumbs img { max-height: 168px; width: 100%; object-fit: cover; object-position: top; }
+    .crthumbs img { max-height: 126px; width: 100%; object-fit: cover; object-position: top; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px 20px; box-shadow: 0 2px 10px rgba(23, 37, 68, 0.06);
@@ -402,79 +402,78 @@
 
   <!-- 11 · CR-5A -->
   <section class="slide">
-    <span class="kicker">10 · Mid-term change CR-5A — Answer Feedback</span>
-    <h2>Students rate the answers they receive — once per history entry</h2>
-    <div class="grid3">
+    <span class="kicker">10 · Mid-term change CR-5A — Answer Feedback (official document)</span>
+    <h2>Students rate answers — instructors turn weak questions into official FAQs</h2>
+    <div class="grid3 crcards">
       <div class="card primary">
-        <h3>Database &amp; entity</h3>
+        <h3>Student rating + admin stats</h3>
         <ul>
-          <li>New table <code>answer_feedback</code> → <strong>9 tables, 16 FKs</strong></li>
-          <li><code>UNIQUE query_history_id</code> — at most one rating per entry</li>
-          <li><code>helpful</code> (TINYINT 1/0) + optional <code>comment</code> ≤ 500</li>
-          <li>Two <code>ON DELETE CASCADE</code> FKs (history, user)</li>
+          <li>New table <code>answer_feedback</code> → <strong>9 tables, 16 FKs</strong>; <code>UNIQUE query_history_id</code> — feedback of the Q&amp;A record</li>
+          <li><code>PUT /api/history/{id}/feedback</code> — Helpful / Not helpful + comment ≤ 500; <code>findOwned</code> 404/403; upsert one row</li>
+          <li>History: Feedback column + drawer; admin: counts + 5 latest comments, <strong>no student identity</strong></li>
           <li>Migration <code>CR-5A_answer_feedback.sql</code> applied to a populated DB (rows kept)</li>
         </ul>
       </div>
       <div class="card accent">
-        <h3>Backend API</h3>
+        <h3>Instructor: Low-Satisfaction Questions</h3>
         <ul>
-          <li><code>PUT /api/history/{id}/feedback</code> — <code>@Valid FeedbackRequest</code></li>
-          <li><code>findOwned(id)</code>: 404 unknown · <strong>403</strong> not the owner</li>
-          <li>Upsert: no row → insert; exists → update the same row</li>
-          <li>History list adds <code>feedbackHelpful</code>; detail adds <code>feedback</code></li>
-          <li>Admin stats: helpful / not-helpful counts + 5 latest comments, <strong>no student identity</strong></li>
+          <li><code>GET /api/instructor/low-satisfaction</code> — questions with ≥ 1 Not-helpful rating: counts, latest comment, suggested keywords, <code>faqExists</code></li>
+          <li><strong>Own courses only</strong> (other course → 403, unknown → 400; "All courses" questions admin-only; student 403)</li>
+          <li>One click <strong>Convert to FAQ</strong> → prefilled form (question, keywords, course, priority 10); the answer is written &amp; reviewed → saved via <code>POST /api/faqs</code></li>
+          <li>Duplicates: same normalised question in scope → <strong>409 CONFLICT</strong> naming the existing FAQ</li>
         </ul>
       </div>
       <div class="card primary">
-        <h3>Frontend &amp; tests</h3>
+        <h3>Tests &amp; evidence</h3>
         <ul>
-          <li>Search page: "Was this answer helpful?" card + comment + Change feedback</li>
-          <li>My History: Feedback column, drawer rating, "Filter by course"</li>
-          <li>Admin dashboard: Answer feedback card + Recent answer feedback table</li>
-          <li><code>FeedbackIntegrationTest</code> (4 tests) + 4 real-Chrome E2E checks</li>
-          <li>Interpretation recorded openly in <code>CR-5A-answer-feedback.md</code></li>
+          <li><code>FeedbackIntegrationTest</code> (4) + <code>LowSatisfactionIntegrationTest</code> (5)</li>
+          <li><code>FaqQuestionNormalizerTest</code> (4) + <code>faqPrefill.spec.js</code> (3)</li>
+          <li>11 real-Chrome E2E checks: rate → low-satisfaction → convert → the FAQ answers the student</li>
+          <li>CR-5A record §8: every official clause verified</li>
         </ul>
       </div>
+    </div>
+    <div class="thumbs crthumbs">
+      <img src="../docs/screenshots/11-instructor-low-satisfaction.png" alt="Instructor Low-Satisfaction Questions page with one Not-helpful DS310 question and a Convert to FAQ button" />
+      <img src="../docs/screenshots/12-convert-faq-dialog.png" alt="Convert to official FAQ dialog prefilled with the question, keywords, course DS310, priority 10 and an empty required answer" />
     </div>
   </section>
 
   <!-- 12 · CR-5B -->
   <section class="slide">
-    <span class="kicker">11 · Mid-term change CR-5B — Course-Scoped Filtering</span>
-    <h2>One course, consistently — search, history and Course FAQs</h2>
+    <span class="kicker">11 · Mid-term change CR-5B — Course-Scoped Filtering (official document, strict)</span>
+    <h2>Only the chosen course's passages and FAQs are recalled</h2>
     <div class="grid3 crcards">
       <div class="card primary">
-        <h3>Query history by course</h3>
+        <h3>Search + history scoped to one course</h3>
         <ul>
-          <li><code>GET /api/history?courseId={id}</code></li>
-          <li><code>findByUserIdAndCourseIdOrderByCreatedAtDesc(...)</code></li>
-          <li>Caller id always from the JWT → never another student's rows</li>
-          <li>Unknown course → <strong>400 <code>INVALID_COURSE_FILTER</code></strong></li>
-          <li>Course deleted → <code>SET NULL</code>, history survives</li>
+          <li>Ask / Search course dropdown (grouped by <strong>document category</strong>) → <code>POST /api/search { courseId }</code></li>
+          <li>SQL: <code>AND d.course_id = :courseId</code> (FULLTEXT + LIKE, READY docs only)</li>
+          <li><code>FaqMatcher</code> + <code>FaqService.listActive</code> strict: only that course's FAQs — <strong>general FAQs excluded</strong> under a filter</li>
+          <li><code>GET /api/history?courseId=</code> — caller's own rows (JWT); unknown course → <strong>400 <code>INVALID_COURSE_FILTER</code></strong></li>
         </ul>
       </div>
       <div class="card accent">
-        <h3>Course FAQs page</h3>
+        <h3>Course FAQs page (student)</h3>
         <ul>
-          <li>New student page <strong>Course FAQs</strong> (<code>/faqs</code>)</li>
-          <li><code>GET /api/faqs?courseId={id}</code> → that course's FAQs <strong>+ general FAQs</strong></li>
-          <li>Same validation: unknown course → 400</li>
-          <li>Keyword filter on the page; search page filter unchanged</li>
+          <li>New page <strong>Course FAQs</strong> (<code>/faqs</code>) + menu item</li>
+          <li><code>GET /api/faqs?courseId={id}</code> → <strong>only that course's FAQs</strong></li>
+          <li>No filter → all 5 active FAQs incl. the general FAQ; CS301 → 2 FAQ(s)</li>
+          <li>Keyword filter on the page</li>
         </ul>
       </div>
       <div class="card primary">
         <h3>No schema change + tests</h3>
         <ul>
-          <li>Reuses indexed <code>query_history.course_id</code> and <code>faqs.course_id</code></li>
-          <li>2 new integration tests (history filter + isolation; course/general FAQs + 400)</li>
-          <li>3 real-Chrome E2E checks</li>
-          <li>Interpretation in <code>CR-5B-course-scoped-filtering.md</code></li>
+          <li>Reuses indexed <code>query_history.course_id</code>, <code>faqs.course_id</code>, <code>courses.category_id</code></li>
+          <li>Tests: <code>courseFilterDoesNotRecallGeneralFaqs</code>, strict <code>FaqMatcherTest</code> + <code>FaqIntegrationTest</code>, converted CS305 FAQ not recalled with <code>courseId=1</code></li>
+          <li>5 E2E checks; wording review + verification in CR-5B record §2/§8</li>
         </ul>
       </div>
     </div>
     <div class="thumbs crthumbs">
-      <img src="../docs/screenshots/09-student-course-faqs.png" alt="Student Course FAQs page filtered to CS301, showing the two CS301 FAQs and the general FAQ" />
-      <img src="../docs/screenshots/10-admin-feedback.png" alt="Admin dashboard Recent answer feedback table with one helpful and one not-helpful rating" />
+      <img src="../docs/screenshots/09-student-course-faqs.png" alt="Student Course FAQs page filtered to CS301, showing only the two CS301 FAQs (general FAQ excluded)" />
+      <img src="../docs/screenshots/14-student-converted-faq.png" alt="Student search filtered to DS310 returning the converted official FAQ about the capital of France" />
     </div>
   </section>
 
@@ -532,9 +531,9 @@
     <span class="kicker">14 · Verification evidence</span>
     <h2>Tested at every layer — results actually executed</h2>
     <div class="grid4" style="margin-bottom:14px">
-      <div class="card" style="text-align:center"><div class="big">124</div><p class="small">backend tests<br/>73 unit · 51 integration<br/>0 failures</p></div>
-      <div class="card" style="text-align:center"><div class="big">12</div><p class="small">Vitest frontend tests<br/>highlight · XSS · format</p></div>
-      <div class="card" style="text-align:center"><div class="big">21</div><p class="small">real-Chrome E2E checks<br/>10 screenshots captured</p></div>
+      <div class="card" style="text-align:center"><div class="big">134</div><p class="small">backend tests<br/>77 unit · 57 integration<br/>0 failures</p></div>
+      <div class="card" style="text-align:center"><div class="big">15</div><p class="small">Vitest frontend tests<br/>highlight · XSS · format · prefill</p></div>
+      <div class="card" style="text-align:center"><div class="big">28</div><p class="small">real-Chrome E2E checks<br/>14 screenshots captured</p></div>
       <div class="card" style="text-align:center"><div class="big">26</div><p class="small">manual API edge checks<br/>recorded MAN-01…26</p></div>
     </div>
     <div class="thumbs" style="max-height:36vh">
@@ -556,6 +555,7 @@
       <tr><td><code>TransientPropertyValueException</code> on delete</td><td>Bulk JPQL delete left managed chunks in persistence context</td><td><code>@Modifying(flush/clear Automatically)</code> + reorder deletes</td></tr>
       <tr><td>Startup warning; unordered <code>matchedTerms</code>; hard-coded limits</td><td>Manual auth-provider bean; <code>Set.copyOf</code>; literal YAML</td><td>Auto-config, <code>LinkedHashSet</code> in query order, env vars</td></tr>
       <tr><td>FAQ filter silently accepted unknown <code>courseId</code> (21 Dec)</td><td>Java-side filter never checked course existence</td><td><code>existsById</code> → 400 <code>INVALID_COURSE_FILTER</code> + test</td></tr>
+      <tr><td>Review: CR-5A instructor flow missing; general FAQs leaked into course filter (22 Dec)</td><td>Change requests known only by titles on 21 Dec</td><td>Read official document verbatim; added Low-Satisfaction → Convert to FAQ + strict scope; 134 tests, 28 E2E</td></tr>
     </table>
   </section>
 
@@ -568,17 +568,17 @@
         <h3>Done and verified</h3>
         <ul>
           <li>Complete mandatory Topic 5 system (all 3 roles, pipeline, retrieval, FAQ, history, admin)</li>
-          <li><strong>CR-5A Answer Feedback and CR-5B Course-Scoped Filtering</strong> implemented end-to-end on 21 Dec (migration, backend, frontend, tests, docs)</li>
-          <li>Database schema (9 tables, 16 FKs), sample documents, 124 backend + 12 frontend + 21 E2E + 26 manual checks</li>
-          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package, 126-question bank, 22 exercises</li>
-          <li>Git history with real timestamps (35 commits across 18, 19 and 21 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
+          <li><strong>Official CR-5A</strong> (student rating, admin stats, <strong>instructor Low-Satisfaction → Convert to official FAQ</strong>) and <strong>official CR-5B</strong> (<strong>strict</strong> course scope: only that course's passages and FAQs) — verified clause-by-clause on 22 Dec</li>
+          <li>Database schema (9 tables, 16 FKs), sample documents, <strong>134 backend + 15 frontend + 28 E2E + 26 manual checks</strong>, 14 screenshots</li>
+          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package, <strong>130-question bank, 24 exercises</strong></li>
+          <li>Git history with real timestamps (<strong>42 commits</strong> across 18, 19, 21 and 22 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
         </ul>
       </div>
       <div class="card amber">
         <h3>Pending / honest notes</h3>
         <ul>
           <li>Work started on <strong>18 Dec 2026</strong>; official Day 2 / Day 5 checkpoints were not delivered on their days</li>
-          <li>CR-5A / CR-5B implemented from the titles relayed on 21 Dec — interpretation documented; confirm wording with the instructor</li>
+          <li>Official Mid-Term Change document read verbatim on 22 Dec: first CR implementation (from titles) corrected — instructor flow added, FAQ scoping made strict, every clause verified</li>
           <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — scheduled 22 Dec, fixes 23 Dec; never fabricated</li>
           <li>Optional LLM synthesis not implemented; final report material compiled by 23 Dec</li>
         </ul>
@@ -592,7 +592,7 @@
     <h2>Final deadline Wednesday 23 December — then defence preparation</h2>
     <div class="grid3">
       <div class="card primary"><h3>1 · Peer testing (22 Dec)</h3><p class="small">Genuine session with a classmate: test their system, file 3–5 reproducible GitHub Issues with screenshots; receive issues on ours and record them honestly.</p></div>
-      <div class="card primary"><h3>2 · Fixes &amp; final regression (23 Dec)</h3><p class="small">Fix peer-reported bugs with regression tests; re-run 124 backend tests, 12 frontend tests, build and the 21-check E2E; rebuild the source archive; final completion report.</p></div>
+      <div class="card primary"><h3>2 · Fixes &amp; final regression (23 Dec)</h3><p class="small">Fix peer-reported bugs with regression tests; re-run 134 backend tests, 15 frontend tests, build and the 28-check E2E; rebuild the source archives; final completion report.</p></div>
       <div class="card primary"><h3>3 · Defence mastery (Thu onward)</h3><p class="small">PowerPoint preparation, studying the completed code, practising SQL and Git, rehearsing the live demo (including a CR-5A/CR-5B modification) and the Q&amp;A bank.</p></div>
     </div>
     <p class="quote">"The product and both mid-term changes are complete and tested; what remains is honest peer-testing evidence and my own defence readiness."</p>
@@ -602,7 +602,7 @@
   <section class="slide title-slide">
     <span class="kicker">Questions &amp; live demonstration</span>
     <h1>Thank you</h1>
-    <div class="subtitle">CourseQ — Topic 5<br/>Demo: student question → FAQ + cited passages → feedback → history &amp; Course FAQs → instructor upload → admin dashboard</div>
+    <div class="subtitle">CourseQ — Topic 5<br/>Demo: student question → FAQ + cited passages → Not helpful → instructor converts it to an official FAQ (one click) → student gets the new answer</div>
     <div class="author"><strong>Gift Ujunwa (Giftuju)</strong><br/>github.com/Giftuju/Topic-5</div>
   </section>
 

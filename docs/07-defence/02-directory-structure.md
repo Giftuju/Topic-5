@@ -1,15 +1,15 @@
 # 2. Complete Project Directory Structure
 
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
-The tree below lists **every tracked file** (215 files after the 21 Dec 2026 CR-5A/CR-5B work; the
-first version of this package listed 183 files). Generated folders that are **not** part of the
+The tree below lists **every tracked file** (228 files after the 22 Dec 2026 official-document
+corrections; the first version of this package listed 183 files). Generated folders that are **not** part of the
 repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 35 commits: 18, 19 and 21 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 42 commits: 18, 19, 21 and 22 Dec 2026)
 
 ```
 course-qa/
@@ -153,15 +153,19 @@ course-qa/
 │       │       │   ├── HistoryService.java       Own history list (+courseId filter, CR-5B)/detail/delete/feedback, 403 ownership checks
 │       │       │   ├── HistoryController.java    GET /api/history?courseId=, GET/DELETE /api/history/{id}, PUT /api/history/{id}/feedback
 │       │       │   ├── AnswerFeedback.java       Entity → answer_feedback (CR-5A: helpful, comment, queryHistory, user)
-│       │       │   ├── AnswerFeedbackRepository.java  findByQueryHistoryId, findByQueryHistoryIdIn, countByHelpful, Top5 by updatedAt
-│       │       │   └── FeedbackDtos.java         FeedbackRequest (helpful required, comment ≤ 500), FeedbackResponse
+│       │       │   ├── AnswerFeedbackRepository.java  findByQueryHistoryId, findByQueryHistoryIdIn, countByHelpful, Top5 by updatedAt, findAllWithHistoryAndCourse
+│       │       │   ├── FeedbackDtos.java         FeedbackRequest (helpful required, comment ≤ 500), FeedbackResponse
+│       │       │   ├── LowSatisfactionDtos.java  CR-5A instructor view: LowSatisfactionReport, LowSatisfactionItem
+│       │       │   ├── LowSatisfactionService.java  Not-helpful aggregation, own-course scope rules, statistics, latest comment, faqExists
+│       │       │   └── LowSatisfactionController.java  GET /api/instructor/low-satisfaction (INSTRUCTOR, ADMIN)
 │       │       │
 │       │       ├── faq/
 │       │       │   ├── Faq.java                  Entity → faqs
 │       │       │   ├── FaqRepository.java        Active/details finders + counts
-│       │       │   ├── FaqMatcher.java           Strict 4-rule matching (exact/overlap/single-term/keyword) → ≤3 matches
+│       │       │   ├── FaqMatcher.java           Strict 4-rule matching (exact/overlap/single-term/keyword) → ≤3 matches; strict CR-5B scope (general FAQs excluded under a filter)
+│       │       │   ├── FaqQuestionNormalizer.java  CR-5A duplicate key: NFKC, lower-case, punctuation/whitespace collapsed
 │       │       │   ├── FaqDtos.java              FaqRequest, FaqResponse
-│       │       │   ├── FaqService.java           Active list (courseId validated, CR-5B), scoped management, create/update/delete rules
+│       │       │   ├── FaqService.java           Active list (strict CR-5B scope), scoped management, create/update/delete rules, duplicate question → 409
 │       │       │   └── FaqController.java        /api/faqs + /api/faqs/manage
 │       │       │
 │       │       └── admin/
@@ -177,15 +181,17 @@ course-qa/
 │               ├── support/IntegrationTestSupport.java  @SpringBootTest + @ActiveProfiles("test") + @Sql reset; auth/upload helpers
 │               ├── AuthSecurityIntegrationTest.java      (12 tests) login, JWT, RBAC, password, disabled account
 │               ├── DocumentIntegrationTest.java          (9 tests) upload, ownership, invalid files, FAILED states, delete, reprocess
-│               ├── SearchAndHistoryIntegrationTest.java  (12 tests) FAQ+passages, citations, filters, short terms, privacy, snapshots, CR-5B history filter
-│               ├── FaqIntegrationTest.java               (8 tests) FAQ scope, admin, inactive, linking, validation, CR-5B course scoping
+│               ├── SearchAndHistoryIntegrationTest.java  (13 tests) FAQ+passages, citations, strict filters (general FAQ excluded), short terms, privacy, snapshots, CR-5B history filter
+│               ├── FaqIntegrationTest.java               (8 tests) FAQ scope, admin, inactive, linking, validation, strict CR-5B course scoping
 │               ├── AdminManagementIntegrationTest.java   (6 tests) categories, courses, users, filters, stats
 │               ├── FeedbackIntegrationTest.java          (4 tests, CR-5A) submit/update, ownership 403/404/400, cascade, admin stats
+│               ├── LowSatisfactionIntegrationTest.java   (5 tests, CR-5A instructor) own-course list + stats, access rules, Convert to FAQ + search recall, duplicates
 │               ├── document/FileValidatorTest.java       (9 tests)
 │               ├── extraction/DocumentChunkerTest.java   (7 tests)
 │               ├── extraction/ExtractorsTest.java        (10 tests)
 │               ├── extraction/TextNormalizerTest.java    (6 tests)
-│               ├── faq/FaqMatcherTest.java               (10 tests)
+│               ├── faq/FaqMatcherTest.java               (10 tests) incl. general FAQ excluded under a course filter
+│               ├── faq/FaqQuestionNormalizerTest.java     (4 tests, CR-5A duplicate key)
 │               ├── knowledge/HighlightServiceTest.java   (7 tests)
 │               ├── knowledge/PassageRankerTest.java      (5 tests)
 │               ├── knowledge/QueryAnalyzerTest.java      (8 tests)
@@ -218,11 +224,12 @@ course-qa/
 │   │   │   ├── LoginView.vue         Split hero + sign-in card + demo account table ("Use" buttons)
 │   │   │   ├── ProfileView.vue       Account descriptions + change-password form with validation rules
 │   │   │   ├── student/
-│   │   │   │   ├── StudentSearchView.vue  Question textarea, course select, example chips, FAQ cards, passages, no-result tips, feedback card (CR-5A)
+│   │   │   │   ├── StudentSearchView.vue  Question textarea, category-grouped course select (strict filter hint), example chips, FAQ cards, passages, no-result tips, feedback card (CR-5A)
 │   │   │   │   ├── HistoryView.vue        Course filter (CR-5B), paged table with Feedback column, detail drawer (feedback + FAQ snapshot + passages), run again, delete
-│   │   │   │   ├── FaqBrowseView.vue      Course FAQs page: FAQ cards, course filter, keyword filter (CR-5B)
+│   │   │   │   ├── FaqBrowseView.vue      Course FAQs page: FAQ cards, course filter (strict: only that course's FAQs), keyword filter (CR-5B)
 │   │   │   │   └── CoursesView.vue        Course cards + materials dialog with download
 │   │   │   ├── instructor/InstructorDashboard.vue  Stats, recent documents, my courses, quick actions
+│   │   │   ├── instructor/LowSatisfactionView.vue   CR-5A official flow: Low-Satisfaction Questions table + prefilled Convert-to-FAQ dialog
 │   │   │   └── admin/
 │   │   │       ├── AdminDashboard.vue     Stat grid (+ answer feedback), top queries, unanswered queries, recent documents, recent feedback (CR-5A)
 │   │   │       ├── UsersView.vue          User table, filters, create/edit/reset-password dialogs, delete
@@ -230,13 +237,15 @@ course-qa/
 │   │   │       └── AdminCoursesView.vue   Course table + dialog (category & instructor selects)
 │   │   ├── utils/
 │   │   │   ├── highlight.js          buildSegments(text, ranges) → plain/highlight segments; highlightedTerms()
-│   │   │   └── format.js             formatDateTime, formatFileSize, DOCUMENT_STATUS, statusMeta, citationText, roleLabel, errorMessage
+│   │   │   ├── format.js             formatDateTime, formatFileSize, DOCUMENT_STATUS, statusMeta, citationText, roleLabel, errorMessage
+│   │   │   └── faqPrefill.js         CR-5A Convert-to-FAQ prefill (question, keywords, course, priority 10, active; answer empty)
 │   │   └── styles/main.css           CSS variables (course palette), layout, cards, passage/FAQ cards, stat cards, login, search hero
 │   └── tests/
 │       ├── highlight.spec.js         (5 tests) segment builder edge cases
 │       ├── HighlightText.spec.js     (3 tests) <mark> rendering + XSS escaping
 │       ├── format.spec.js            (4 tests) formatters & citations
-│       └── e2e/smoke.e2e.mjs         Real-Chrome 21-check workflow test + screenshots incl. CR-5A/CR-5B (run with npm run test:e2e)
+│       ├── faqPrefill.spec.js        (3 tests) CR-5A Convert-to-FAQ prefill helper
+│       └── e2e/smoke.e2e.mjs         Real-Chrome 28-check workflow test + screenshots incl. CR-5A instructor conversion and strict CR-5B (run with npm run test:e2e)
 │
 └── docs/
     ├── 00-project-management/
@@ -253,21 +262,21 @@ course-qa/
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format
     ├── 03-testing/
-    │   └── test-plan-and-results.md  Strategy, 124 backend tests, 12 frontend tests, 21 E2E checks, 26 manual checks, limitations
+    │   └── test-plan-and-results.md  Strategy, 134 backend tests, 15 frontend tests, 28 E2E checks, 26 manual checks, limitations
     ├── 04-change-requests/
     │   ├── 00-change-request-template.md     Blank template
-    │   ├── CR-5A-answer-feedback.md          CR-5A record: analysis, impact, migration, results (21 Dec 2026)
-    │   └── CR-5B-course-scoped-filtering.md  CR-5B record: analysis, impact, results (21 Dec 2026)
+    │   ├── CR-5A-answer-feedback.md          CR-5A record: official text, analysis, impact, migration, results, verification table §8 (22 Dec 2026)
+    │   └── CR-5B-course-scoped-filtering.md  CR-5B record: official text, wording review §2, impact, results, verification table §8 (22 Dec 2026)
     ├── 05-peer-testing/
     │   ├── 00-peer-testing-plan.md   Day 8 peer-testing plan, scenario sheet and issue trackers
     │   └── 01-issue-report-template.md  Reproducible GitHub Issue template
     ├── 06-report/
-    │   ├── ai-usage-log.md           Honest AI usage log with real issues observed and fixed
+    │   ├── ai-usage-log.md           Honest AI usage log (incl. the 22 Dec correction of the CR interpretation)
     │   └── final-project-report.md   Final report material (deadline deliverable)
     ├── 07-defence/                   ← THIS PACKAGE (README + 14 files)
     ├── glossary/
     │   └── project-technical-glossary.md  Cumulative glossary
-    └── screenshots/                  01-login.png … 10-admin-feedback.png (10 real E2E screenshots)
+    └── screenshots/                  01-login.png … 14-student-converted-faq.png (14 real E2E screenshots)
 ```
 
 ## How files communicate (quick map)

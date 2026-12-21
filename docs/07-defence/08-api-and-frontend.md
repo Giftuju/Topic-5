@@ -99,6 +99,7 @@ Consequences:
 | | `historyApi.get(id)` | `GET /history/{id}` |
 | | `historyApi.remove(id)` | `DELETE /history/{id}` |
 | | `historyApi.submitFeedback(id, data)` | `PUT /history/{id}/feedback` (**CR-5A** `{ helpful, comment }`) |
+| instructor | `lowSatisfactionApi.list(params)` | `GET /instructor/low-satisfaction?courseId=` (**CR-5A official instructor flow:** Low-Satisfaction Questions + statistics + `faqExists`) |
 | admin | `adminApi.stats()` | `GET /admin/stats` |
 | | `adminApi.users(params)` | `GET /admin/users?role=&q=` |
 | | `adminApi.createUser/updateUser/resetPassword/deleteUser` | `POST /admin/users`, `PUT /admin/users/{id}`, `PUT /admin/users/{id}/password`, `DELETE /admin/users/{id}` |
@@ -285,6 +286,34 @@ and that a blank comment is stored as `null`). Another student receives 403; `{}
 `VALIDATION_FAILED` with `fieldErrors.helpful`. These values were also produced by the real Chrome
 E2E run and verified in the `answer_feedback` table afterwards.
 
+### Example G — Instructor Low-Satisfaction Questions (CR-5A official flow, added 22 Dec 2026)
+
+```http
+GET /api/instructor/low-satisfaction HTTP/1.1
+Authorization: Bearer <instructor2 JWT>
+```
+```json
+{
+  "totalQuestions": 1, "totalNotHelpful": 1, "totalHelpful": 0,
+  "items": [ {
+      "courseId": 4, "courseCode": "DS310", "courseName": "Introduction to Data Science",
+      "queryText": "What is the capital of France?", "normalizedQuery": "capital france",
+      "suggestedKeywords": "capital, france",
+      "notHelpfulCount": 1, "helpfulCount": 0,
+      "lastFeedbackAt": "2026-12-22T00:26:10.123Z",
+      "latestComment": "No matching material yet",
+      "faqExists": false, "faqId": null, "faqQuestion": null, "faqActive": false
+  } ]
+}
+```
+After the instructor saves the prefilled FAQ form (a normal `POST /api/faqs` with
+`{ question, answer, keywords: "capital, france", priority: 10, active: true, courseId: 4 }`), the
+same call returns `"faqExists": true, "faqId": 100, "faqQuestion": "What is the capital of France?"`.
+Errors: another instructor's `?courseId=` → 403 `FORBIDDEN`; unknown course → 400
+`INVALID_COURSE_FILTER`; student → 403 (role). A duplicate `POST /api/faqs` in the same scope → 409
+`CONFLICT` `An FAQ with this question already exists for this course (FAQ #100)`. These values are
+exactly what the 22 Dec E2E run produced (database FAQ #100, course 4 DS310).
+
 Complete endpoint list with every field: `../02-design/api-specification.md`.
 
 ## 11.5 Full error code reference (seen in the backend code)
@@ -313,12 +342,13 @@ Root files: `main.js` creates the app and registers Pinia, Router, Element Plus 
 | File | What it does | Key details |
 |------|--------------|-------------|
 | `src/api/http.js` | Axios instance | baseURL `/api`, timeout 30 s, Bearer interceptor, error normaliser, 401 redirect (see §11.2) |
-| `src/api/index.js` | All endpoint functions + `downloadDocument` | Grouped objects `authApi`, `categoryApi`, `courseApi`, `documentApi`, `searchApi`, `faqApi`, `historyApi` (incl. **`submitFeedback`** — CR-5A), `adminApi` |
+| `src/api/index.js` | All endpoint functions + `downloadDocument` | Grouped objects `authApi`, `categoryApi`, `courseApi`, `documentApi`, `searchApi`, `faqApi`, `historyApi` (incl. **`submitFeedback`** — CR-5A), **`lowSatisfactionApi`** (`list` — CR-5A instructor flow), `adminApi` |
 | `src/stores/auth.js` | Pinia store `useAuthStore` | state `{ token (from localStorage `courseqa_token`), user }`; getters `isAuthenticated`, `role`, `homePath` (`ADMIN → /admin`, `INSTRUCTOR → /instructor`, else `/search`); actions `login(username,password)`, `fetchMe()`, `logout()` |
-| `src/router/index.js` | Routes + guard | `/login` public; `/` layout with children: `search`, `courses`, `history`, **`faqs`** (ALL roles), `profile`, `instructor` (INSTRUCTOR), `instructor/documents`, `instructor/faqs` (INSTRUCTOR, ADMIN), `admin` (ADMIN), `admin/users`, `admin/categories`, `admin/courses` (ADMIN), `admin/documents` (ADMIN), `admin/faqs` (ADMIN). guard: public page → if logged in redirect home; no token → `/login?redirect=…`; no user → `fetchMe()` (on failure logout → login); `home` → `auth.homePath`; wrong role → `auth.homePath`. Views use lazy `() => import(...)` (code splitting). |
-| `src/layouts/MainLayout.vue` | App shell | Navy sidebar (`menusByRole`), header with page title, user avatar/name/role tag + dropdown (My Profile, Sign out). Student menu: Ask / Search, **Course FAQs**, Course Materials, My History. Instructor: Dashboard, My Documents, FAQ Management, Knowledge Search. Admin: Dashboard, Users, Categories, Courses, Document Repository, FAQ Management. |
+| `src/router/index.js` | Routes + guard | `/login` public; `/` layout with children: `search`, `courses`, `history`, **`faqs`** (ALL roles), `profile`, `instructor` (INSTRUCTOR), `instructor/documents`, `instructor/faqs` (INSTRUCTOR, ADMIN), **`low-satisfaction`** (INSTRUCTOR, ADMIN), `admin` (ADMIN), `admin/users`, `admin/categories`, `admin/courses` (ADMIN), `admin/documents` (ADMIN), `admin/faqs` (ADMIN). guard: public page → if logged in redirect home; no token → `/login?redirect=…`; no user → `fetchMe()` (on failure logout → login); `home` → `auth.homePath`; wrong role → `auth.homePath`. Views use lazy `() => import(...)` (code splitting). |
+| `src/layouts/MainLayout.vue` | App shell | Navy sidebar (`menusByRole`), header with page title, user avatar/name/role tag + dropdown (My Profile, Sign out). Student menu: Ask / Search, **Course FAQs**, Course Materials, My History. Instructor: Dashboard, My Documents, FAQ Management, **Low Satisfaction** (`/low-satisfaction`), Knowledge Search. Admin: Dashboard, Users, Categories, Courses, Document Repository, FAQ Management, **Low Satisfaction** (`/low-satisfaction`). |
 | `src/utils/highlight.js` | `buildSegments(text, ranges)` | Filters invalid/out-of-bounds ranges, sorts, clips overlaps, returns `[{text, highlight, term?}]`; `highlightedTerms(segments)` helper |
 | `src/utils/format.js` | Formatters | `formatDateTime`, `formatFileSize`, `DOCUMENT_STATUS` map, `statusMeta`, `citationText` (Page(s) + Section + Chunk n), `roleLabel`, `roleTagType`, `errorMessage` |
+| `src/utils/faqPrefill.js` | **CR-5A Convert-to-FAQ prefill** (22 Dec) | `faqPrefillFromQuestion(item)` → `{ question: item.queryText (trimmed, ≤ 500), answer: '', keywords: item.suggestedKeywords (≤ 500), priority: 10, active: true, courseId: item.courseId ?? null, documentId: null }` |
 | `src/styles/main.css` | Global design system | CSS variables (`--cq-primary #2b5aa7`, `--cq-accent #0f8f83`, backgrounds, radius), Element Plus variable overrides, layout, cards, passage/FAQ/stat cards, `mark.hl`, login grid, search hero, responsive breakpoint |
 
 ### 12.2 Shared components (`src/components/`)
@@ -337,9 +367,10 @@ Root files: `main.js` creates the app and registers Pinia, Router, Element Plus 
 | View | Route (roles) | What it does |
 |------|---------------|--------------|
 | `LoginView.vue` | `/login` (public) | Split hero + sign-in card; `el-form @submit.prevent`; error alert; demo-accounts table with "Use" buttons; shows info toast when `?expired=1`; on success redirects to `route.query.redirect` or `auth.homePath` |
-| `student/StudentSearchView.vue` | `/search` (all roles) | Search hero with textarea (`maxlength=500`, `show-word-limit`, Ctrl/⌘+Enter triggers search), course select (optional filter), example chips calling `useExample(text)`; states: error alert, loading skeleton, initial empty card, results; renders terms chips + duration, FAQ cards, passages section, NO_RESULTS empty state with tips, saved-history note (`historyId`); **CR-5A feedback card** (`data-testid="feedback-card"`): optional comment textarea (500 max), Helpful / Not helpful buttons calling `historyApi.submitFeedback(result.historyId, { helpful, comment })`, saved state ("Thanks — you rated this answer …", comment, "Change feedback"); `runSearch()` resets the feedback state; on mount pre-fills from `?q=` and searches (used by "Run again") |
+| `student/StudentSearchView.vue` | `/search` (all roles) | Search hero with textarea (`maxlength=500`, `show-word-limit`, Ctrl/⌘+Enter triggers search), **course select (`data-testid="search-course-filter"`) grouped by document category** with a hint that a chosen course limits the search to its FAQs and passages and general FAQs are not recalled (CR-5B strict), example chips calling `useExample(text)`; states: error alert, loading skeleton, initial empty card, results; renders terms chips + duration, FAQ cards, passages section, NO_RESULTS empty state with tips, saved-history note (`historyId`); **CR-5A feedback card** (`data-testid="feedback-card"`): optional comment textarea (500 max), Helpful / Not helpful buttons calling `historyApi.submitFeedback(result.historyId, { helpful, comment })`, saved state ("Thanks — you rated this answer …", comment, "Change feedback"); `runSearch()` resets the feedback state; on mount pre-fills from `?q=` and searches (used by "Run again") |
 | `student/HistoryView.vue` | `/history` (all) | **CR-5B "Filter by course"** select (`data-testid="history-course-filter"`, options from `courseApi.list()`) → `onFilterChange()` resets page 1 and reloads `historyApi.list({ page, size, courseId })`; paged table (page size 10) of own history: question (+ FAQ question), course filter, result counts tags, **Feedback column** (Helpful / Not helpful / — from `row.feedbackHelpful`), asked time, actions View / Run again (`/search?q=…`) / Delete (confirm); detail drawer (`historyApi.get`) — query summary, **feedback block** (stored rating + comment + timestamp + "Change feedback", or the same rating form calling `submitFeedback` and refreshing the table), FAQ snapshot card + warning when `!faqStillExists`, passages normalized `{...p, content: p.passageText}` rendered by `PassageCard`, warning when any `!sourceAvailable`, empty state |
-| `student/FaqBrowseView.vue` | `/faqs` (all; menu shown to STUDENT) | **CR-5B:** "Course FAQs" page — course select (`data-testid="faq-course-filter"`, reloads `faqApi.listActive({ courseId })` from the server), local keyword filter on question/answer/keywords, Refresh, visible count, one `FaqAnswerCard` per active FAQ (`:primary="false"`); empty card when nothing matches |
+| `student/FaqBrowseView.vue` | `/faqs` (all; menu shown to STUDENT) | **CR-5B (strict):** "Course FAQs" page — course select (`data-testid="faq-course-filter"`, reloads `faqApi.listActive({ courseId })` from the server), local keyword filter on question/answer/keywords, Refresh, visible count, one `FaqAnswerCard` per active FAQ (`:primary="false"`); with a course selected only that course's FAQs are returned (5 active incl. general FAQ when no course is selected; 2 for CS301); empty card when nothing matches |
+| **`instructor/LowSatisfactionView.vue`** | **`/low-satisfaction` (INSTRUCTOR, ADMIN; menu "Low Satisfaction")** | **CR-5A official instructor flow (22 Dec):** loads `lowSatisfactionApi.list({ courseId })`; stat cards (low-satisfaction questions; Not-helpful ratings vs helpful ratings on the same questions); course filter (own courses via `courseApi.mine()` for instructors, all courses for admins); table (`data-testid="low-satisfaction-table"`): question + "Student comment: …", course, rating tags (`N not helpful`, `M helpful`), last feedback, Official FAQ status (`FAQ #id` or "Not converted yet"), action **Convert to FAQ** (or "Open FAQ Management" when `faqExists`); **Convert to FAQ dialog**: info alert with the rating context, prefilled question, **empty required official answer**, keywords, course (`clearable` for admins → General; instructors pick own courses), optional linked material (`documentApi.list({ courseId })`), priority 10, active true; client validation (question + answer); server errors (e.g. 409 duplicate) shown inline; on success the list reloads and the row shows the new FAQ |
 | `student/CoursesView.vue` | `/courses` (all) | Card grid of courses (code, name, category, instructor, description, ready material count); "View materials" dialog loads `documentApi.readyByCourse(id)` → document rows with size/chunks/date + Download |
 | `ProfileView.vue` | `/profile` (all) | Account `el-descriptions` (full name, username, email, role tag, id) + change-password form with validation rules (required, password regex, confirm match) calling `authApi.changePassword`; resets fields on success |
 | `instructor/InstructorDashboard.vue` | `/instructor` (INSTRUCTOR) | Loads own documents + `courseApi.mine()`; computed stats (total, ready, failed, chunk sum, course count); stat cards; recent documents table (first 6); my courses list; buttons to FAQs / documents |
@@ -354,19 +385,28 @@ The same API is used by all roles; the UI adapts:
 * `router/index.js` `meta.roles` + guard keeps users on pages for their role (usability).
 * `MainLayout.vue` shows a different sidebar per role.
 * `DocumentManagement.vue` and `FaqManagement.vue` check `auth.role === 'ADMIN'` to choose which
-  courses to offer and to show admin-only columns (e.g. "Uploaded by").
+  courses to offer and to show admin-only columns (e.g. "Uploaded by"). `LowSatisfactionView.vue`
+  does the same for the course filter (`courseApi.list()` vs `courseApi.mine()`) and for the
+  Convert-to-FAQ course field (`clearable` → General for admins only).
 * **Security is never in the frontend:** every restriction is re-checked on the backend
   (`@PreAuthorize` + ownership checks). Hiding a button is convenience only.
 
 ### 12.5 Frontend tests and build
 
 * `npm test` (Vitest): `tests/highlight.spec.js` (5), `tests/HighlightText.spec.js` (3),
-  `tests/format.spec.js` (4) → **12 passing**.
-* `npm run test:e2e` (`tests/e2e/smoke.e2e.mjs`, playwright-core + installed Chrome): **21 checks**
-  through the real UI (7 of them added 21 Dec 2026 for CR-5A/CR-5B: feedback helpful + not helpful,
-  history feedback tags and drawer feedback, history course filter, Course FAQs page and course
-  scoping, admin feedback card + table), saving `docs/screenshots/01-login.png` …
-  `10-admin-feedback.png` (10 screenshots). A `clearToasts(page)` helper waits for Element Plus
-  toasts to fade so screenshots are clean.
+  `tests/format.spec.js` (4), **`tests/faqPrefill.spec.js` (3 — CR-5A Convert-to-FAQ prefill**
+  helper: prefilled fields, answer empty, 500-char caps, safe with missing item) → **15 passing**.
+* `npm run test:e2e` (`tests/e2e/smoke.e2e.mjs`, playwright-core + installed Chrome): **28 checks**
+  through the real UI — 14 original checks, 7 added 21 Dec 2026 for the first CR-5A/CR-5B work
+  (feedback helpful + not helpful, history feedback tags and drawer feedback, history course
+  filter, Course FAQs page), and **7 added 22 Dec 2026 after the official-document verification**
+  (strict Course FAQs scoping, instructor Low-Satisfaction row with statistics and comment,
+  prefilled Convert-to-FAQ dialog, required official answer, converted FAQ saved + marked,
+  instructor ownership isolation, converted FAQ recalled in course-scoped student search, admin
+  Low-Satisfaction page). It saves `docs/screenshots/01-login.png` … `14-student-converted-faq.png`
+  (**14 screenshots**; new on 22 Dec: `11-instructor-low-satisfaction.png`,
+  `12-convert-faq-dialog.png`, `13-low-satisfaction-converted.png`,
+  `14-student-converted-faq.png`). A `clearToasts(page)` helper waits for Element Plus toasts to
+  fade so screenshots are clean.
 * `npm run build` (Vite 8 + Rolldown): lazy route chunks + one main bundle (~1.09 MB, mostly Element
   Plus) built in well under a second.

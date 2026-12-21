@@ -57,23 +57,27 @@ analytics for administrators.
 | LLM API (Large Language Model — AI text generation), vector database, Elasticsearch, SQLite FTS, RAG (Retrieval-Augmented Generation) | Optional | ⛔ Not implemented (deliberately postponed) |
 | Course enrolment | Not required by documents | ⛔ Not implemented |
 
-## 1.5 Current development status (updated 21 December 2026 — after CR-5A and CR-5B)
+## 1.5 Current development status (updated 22 December 2026 — verified against the official Mid-Term Change document)
 
-> This package was first prepared on 18 December 2026; the status below and the rest of the
-> package were updated on 21 December 2026 after implementing the instructor's mid-term change
-> requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**.
+> This package was first prepared on 18 December 2026 and updated on 21 December 2026 after the
+> first implementation of the mid-term change requests **CR-5A — Answer Feedback** and **CR-5B —
+> Course-Scoped Filtering**. **On 22 December 2026 the instructor's Mid-Term Change document was
+> read verbatim** after an independent review found a mismatch: the official **CR-5A instructor
+> flow** (Low-Satisfaction Questions → one-click Convert to official FAQ) was implemented and
+> **CR-5B was corrected to strict FAQ scoping** (only the selected course's passages and FAQs;
+> general FAQs excluded under a filter). Every official clause is verified in the CR records §8.
 
 ### What exists and works right now
 
 | Area | Evidence |
 |------|----------|
 | Database: **9 tables, 16 foreign keys**, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `information_schema` returns 9 tables / 16 FKs; `database/migrations/CR-5A_answer_feedback.sql` upgrades an existing database |
-| Backend: **93 Java source files** (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
-| Backend automated tests | **124 tests, 0 failures** (73 unit + 51 integration, 16 classes; `cd backend && mvn test`) |
-| Frontend: **27 source files** (Vue 3 + Element Plus) | `npm test` → **12 tests passed**; `npm run build` succeeds |
-| Browser end-to-end test (real Chrome) | **21 checks passed**; **10 screenshots** saved in `docs/screenshots/` |
+| Backend: **97 Java source files** (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
+| Backend automated tests | **134 tests, 0 failures** (77 unit + 57 integration, 18 classes; `cd backend && mvn test`) |
+| Frontend: **29 source files** (Vue 3 + Element Plus) | `npm test` → **15 tests passed**; `npm run build` succeeds |
+| Browser end-to-end test (real Chrome) | **28 checks passed**; **14 screenshots** saved in `docs/screenshots/` |
 | Manual API edge-case checks | 26 checks recorded as executed on 18 Dec (`docs/03-testing/test-plan-and-results.md` MAN-01…MAN-26); schema re-checked on 21 Dec (9 tables / 16 FKs) |
-| Mid-term change requests | **CR-5A Answer Feedback** and **CR-5B Course-Scoped Filtering** implemented end-to-end on 21 Dec (`docs/04-change-requests/`) |
+| Mid-term change requests | **CR-5A Answer Feedback** (student rating, admin statistics, **instructor Low-Satisfaction Questions + Convert to official FAQ**) and **CR-5B Course-Scoped Filtering** (**strict**: only the chosen course's passages and FAQs) — verified clause-by-clause against the official document on 22 Dec (`docs/04-change-requests/` §8) |
 | Documentation | README + requirements (incl. FR-8 CR requirements) + traceability + design + test report + AI usage log + glossary + this package |
 | Presentation slides | `slides/courseqa-defence-slides.html` — **19 slides** + `slides/README.md` presenting guide |
 
@@ -83,12 +87,12 @@ analytics for administrators.
 |------|--------|
 | Real start date of all work | **18 December 2026** (the project folder contained only the two instructor `.docx` files before that) |
 | Day 2 design review checkpoint | Artefacts exist (`docs/02-design/`) but were **produced late**, on 18 Dec — not on the official Day 2 |
-| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7) and 21 Dec (+tests, slides and the CR work) — honest real timestamps |
-| Git repository | Branch `main`; **35 commits** (17 on 18 Dec, 7 on 19 Dec, 11 on 21 Dec) by `Giftuju <giftujunwa16@gmail.com>`. **Pushed and confirmed in sync after the 21 Dec work: `origin/main` = `8dc5bd7` (35 commits)** including CR-5A/CR-5B and documentation |
+| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7), 21 Dec (+12: tests, slides, CR first implementation, docs) and 22 Dec (+6: official-document verification and corrections) — honest real timestamps |
+| Git repository | Branch `main`; **42 commits** (17 on 18 Dec, 7 on 19 Dec, 12 on 21 Dec, 6 on 22 Dec) by `Giftuju <giftujunwa16@gmail.com>`. Pushed and confirmed in sync with `origin/main` after each work session (21 Dec: `8dc5bd7`; 22 Dec: after the official-document corrections and documentation) |
 | GitHub remote | `https://github.com/Giftuju/Topic-5` (via the VPN proxy `127.0.0.1:7890`) |
-| Day 6 requirement-change request | **Implemented 21 Dec 2026** — CR-5A Answer Feedback + CR-5B Course-Scoped Filtering (DB, backend, frontend, tests, docs). The CR titles came from the student's brief; the interpretation is documented in both CR records and should be confirmed with the instructor |
+| Day 6 requirement-change request | **Implemented 21 Dec 2026 from the titles; corrected and verified against the official Mid-Term Change document on 22 Dec 2026** — CR-5A (student rating + admin stats + instructor Low-Satisfaction Questions → Convert to official FAQ with prefilled form and duplicate handling) and CR-5B (strict course scope: only that course's passages and FAQs; general FAQs excluded under a filter). Verification tables: CR records §8 |
 | Day 8 peer testing | **Not yet performed** — requires the student and a classmate; session planned 22 Dec, fixes 23 Dec; will not be fabricated |
-| Day 10 final defence | Materials ready (this folder, 126 Q&A, 22 exercises, demo script, 19 slides); student practice and rehearsal from Thursday |
+| Day 10 final defence | Materials ready (this folder, 130 Q&A, 24 exercises, demo script, 19 slides, 14 screenshots); student practice and rehearsal from Thursday |
 
 ### Known limitations (honest)
 
@@ -103,10 +107,17 @@ analytics for administrators.
   uncompressed); acceptable on a campus network.
 * No load testing beyond observed search durations of 3–84 ms on the sample corpus.
 * Answer feedback (CR-5A) is a Helpful / Not helpful rating with an optional 500-character comment;
-  it does not change ranking and has no comment moderation. History course filtering (CR-5B) matches
-  the course filter stored when the question was asked.
-* The instructor's change-request wording was available as titles only; the implemented
-  interpretation is stated openly in `docs/04-change-requests/`.
+  it does not change ranking automatically and has no comment moderation. The instructor converts
+  a Low-Satisfaction Question deliberately by writing the official answer in the prefilled form.
+  Low-Satisfaction Questions are grouped by normalised query text; "All courses" questions are
+  visible to administrators only.
+* History course filtering (CR-5B) matches the course filter stored when the question was asked;
+  the search filter is strict (only that course's passages and FAQs). The official English wording
+  mentions "a specific course or document category"; the Chinese text and acceptance point specify
+  the course (`course_id`), so the filter is course-level with the dropdown grouped by document
+  category — no separate category-level filter parameter exists.
+* The 21 Dec implementation was based on the change-request titles only; the official document was
+  read verbatim on 22 Dec and the gaps were fixed (recorded honestly in the CR records and daily log).
 
 ## 1.6 How to run the system (from `README.md`)
 

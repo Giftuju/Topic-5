@@ -1,8 +1,10 @@
 # 12 (Backend). Backend Class Reference
 
-All classes live under `backend/src/main/java/com/campus/courseqa/`. **93 Java files** exist (90
-before CR-5A added `AnswerFeedback`, `AnswerFeedbackRepository` and `FeedbackDtos`); every one is
-listed below with its responsibility and the details most likely to be asked about.
+All classes live under `backend/src/main/java/com/campus/courseqa/`. **97 Java files** exist (90
+before CR-5A added `AnswerFeedback`, `AnswerFeedbackRepository` and `FeedbackDtos` on 21 Dec, and
+`LowSatisfactionDtos`, `LowSatisfactionService`, `LowSatisfactionController`,
+`FaqQuestionNormalizer` on 22 Dec); every one is listed below with its responsibility and the
+details most likely to be asked about.
 
 **Annotations you will see everywhere (quick reminder):**
 `@RestController` = class handles HTTP requests and returns JSON; `@RequestMapping("/api/...")` =
@@ -147,8 +149,11 @@ transaction; `@PreAuthorize` = role check before the method runs; `@Entity` = JP
 | `HistoryService` | Own-history logic | `listMine(page, size, courseId)` (**CR-5B:** validates course → 400 `INVALID_COURSE_FILTER`; loads feedback flags with `findByQueryHistoryIdIn`), `getMine(id)` (ownership 403; adds `FeedbackResponse` or null), **`submitFeedback(historyId, FeedbackRequest)` (CR-5A, `@Transactional` upsert)**, `deleteMine(id)`, private `findOwned(id)`, private static `trimToNull(value)`, re-highlights saved passages |
 | `HistoryController` | `/api/history` | GET list (`@RequestParam(required = false) Long courseId`), GET `/{id}`, **PUT `/{id}/feedback` (`@Valid FeedbackRequest` → `FeedbackResponse`)**, DELETE `/{id}` → 204 |
 | `AnswerFeedback` (entity — **CR-5A, new**) | `answer_feedback` | LAZY `@ManyToOne(optional = false)` `queryHistory` (`@JoinColumn(name = "query_history_id", nullable = false, unique = true)`) and `user` (`user_id`); `boolean helpful`; `@Column(length = 500) String comment`; `createdAt`/`updatedAt` via `@PrePersist`/`@PreUpdate`; constructor `(QueryHistory, User, boolean, String)`; setters only for `helpful`, `comment` |
-| `AnswerFeedbackRepository` (**new**) | Feedback queries | `findByQueryHistoryId(Long)`, `findByQueryHistoryIdIn(Collection<Long>)`, `countByHelpful(boolean)`, `findTop5ByOrderByUpdatedAtDesc()` |
+| `AnswerFeedbackRepository` (**new**) | Feedback queries | `findByQueryHistoryId(Long)`, `findByQueryHistoryIdIn(Collection<Long>)`, `countByHelpful(boolean)`, `findTop5ByOrderByUpdatedAtDesc()`, **`findAllWithHistoryAndCourse()`** (22 Dec — `@Query` JOIN FETCH `queryHistory` + LEFT JOIN FETCH `course`, ORDER BY `updatedAt DESC, id DESC`) |
 | `FeedbackDtos` (**new**) | Records | `FeedbackRequest(@NotNull Boolean helpful, @Size(max = 500) String comment)`, `FeedbackResponse(id, queryHistoryId, helpful, comment, createdAt, updatedAt)` with `from(AnswerFeedback)` |
+| `LowSatisfactionDtos` (**new, 22 Dec — CR-5A instructor**) | Records | `LowSatisfactionReport(totalQuestions, totalNotHelpful, totalHelpful, items)`; `LowSatisfactionItem(courseId, courseCode, courseName, queryText, normalizedQuery, suggestedKeywords, notHelpfulCount, helpfulCount, lastFeedbackAt, latestComment, faqExists, faqId, faqQuestion, faqActive)` — no student identity |
+| `LowSatisfactionService` (**new, 22 Dec — CR-5A instructor**) | Low-Satisfaction aggregation | `@Transactional(readOnly = true) list(Long courseId)`: role check (INSTRUCTOR/ADMIN; student → 403); instructor scope via `courseRepository.findByInstructorIdWithDetails` (own courses only; other course → 403; unknown → 400 `INVALID_COURSE_FILTER`; "All courses" rows admin-only); `feedbackRepository.findAllWithHistoryAndCourse()` grouped by `(courseId, normalizedQuery)`; keeps groups with `notHelpful ≥ 1`; computes counts, `lastFeedbackAt`, latest non-blank Not-helpful comment, `suggestedKeywords` (normalised terms joined by ", "), and `faqExists`/`faqId`/`faqQuestion`/`faqActive` via `FaqQuestionNormalizer` + `faqRepository.findAllWithDetails()`; sorts notHelpful desc → last feedback desc → question; returns totals |
+| `LowSatisfactionController` (**new, 22 Dec — CR-5A instructor**) | `GET /api/instructor/low-satisfaction` | `@PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")`; `@RequestParam(required = false) Long courseId` → `LowSatisfactionReport` |
 
 ## 12.10 FAQ (`faq/`)
 
@@ -156,9 +161,10 @@ transaction; `@PreAuthorize` = role check before the method runs; `@Entity` = JP
 |-------|----------------|-------------|
 | `Faq` (entity) | `faqs` | LAZY ManyToOne course, document, createdBy; fields question, answer, keywords, priority, active, timestamps; `@PrePersist`/`@PreUpdate` |
 | `FaqRepository` | JPA | `findAllWithDetails`, `findActiveWithDetails` (WHERE active = true ORDER BY priority DESC, id ASC), `findWithDetailsById` (all LEFT JOIN FETCH), `countByCourseId`, `countByDocumentId`, `countByCreatedById` |
-| `FaqMatcher` | Matching algorithm | `MAX_MATCHES = 3`; `FaqMatch` record `(Faq faq, double score, List<String> matchedTerms)`; `match(QueryAnalysis, Long courseId)`; rules in §07 9.5 |
+| `FaqMatcher` | Matching algorithm | `MAX_MATCHES = 3`; `FaqMatch` record `(Faq faq, double score, List<String> matchedTerms)`; `match(QueryAnalysis, Long courseId)`; **strict CR-5B scope (22 Dec):** when `courseId != null`, skips general (`course == null`) and other-course FAQs; rules in §07 9.5 |
+| `FaqQuestionNormalizer` (**new, 22 Dec — CR-5A**) | Duplicate-detection key | static `normalize(String)`: NFKC → lower-case (`Locale.ROOT`) → every run of `[^\p{L}\p{N}]+` replaced by one space → trim; `"What is a composite key?"` equals `"  what is a COMPOSITE   key "` |
 | `FaqDtos` | Records | `FaqRequest(question @NotBlank ≤500, answer @NotBlank ≤20000, keywords ≤500, priority @Min(0) @Max(1000), active, courseId, documentId)`, `FaqResponse.from(Faq)` |
-| `FaqService` | FAQ business rules | `listActive(courseId, documentId)` (**CR-5B:** unknown `courseId` → 400 `INVALID_COURSE_FILTER`; filter keeps `course_id = :id OR course_id IS NULL`); `listForManagement(courseId, query)`; `create`; `update`; `delete`; `resolveCourse(courseId, principal)` (instructor must own course; general only admin); `resolveDocument(documentId, course)` (must belong to course; doc alone derives course); `requireMaintainerRole`, `canViewInManagement`, `requireManageAccess` |
+| `FaqService` | FAQ business rules | `listActive(courseId, documentId)` (**CR-5B:** unknown `courseId` → 400 `INVALID_COURSE_FILTER`; **strict filter (22 Dec):** `courseId == null || (faq.course != null && faq.course.id.equals(courseId))` — general FAQs are returned only when no course filter is given); `listForManagement(courseId, query)`; `create`; `update`; `delete`; `resolveCourse(courseId, principal)` (instructor must own course; general only admin); `resolveDocument(documentId, course)` (must belong to course; doc alone derives course); `requireMaintainerRole`, `canViewInManagement`, `requireManageAccess`; **`requireUniqueQuestion(question, courseId, excludeId)` (22 Dec — CR-5A duplicate rule):** throws 409 `ConflictException` naming the existing FAQ when the normalised question already exists in the same scope (same course, or general for admins); called in `create` and `update`; the FAQ being edited is excluded; inactive FAQs also block duplicates |
 | `FaqController` | `/api/faqs` | GET active (any), GET `/manage` (INSTRUCTOR/ADMIN), POST (201), PUT `/{id}`, DELETE `/{id}` (204) |
 
 ## 12.11 Administration (`admin/`)
