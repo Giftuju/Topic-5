@@ -124,6 +124,23 @@ class SearchAndHistoryIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void courseFilterDoesNotRecallGeneralFaqs() throws Exception {
+        // FAQ 5 is a general (course-less) FAQ: it matches only when no course filter is active.
+        String all = search(student1Token, "How do I search the course materials?", null);
+        assertEquals(1, ((List<?>) JsonPath.read(all, "$.faqMatches")).size());
+        assertEquals(5, ((Number) JsonPath.read(all, "$.faqMatches[0].id")).intValue());
+
+        // CR-5B (official wording "仅在该课程对应文档片段与 FAQ 中召回"): under a course filter only
+        // that course's FAQs/passages may be recalled — the general FAQ must not appear.
+        String scoped = search(student1Token, "How do I search the course materials?", 1L);
+        assertTrue(((List<?>) JsonPath.read(scoped, "$.faqMatches")).isEmpty(),
+                "a general FAQ must not be recalled when a course filter is active");
+        List<String> titles = JsonPath.read(scoped, "$.passages[*].documentTitle");
+        assertTrue(titles.stream().allMatch("CS301 Lecture Notes"::equals),
+                "every passage returned under a course filter must belong to that course");
+    }
+
+    @Test
     void noResultQueryIsHandledGracefullyAndRecorded() throws Exception {
         String body = search(student1Token, "What is the capital of France?", null);
 

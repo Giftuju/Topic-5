@@ -161,20 +161,29 @@ class FaqIntegrationTest extends IntegrationTestSupport {
 
     @Test
     void activeFaqsCanBeScopedToACourse() throws Exception {
-        // Course 1 has FAQs 1 and 2; the general FAQ 5 stays visible; course-3 FAQ 4 is excluded.
+        // CR-5B (official wording "only that course's passages and FAQs"): course 1 has exactly
+        // FAQs 1 and 2. The general FAQ 5 and course-3 FAQ 4 are NOT returned under a course filter.
         String course1 = mockMvc.perform(get("/api/faqs?courseId=1").header(HttpHeaders.AUTHORIZATION, student1()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(3)))
-                .andReturn().getResponse().getContentAsString();
-        List<Integer> idsCourse1 = JsonPath.read(course1, "$[*].id");
-        assertTrue(idsCourse1.contains(1) && idsCourse1.contains(2) && idsCourse1.contains(5));
-
-        String course3 = mockMvc.perform(get("/api/faqs?courseId=3").header(HttpHeaders.AUTHORIZATION, student1()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andReturn().getResponse().getContentAsString();
+        List<Integer> idsCourse1 = JsonPath.read(course1, "$[*].id");
+        assertTrue(idsCourse1.contains(1) && idsCourse1.contains(2) && !idsCourse1.contains(5));
+
+        String course3 = mockMvc.perform(get("/api/faqs?courseId=3").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andReturn().getResponse().getContentAsString();
         List<Integer> idsCourse3 = JsonPath.read(course3, "$[*].id");
-        assertTrue(idsCourse3.contains(4) && idsCourse3.contains(5));
+        assertTrue(idsCourse3.contains(4) && !idsCourse3.contains(5));
+
+        // Without a course filter all five active FAQs, including the general FAQ 5, are listed.
+        String unfiltered = mockMvc.perform(get("/api/faqs").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(5)))
+                .andReturn().getResponse().getContentAsString();
+        List<Integer> idsUnfiltered = JsonPath.read(unfiltered, "$[*].id");
+        assertTrue(idsUnfiltered.contains(5));
 
         mockMvc.perform(get("/api/faqs?courseId=999999").header(HttpHeaders.AUTHORIZATION, student1()))
                 .andExpect(status().isBadRequest())

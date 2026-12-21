@@ -105,14 +105,18 @@ class FaqMatcherTest {
     }
 
     @Test
-    void generalFaqMatchesAnyCourse() {
+    void generalFaqIsExcludedByACourseFilterAndMatchedWithoutOne() {
         Faq general = faq(5L, null, "How do I search the course materials?", "Open the search page.", null, 5, true);
         when(faqRepository.findActiveWithDetails()).thenReturn(List.of(general));
 
-        List<FaqMatch> matches = matcher.match(analyzer.analyze("how to search course materials"), 10L);
+        // CR-5B (official wording): under a course filter only that course's FAQs may be recalled.
+        List<FaqMatch> filtered = matcher.match(analyzer.analyze("how to search course materials"), 10L);
+        assertTrue(filtered.isEmpty(), "a general FAQ must not be recalled when a course filter is active");
 
-        assertEquals(1, matches.size());
-        assertEquals(5L, matches.get(0).faq().getId());
+        // Without a course filter every active FAQ, including general ones, is eligible.
+        List<FaqMatch> unfiltered = matcher.match(analyzer.analyze("how to search course materials"), null);
+        assertEquals(1, unfiltered.size());
+        assertEquals(5L, unfiltered.get(0).faq().getId());
     }
 
     @Test
