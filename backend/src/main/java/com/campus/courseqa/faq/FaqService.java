@@ -55,6 +55,9 @@ public class FaqService {
     @Transactional(readOnly = true)
     public List<FaqResponse> listActive(Long courseId, Long documentId) {
         currentUser.require();
+        if (courseId != null && !courseRepository.existsById(courseId)) {
+            throw new BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist");
+        }
         return faqRepository.findActiveWithDetails().stream()
                 .filter(faq -> courseId == null || faq.getCourse() == null
                         || faq.getCourse().getId().equals(courseId))

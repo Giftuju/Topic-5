@@ -175,6 +175,10 @@ class FaqIntegrationTest extends IntegrationTestSupport {
                 .andReturn().getResponse().getContentAsString();
         List<Integer> idsCourse3 = JsonPath.read(course3, "$[*].id");
         assertTrue(idsCourse3.contains(4) && idsCourse3.contains(5));
+
+        mockMvc.perform(get("/api/faqs?courseId=999999").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_COURSE_FILTER"));
     }
 
     @Test
