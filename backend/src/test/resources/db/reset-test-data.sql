@@ -1,6 +1,7 @@
 -- Executed automatically before every integration test against course_qa_test.
 -- Empties all tables (child rows first) and re-inserts the same seed data as database/init.sql.
 
+DELETE FROM answer_feedback;
 DELETE FROM query_result_passages;
 DELETE FROM query_history;
 DELETE FROM faqs;

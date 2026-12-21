@@ -10,7 +10,7 @@
 --       existing data in `course_qa` is deleted).
 --    2. Creates the least-privilege application user `course_app`
 --       (DML only: SELECT, INSERT, UPDATE, DELETE — no DDL rights).
---    3. Creates the 8 tables, constraints, indexes and the FULLTEXT index
+--    3. Creates the 9 tables, constraints, indexes and the FULLTEXT index
 --       used by knowledge retrieval.
 --    4. Seeds sample accounts (Admin / Instructor / Student), course
 --       categories, courses and FAQs so the system is immediately usable.
@@ -262,6 +262,33 @@ CREATE TABLE query_result_passages (
         REFERENCES knowledge_chunks (id) ON DELETE SET NULL ON UPDATE RESTRICT,
     CONSTRAINT fk_passages_document FOREIGN KEY (document_id)
         REFERENCES course_documents (id) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_0900_ai_ci;
+
+-- ---------------------------------------------------------------------
+-- 9. answer_feedback — CR-5A: a student's rating of one answer shown
+--    for a search (the FAQ answer and passages recorded in query_history).
+--    One feedback row per history entry (UNIQUE query_history_id); the
+--    student may change the rating later. Deleting the history entry or
+--    the user deletes the feedback (ON DELETE CASCADE).
+-- ---------------------------------------------------------------------
+CREATE TABLE answer_feedback (
+    id               BIGINT       NOT NULL AUTO_INCREMENT,
+    query_history_id BIGINT       NOT NULL,
+    user_id          BIGINT       NOT NULL,
+    helpful          TINYINT(1)   NOT NULL COMMENT '1 = helpful, 0 = not helpful',
+    comment          VARCHAR(500) NULL COMMENT 'Optional free-text reason',
+    created_at       DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at       DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_feedback_history (query_history_id),
+    KEY idx_feedback_user (user_id),
+    KEY idx_feedback_helpful (helpful),
+    CONSTRAINT fk_feedback_history FOREIGN KEY (query_history_id)
+        REFERENCES query_history (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    CONSTRAINT fk_feedback_user FOREIGN KEY (user_id)
+        REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
