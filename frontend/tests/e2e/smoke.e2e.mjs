@@ -12,8 +12,11 @@
  *   instructor login -> upload PDF + DOCX -> processing to READY
  *   instructor2 login -> upload TXT + MD
  *   student login -> ask question -> FAQ + cited passages with highlights
- *   student history -> detail snapshot -> no-result handling
- *   admin login -> dashboard statistics -> user management
+ *   student rates the answer (CR-5A answer feedback, with optional comment)
+ *   course-filtered keyword search + no-result handling
+ *   student history -> feedback tags -> detail snapshot with feedback
+ *   history filtered by course (CR-5B) -> student Course FAQs page (CR-5B)
+ *   admin login -> dashboard statistics + recent feedback -> user management
  * Screenshots are saved to docs/screenshots for the project report.
  */
 import { chromium } from 'playwright-core'
@@ -40,6 +43,13 @@ function check(name, condition, detail = '') {
 
 async function shot(page, name) {
   await page.screenshot({ path: path.join(SHOTS, name) })
+}
+
+/** Waits until Element Plus toast messages have faded so screenshots stay clean. */
+async function clearToasts(page) {
+  await page
+    .waitForFunction(() => document.querySelectorAll('.el-message').length === 0, null, { timeout: 8000 })
+    .catch(() => {})
 }
 
 async function login(page, username) {
@@ -135,9 +145,22 @@ try {
   check('top passage cites the CS301 document and PDF page 1', firstPassage.includes('CS301 Lecture Notes') && firstPassage.includes('Page 1'))
   const markCount = await page.locator('.passage-card').first().locator('mark.hl').count()
   check('matched keywords are highlighted in the passage', markCount > 0, `${markCount} highlighted words`)
+
+  // CR-5A: rate the answer as helpful with an optional comment
+  const feedbackCard = page.locator('[data-testid="feedback-card"]')
+  await feedbackCard.locator('textarea').fill('Clear explanation with an example')
+  await feedbackCard.getByRole('button', { name: 'Helpful', exact: true }).click()
+  await feedbackCard.getByText('Thanks — you rated this answer').waitFor({ timeout: 10000 })
+  const feedbackText = await feedbackCard.innerText()
+  check(
+    'student can rate an answer as helpful with an optional comment',
+    feedbackText.includes('Helpful') && feedbackText.includes('Clear explanation with an example')
+  )
   await shot(page, '05-student-search-result.png')
 
-  // Keyword search via an example chip -> Markdown document with section citation
+  // Keyword search via an example chip, scoped to one course -> Markdown document with section citation
+  await page.locator('.search-box .el-select').click()
+  await page.locator('.el-select-dropdown__item:visible', { hasText: 'DS310' }).first().click()
   await page.locator('.example-chip', { hasText: 'Separate chaining' }).click()
   await page.waitForFunction(
     () => {
@@ -156,26 +179,101 @@ try {
   await page.getByText('No matching FAQ answers or passages were found.').waitFor({ timeout: 15000 })
   check('a query without matches shows an informative empty state', true)
 
-  // Query history + detail drawer with saved snapshot
+  // CR-5A: rate the unanswered query as not helpful with a comment
+  const notHelpfulCard = page.locator('[data-testid="feedback-card"]')
+  await notHelpfulCard.locator('textarea').fill('No matching material yet')
+  await notHelpfulCard.getByRole('button', { name: 'Not helpful', exact: true }).click()
+  await notHelpfulCard.getByText('Thanks — you rated this answer').waitFor({ timeout: 10000 })
+  check('student can mark an answer as not helpful', (await notHelpfulCard.innerText()).includes('Not helpful'))
+
+  // Query history + feedback tags + detail drawer with saved snapshot and feedback
   await page.locator('.el-menu-item', { hasText: 'My History' }).click()
   await page.waitForURL('**/history')
   await page.locator('.el-table__row').first().waitFor()
-  check('query history lists previous searches', (await page.locator('.el-table').innerText()).includes('What is database normalization?'))
-  await page.locator('.el-table__row', { hasText: 'What is database normalization?' }).first().getByRole('button', { name: 'View' }).click()
+  const historyTable = await page.locator('.el-table').innerText()
+  check(
+    'query history lists previous searches',
+    historyTable.includes('What is database normalization?') && historyTable.includes('What is the capital of France?')
+  )
+  const normalRow = page.locator('.el-table__row', { hasText: 'What is database normalization?' }).first()
+  check(
+    'history rows show the saved feedback tags',
+    (await normalRow.innerText()).includes('Helpful') &&
+      (await page.locator('.el-table__row', { hasText: 'What is the capital of France?' }).first().innerText()).includes('Not helpful')
+  )
+  await normalRow.getByRole('button', { name: 'View' }).click()
   await page.locator('.el-drawer .passage-card').first().waitFor({ timeout: 10000 })
-  check('history detail shows the saved FAQ answer and passages', (await page.locator('.el-drawer').innerText()).includes('What is database normalization?'))
+  const drawerText = await page.locator('.el-drawer').innerText()
+  check(
+    'history detail shows the saved FAQ answer, passages and feedback',
+    drawerText.includes('What is database normalization?') &&
+      drawerText.includes('Your feedback:') &&
+      drawerText.includes('Clear explanation with an example')
+  )
+  await clearToasts(page)
   await shot(page, '06-student-history-detail.png')
   await page.locator('.el-drawer__close-btn').click()
+  await page.locator('.el-drawer').waitFor({ state: 'hidden' })
+
+  // CR-5B: filter the history by course
+  await page.locator('[data-testid="history-course-filter"]').click()
+  await page.locator('.el-select-dropdown__item:visible', { hasText: 'DS310' }).first().click()
+  await page.waitForFunction(
+    () => {
+      const table = document.querySelector('.el-table')
+      return table && table.innerText.includes('What is the capital of France?') && !table.innerText.includes('What is database normalization?')
+    },
+    null,
+    { timeout: 10000 }
+  )
+  const filteredText = await page.locator('.el-table').innerText()
+  check(
+    'history can be filtered by course (CR-5B)',
+    filteredText.includes('What is the capital of France?') && !filteredText.includes('What is database normalization?')
+  )
+
+  // CR-5B: student Course FAQs page with per-course filter (general FAQs stay visible)
+  await page.locator('.el-menu-item', { hasText: 'Course FAQs' }).click()
+  await page.waitForURL('**/faqs')
+  await page.locator('.faq-card').first().waitFor()
+  check('student Course FAQs page lists the active FAQs', (await page.locator('.faq-card').count()) === 5)
+  await page.locator('[data-testid="faq-course-filter"]').click()
+  await page.locator('.el-select-dropdown__item:visible', { hasText: 'CS301' }).first().click()
+  await page.waitForFunction(() => document.querySelectorAll('.faq-card').length === 3, null, { timeout: 10000 })
+  const faqBrowseText = await page.locator('.cq-main').innerText()
+  check(
+    'Course FAQs can be scoped to a course and keep general FAQs',
+    faqBrowseText.includes('What is database normalization?') && !faqBrowseText.includes('verification and validation')
+  )
+  await page.locator('.el-select-dropdown:visible').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+  await clearToasts(page)
+  await shot(page, '09-student-course-faqs.png')
   await logout(page)
 
   // 5. Administrator: dashboard statistics and user management
   await login(page, 'admin')
   await page.waitForURL('**/admin')
   await page.locator('.stat-card').first().waitFor()
-  await page.waitForFunction(() => document.body.innerText.includes('Most frequent student questions'))
+  await page.waitForFunction(() => document.body.innerText.includes('Recent answer feedback'))
   const adminText = await page.locator('.cq-main').innerText()
-  check('admin dashboard shows statistics, popular queries and recent documents', adminText.includes('Most frequent student questions') && adminText.includes('Unanswered questions') && adminText.includes('Recently uploaded documents'))
+  check(
+    'admin dashboard shows statistics, popular queries, recent documents and recent feedback',
+    adminText.includes('Most frequent student questions') &&
+      adminText.includes('Unanswered questions') &&
+      adminText.includes('Recently uploaded documents') &&
+      adminText.includes('Recent answer feedback')
+  )
+  check(
+    'admin dashboard reflects the feedback submitted by students (CR-5A)',
+    adminText.includes('1 helpful') &&
+      adminText.includes('1 not helpful') &&
+      adminText.includes('Clear explanation with an example') &&
+      adminText.includes('No matching material yet')
+  )
   await shot(page, '07-admin-dashboard.png')
+  await page.locator('[data-testid="recent-feedback"]').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(250)
+  await shot(page, '10-admin-feedback.png')
 
   await page.locator('.el-menu-item', { hasText: 'Users' }).click()
   await page.waitForURL('**/admin/users')
