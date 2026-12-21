@@ -66,7 +66,8 @@ export const faqApi = {
 export const historyApi = {
   list: (params) => http.get('/history', { params }),
   get: (id) => http.get(`/history/${id}`),
-  remove: (id) => http.delete(`/history/${id}`)
+  remove: (id) => http.delete(`/history/${id}`),
+  submitFeedback: (id, data) => http.put(`/history/${id}/feedback`, data)
 }
 
 export const adminApi = {

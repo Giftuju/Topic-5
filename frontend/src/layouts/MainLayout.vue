@@ -22,6 +22,7 @@ const auth = useAuthStore()
 const menusByRole = {
   STUDENT: [
     { path: '/search', label: 'Ask / Search', icon: Search },
+    { path: '/faqs', label: 'Course FAQs', icon: ChatLineSquare },
     { path: '/courses', label: 'Course Materials', icon: Reading },
     { path: '/history', label: 'My History', icon: Clock }
   ],

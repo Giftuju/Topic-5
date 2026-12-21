@@ -35,6 +35,12 @@ const routes = [
         meta: { roles: ALL_ROLES }
       },
       {
+        path: 'faqs',
+        name: 'faqs',
+        component: () => import('../views/student/FaqBrowseView.vue'),
+        meta: { roles: ALL_ROLES }
+      },
+      {
         path: 'profile',
         name: 'profile',
         component: () => import('../views/ProfileView.vue'),

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { courseApi, searchApi } from '../../api'
+import { courseApi, historyApi, searchApi } from '../../api'
 import { errorMessage } from '../../utils/format'
 import FaqAnswerCard from '../../components/FaqAnswerCard.vue'
 import PassageCard from '../../components/PassageCard.vue'
@@ -16,6 +16,11 @@ const loading = ref(false)
 const searched = ref(false)
 const result = ref(null)
 const error = ref('')
+
+// CR-5A — answer feedback for the latest search result
+const feedback = ref(null)
+const feedbackComment = ref('')
+const feedbackSaving = ref(false)
 
 const examples = [
   'What is database normalization?',
@@ -45,6 +50,8 @@ async function runSearch() {
     return
   }
   loading.value = true
+  feedback.value = null
+  feedbackComment.value = ''
   try {
     result.value = await searchApi.search({ query: q, courseId: courseId.value || null })
     searched.value = true
@@ -59,6 +66,25 @@ async function runSearch() {
 function useExample(text) {
   query.value = text
   runSearch()
+}
+
+async function submitFeedback(helpful) {
+  if (!result.value?.historyId) return
+  feedbackSaving.value = true
+  try {
+    const comment = feedbackComment.value.trim()
+    feedback.value = await historyApi.submitFeedback(result.value.historyId, { helpful, comment: comment || null })
+    ElMessage.success('Thank you — your feedback was saved')
+  } catch (err) {
+    ElMessage.error(errorMessage(err, 'Could not save your feedback'))
+  } finally {
+    feedbackSaving.value = false
+  }
+}
+
+function editFeedback() {
+  feedbackComment.value = feedback.value?.comment || ''
+  feedback.value = null
 }
 </script>
 
@@ -143,6 +169,33 @@ function useExample(text) {
       </div>
       <div v-if="result.historyId" class="cq-muted" style="margin-top: 8px">
         This search was saved to your personal query history (entry #{{ result.historyId }}).
+      </div>
+
+      <div v-if="result.historyId" class="cq-card" style="margin-top: 14px" data-testid="feedback-card">
+        <template v-if="feedback">
+          <div style="font-weight: 600">
+            Thanks — you rated this answer
+            <el-tag :type="feedback.helpful ? 'success' : 'info'" size="small" effect="light">
+              {{ feedback.helpful ? 'Helpful' : 'Not helpful' }}
+            </el-tag>
+          </div>
+          <div v-if="feedback.comment" class="cq-muted" style="margin-top: 4px">Comment: {{ feedback.comment }}</div>
+          <el-button size="small" text type="primary" style="margin-top: 6px; padding-left: 0" @click="editFeedback">Change feedback</el-button>
+        </template>
+        <template v-else>
+          <div style="font-weight: 600; margin-bottom: 8px">Was this answer helpful?</div>
+          <el-input
+            v-model="feedbackComment"
+            type="textarea"
+            :rows="2"
+            maxlength="500"
+            show-word-limit
+            placeholder="Optional comment — what was good or what was missing?"
+            style="margin-bottom: 10px"
+          />
+          <el-button type="success" plain :loading="feedbackSaving" @click="submitFeedback(true)">Helpful</el-button>
+          <el-button type="info" plain :loading="feedbackSaving" @click="submitFeedback(false)">Not helpful</el-button>
+        </template>
       </div>
     </template>
 

@@ -67,6 +67,11 @@ onMounted(load)
             <div class="stat-card__value">{{ stats.totalQueries }}</div>
             <div class="stat-card__hint">{{ stats.queriesLast7Days }} in the last 7 days · {{ stats.noResultQueries }} without results</div>
           </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Answer feedback</div>
+            <div class="stat-card__value">{{ stats.helpfulFeedbackCount + stats.notHelpfulFeedbackCount }}</div>
+            <div class="stat-card__hint">{{ stats.helpfulFeedbackCount }} helpful · {{ stats.notHelpfulFeedbackCount }} not helpful</div>
+          </div>
         </div>
 
         <el-row :gutter="16">
@@ -99,7 +104,7 @@ onMounted(load)
           </el-col>
         </el-row>
 
-        <div class="cq-card">
+        <div class="cq-card" style="margin-bottom: 16px">
           <div class="section-heading" style="margin-top: 0">Recently uploaded documents</div>
           <el-table :data="stats.recentDocuments" empty-text="No documents have been uploaded yet.">
             <el-table-column prop="title" label="Title" min-width="200" />
@@ -110,6 +115,28 @@ onMounted(load)
             </el-table-column>
             <el-table-column prop="chunkCount" label="Chunks" width="80" />
             <el-table-column label="Uploaded" width="160">
+              <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <div class="cq-card" data-testid="recent-feedback">
+          <div class="section-heading" style="margin-top: 0">Recent answer feedback</div>
+          <p class="cq-muted" style="margin-top: 0">The latest ratings students gave to answers, with any optional comment. Student names are not shown.</p>
+          <el-table :data="stats.recentFeedback" empty-text="No feedback has been submitted yet.">
+            <el-table-column prop="queryText" label="Question asked" min-width="220" />
+            <el-table-column label="Rating" width="120">
+              <template #default="{ row }">
+                <el-tag :type="row.helpful ? 'success' : 'info'" size="small" effect="light">{{ row.helpful ? 'Helpful' : 'Not helpful' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="Comment" min-width="220">
+              <template #default="{ row }">
+                <span v-if="row.comment">{{ row.comment }}</span>
+                <span v-else class="cq-muted">No comment</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="When" width="160">
               <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
             </el-table-column>
           </el-table>
