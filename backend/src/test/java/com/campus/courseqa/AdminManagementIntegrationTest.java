@@ -200,4 +200,30 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         java.util.List<String> top = JsonPath.read(stats, "$.topQueries[*].query");
         org.junit.jupiter.api.Assertions.assertEquals(2, top.size());
     }
+
+    @Test
+    void courseCatalogueCanBeFilteredByCategoryAndInstructor() throws Exception {
+        String student = auth("student1", "Student@123");
+
+        mockMvc.perform(get("/api/courses?categoryId=1").header(HttpHeaders.AUTHORIZATION, student))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].code").value("CS301"))
+                .andExpect(jsonPath("$[1].code").value("CS305"));
+
+        mockMvc.perform(get("/api/courses?instructorId=3").header(HttpHeaders.AUTHORIZATION, student))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].code").value("CS305"))
+                .andExpect(jsonPath("$[1].code").value("DS310"));
+
+        mockMvc.perform(get("/api/courses/mine").header(HttpHeaders.AUTHORIZATION, instructor1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].code").value("CS301"))
+                .andExpect(jsonPath("$[1].code").value("SE302"));
+
+        mockMvc.perform(get("/api/courses/mine").header(HttpHeaders.AUTHORIZATION, student))
+                .andExpect(status().isForbidden());
+    }
 }

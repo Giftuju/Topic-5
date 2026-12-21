@@ -285,4 +285,14 @@ class SearchAndHistoryIntegrationTest extends IntegrationTestSupport {
         assertTrue(((List<?>) JsonPath.read(again, "$.faqMatches")).isEmpty());
         assertTrue(((Number) JsonPath.read(again, "$.passages[0].score")).doubleValue() > 50);
     }
+
+    @Test
+    void historyPageSizeIsClampedToFifty() throws Exception {
+        search(student1Token, "hash table", null);
+
+        mockMvc.perform(get("/api/history?page=0&size=500").header(HttpHeaders.AUTHORIZATION, student1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(50))
+                .andExpect(jsonPath("$.content", hasSize(1)));
+    }
 }

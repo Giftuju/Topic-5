@@ -167,4 +167,13 @@ class AuthSecurityIntegrationTest extends IntegrationTestSupport {
                         .content("{\"username\":\"student2\",\"password\":\"Student@123\"}"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void changePasswordRejectsReusingTheSamePassword() throws Exception {
+        mockMvc.perform(put("/api/auth/me/password").header(HttpHeaders.AUTHORIZATION, student1())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"Student@123\",\"newPassword\":\"Student@123\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SAME_PASSWORD"));
+    }
 }

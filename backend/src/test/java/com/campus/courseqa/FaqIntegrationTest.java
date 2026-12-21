@@ -173,4 +173,26 @@ class FaqIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.answer").exists());
     }
+
+    @Test
+    void deletingTheLinkedDocumentKeepsTheFaqWithNullDocument() throws Exception {
+        String instructor = instructor1();
+        long docId = uploadId(instructor, 1, sampleFile("valid/CS301_Lecture_Notes_Database_Systems.pdf", "db.pdf"), "DB Notes");
+        String created = createFaq(instructor,
+                "{\"question\":\"Where is normalization explained?\",\"answer\":\"In the lecture notes.\",\"courseId\":1,\"documentId\":" + docId + "}", 201);
+        Number faqId = JsonPath.read(created, "$.id");
+        assertEquals("DB Notes", JsonPath.read(created, "$.documentTitle"));
+
+        mockMvc.perform(delete("/api/documents/" + docId).header(HttpHeaders.AUTHORIZATION, instructor))
+                .andExpect(status().isNoContent());
+
+        // ON DELETE SET NULL: the FAQ survives with no linked document.
+        String activeFaqs = mockMvc.perform(get("/api/faqs?courseId=1").header(HttpHeaders.AUTHORIZATION, student1()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<java.util.Map<String, Object>> faqs = JsonPath.read(activeFaqs, "$[?(@.id == " + faqId.intValue() + ")]");
+        assertEquals(1, faqs.size());
+        assertEquals("Where is normalization explained?", faqs.get(0).get("question"));
+        assertTrue(faqs.get(0).get("documentId") == null);
+        assertTrue(faqs.get(0).get("documentTitle") == null);
+    }
 }

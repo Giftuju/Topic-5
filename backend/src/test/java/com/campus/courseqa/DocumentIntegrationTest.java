@@ -241,4 +241,13 @@ class DocumentIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.status").value("READY"))
                 .andExpect(jsonPath("$.chunkCount").value(chunksBefore.intValue()));
     }
+
+    @Test
+    void unsupportedStatusFilterIsRejectedWithBadRequest() throws Exception {
+        mockMvc.perform(get("/api/documents").param("status", "ARCHIVED")
+                        .header(HttpHeaders.AUTHORIZATION, instructor1()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+                .andExpect(jsonPath("$.message", containsString("status")));
+    }
 }
