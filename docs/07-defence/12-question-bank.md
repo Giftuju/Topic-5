@@ -856,8 +856,8 @@ created that same day in feature order (plus a remote merge commit → 17 commit
 same-day timestamps — nothing was backdated. Seven commits followed on 19 December (documentation
 templates, four code-quality fixes), and on 21 December the extra tests, the slides and the CR-5A /
 CR-5B work (database, backend, tests, frontend, E2E, docs) — **35 commits in total**. The remote is
-`https://github.com/Giftuju/Topic-5`; the last confirmed pushed state is `5a8c83d` (27 commits) and
-the newest commits are pushed by the student from their Terminal. Real work started 18 December
+`https://github.com/Giftuju/Topic-5`; after the 21 Dec work the push succeeded and `origin/main`
+was confirmed at `8dc5bd7` (35 commits, in sync). Real work started 18 December
 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their official days;
 the Day 6 change requests were implemented on 21 December; Day 8 peer testing with a classmate is
 scheduled for 22 December and has **not** happened yet. See

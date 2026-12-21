@@ -74,7 +74,7 @@ Google Chrome (installed), used headless by playwright-core 1.66.1
 
 ## 6. Still Unverified / Pending
 
-* No Git blockers remain: the remote is https://github.com/Giftuju/Topic-5 and commits are pushed from the student's Terminal after each work session. Keep committing real work each day.
+* No Git blockers remain: the remote is https://github.com/Giftuju/Topic-5 and commits are pushed after each work session (21 Dec: pushed and confirmed in sync at `8dc5bd7`). Keep committing real work each day.
 * MySQL Workbench installation — not present; not needed for the project.
 * The student's personal ability to rebuild the project from the README on a clean terminal — to be
   practised before the defence (commands are all documented).

@@ -84,7 +84,7 @@ analytics for administrators.
 | Real start date of all work | **18 December 2026** (the project folder contained only the two instructor `.docx` files before that) |
 | Day 2 design review checkpoint | Artefacts exist (`docs/02-design/`) but were **produced late**, on 18 Dec — not on the official Day 2 |
 | Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7) and 21 Dec (+tests, slides and the CR work) — honest real timestamps |
-| Git repository | Branch `main`; **35 commits** (17 on 18 Dec, 7 on 19 Dec, 11 on 21 Dec) by `Giftuju <giftujunwa16@gmail.com>`. Last confirmed pushed state `5a8c83d` (27 commits); the CR-5A/CR-5B and documentation commits of 21 Dec are pushed by the student from their Terminal |
+| Git repository | Branch `main`; **35 commits** (17 on 18 Dec, 7 on 19 Dec, 11 on 21 Dec) by `Giftuju <giftujunwa16@gmail.com>`. **Pushed and confirmed in sync after the 21 Dec work: `origin/main` = `8dc5bd7` (35 commits)** including CR-5A/CR-5B and documentation |
 | GitHub remote | `https://github.com/Giftuju/Topic-5` (via the VPN proxy `127.0.0.1:7890`) |
 | Day 6 requirement-change request | **Implemented 21 Dec 2026** — CR-5A Answer Feedback + CR-5B Course-Scoped Filtering (DB, backend, frontend, tests, docs). The CR titles came from the student's brief; the interpretation is documented in both CR records and should be confirmed with the instructor |
 | Day 8 peer testing | **Not yet performed** — requires the student and a classmate; session planned 22 Dec, fixes 23 Dec; will not be fabricated |

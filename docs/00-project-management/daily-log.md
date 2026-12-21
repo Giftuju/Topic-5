@@ -165,8 +165,8 @@ only the titles "Answer Feedback" and "Course-Scoped Filtering"; the interpretat
 documented in both CR records and should be confirmed with the instructor; (b) peer testing (Day 8)
 was **not** performed on 21 Dec — it needs the student and a classmate to hold the session and file
 3–5 real GitHub Issues with screenshots (planned for 22 Dec, fixes 23 Dec); (c) the new commits
-are made with real timestamps; the last confirmed GitHub push state before this session was
-`5a8c83d` (27 commits) and the new commits are pushed by the student from their Terminal.
+are made with real timestamps; all 21 Dec commits (up to `8dc5bd7`, 35 commits in total) were
+pushed to GitHub after the work and `git status -sb` confirmed `main` in sync with `origin/main`.
 
 **Next planned real work:** 22 Dec — genuine peer testing session (student + classmate), receive
 and file issues; 23 Dec — fix received issues with regression tests, final full regression

@@ -294,9 +294,9 @@ claimed until the session actually happens.
 | 22–23 Dec 2026 | *to be added* | Genuine peer testing evidence, fixes with regression tests, final report and archive |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
-  https://github.com/Giftuju/Topic-5. The last confirmed pushed state before the 21 Dec
-  change-request work was `5a8c83d` (27 commits); the 21 Dec CR commits are pushed by the student
-  from their Terminal after each session.
+  https://github.com/Giftuju/Topic-5. After the 21 Dec work the push succeeded and `git status -sb`
+  confirmed `main` in sync with `origin/main` at `8dc5bd7` (35 commits, including CR-5A/CR-5B and
+  all documentation). Later commits (22–23 Dec) are pushed the same way after each session.
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
