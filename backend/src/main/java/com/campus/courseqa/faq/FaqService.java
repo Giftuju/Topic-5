@@ -1,6 +1,7 @@
 package com.campus.courseqa.faq;
 
 import com.campus.courseqa.common.exception.BadRequestException;
+import com.campus.courseqa.common.exception.ConflictException;
 import com.campus.courseqa.common.exception.ForbiddenException;
 import com.campus.courseqa.common.exception.NotFoundException;
 import com.campus.courseqa.common.exception.UnauthorizedException;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * FAQ browsing and maintenance.
@@ -27,9 +29,17 @@ import java.util.Locale;
  * <p>Scope rules (enforced here, not only in the UI):
  * <ul>
  *   <li>Students only ever see active FAQs.</li>
+ *   <li>When a course filter is given ({@link #listActive(Long, Long)}), only FAQs whose
+ *       {@code course_id} equals that course are returned; general (course-less) FAQs are
+ *       returned only when no course filter is applied (CR-5B: only that course's FAQs are
+ *       recalled, so cross-course or unscoped content never leaks into a scoped answer).</li>
  *   <li>An instructor may create FAQs only for courses assigned to them, and may edit/delete
  *       an FAQ only if they created it or it belongs to one of their courses.</li>
  *   <li>An administrator may manage every FAQ, including general (course-less) FAQs.</li>
+ *   <li>Within one scope (a course, or general for administrators) a question can exist only
+ *       once: creating or editing an FAQ whose normalised question equals another FAQ's question
+ *       in the same scope is rejected with 409 {@code CONFLICT} (CR-5A duplicate handling for
+ *       "convert to FAQ" and normal FAQ maintenance).</li>
  * </ul>
  */
 @Service
@@ -51,7 +61,11 @@ public class FaqService {
         this.currentUser = currentUser;
     }
 
-    /** Active FAQs visible to students (optionally filtered by course or document). */
+    /**
+     * Active FAQs visible to students (optionally filtered by course or document).
+     * CR-5B: a course filter is strict — only FAQs belonging to that course are returned;
+     * general FAQs (course_id NULL) appear only when no course filter is given.
+     */
     @Transactional(readOnly = true)
     public List<FaqResponse> listActive(Long courseId, Long documentId) {
         currentUser.require();
@@ -59,8 +73,8 @@ public class FaqService {
             throw new BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist");
         }
         return faqRepository.findActiveWithDetails().stream()
-                .filter(faq -> courseId == null || faq.getCourse() == null
-                        || faq.getCourse().getId().equals(courseId))
+                .filter(faq -> courseId == null || (faq.getCourse() != null
+                        && faq.getCourse().getId().equals(courseId)))
                 .filter(faq -> documentId == null || (faq.getDocument() != null
                         && faq.getDocument().getId().equals(documentId)))
                 .map(FaqResponse::from)
@@ -93,6 +107,7 @@ public class FaqService {
         if (document != null) {
             course = document.getCourse();
         }
+        requireUniqueQuestion(request.question(), course == null ? null : course.getId(), null);
         User creator = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new UnauthorizedException("User account no longer exists"));
         Faq faq = new Faq(course, document, request.question().trim(), request.answer().trim(),
@@ -113,6 +128,7 @@ public class FaqService {
         if (document != null) {
             course = document.getCourse();
         }
+        requireUniqueQuestion(request.question(), course == null ? null : course.getId(), faq.getId());
         faq.setCourse(course);
         faq.setDocument(document);
         faq.setQuestion(request.question().trim());
@@ -149,6 +165,29 @@ public class FaqService {
             throw new ForbiddenException("You can only maintain FAQs for courses assigned to you");
         }
         return course;
+    }
+
+    /**
+     * CR-5A duplicate handling: within one scope (one course, or general FAQs for administrators)
+     * a question may exist only once. Questions are compared after normalisation (case,
+     * punctuation and repeated spaces are ignored). An existing inactive FAQ still blocks a
+     * duplicate — it can simply be re-activated by editing it. {@code excludeId} lets an FAQ keep
+     * its own question when it is edited.
+     */
+    private void requireUniqueQuestion(String question, Long courseId, Long excludeId) {
+        String key = FaqQuestionNormalizer.normalize(question);
+        for (Faq existing : faqRepository.findAllWithDetails()) {
+            if (excludeId != null && excludeId.equals(existing.getId())) {
+                continue;
+            }
+            Long existingCourseId = existing.getCourse() == null ? null : existing.getCourse().getId();
+            if (Objects.equals(existingCourseId, courseId)
+                    && FaqQuestionNormalizer.normalize(existing.getQuestion()).equals(key)) {
+                throw new ConflictException("An FAQ with this question already exists"
+                        + (courseId == null ? " as a general FAQ" : " for this course")
+                        + " (FAQ #" + existing.getId() + ")");
+            }
+        }
     }
 
     /** Validates the optional linked document: it must exist and belong to the chosen course. */

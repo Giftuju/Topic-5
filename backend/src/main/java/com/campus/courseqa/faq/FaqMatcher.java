@@ -34,6 +34,11 @@ import java.util.Set;
  * When more than one rule applies, the highest score is kept.
  * The strict thresholds are deliberate: an irrelevant FAQ must never push out relevant
  * document passages. Ties are broken by FAQ priority (higher first), then by id.
+ *
+ * <p><b>CR-5B scope rule:</b> when a course filter is active ({@code courseId != null}) only
+ * active FAQs whose {@code course_id} equals that course are considered. General (course-less)
+ * FAQs and other courses' FAQs are never recalled under a course filter, so no cross-course
+ * content leaks into the answer. Without a course filter every active FAQ is eligible.</p>
  */
 @Component
 public class FaqMatcher {
@@ -54,8 +59,10 @@ public class FaqMatcher {
         List<FaqMatch> matches = new ArrayList<>();
 
         for (Faq faq : faqRepository.findActiveWithDetails()) {
-            if (courseId != null && faq.getCourse() != null && !faq.getCourse().getId().equals(courseId)) {
-                continue; // FAQ belongs to another course
+            if (courseId != null && (faq.getCourse() == null || !faq.getCourse().getId().equals(courseId))) {
+                // CR-5B: under a course filter only that course's FAQs may be recalled;
+                // general FAQs (no course) and other courses' FAQs are excluded.
+                continue;
             }
             List<String> questionTerms = QueryAnalyzer.contentTerms(faq.getQuestion());
             if (questionTerms.isEmpty()) {
