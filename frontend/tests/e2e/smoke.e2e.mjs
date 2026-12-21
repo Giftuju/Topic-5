@@ -15,8 +15,11 @@
  *   student rates the answer (CR-5A answer feedback, with optional comment)
  *   course-filtered keyword search + no-result handling
  *   student history -> feedback tags -> detail snapshot with feedback
- *   history filtered by course (CR-5B) -> student Course FAQs page (CR-5B)
- *   admin login -> dashboard statistics + recent feedback -> user management
+ *   history filtered by course (CR-5B) -> student Course FAQs page with strict course scoping (CR-5B)
+ *   instructor2: Low-Satisfaction Questions -> Convert to FAQ prefilled form -> save official FAQ (CR-5A)
+ *   instructor1: ownership check (does not see instructor2's question)
+ *   student1: the converted official FAQ answers the question in course-scoped search
+ *   admin login -> dashboard statistics + recent feedback -> Low-Satisfaction page -> user management
  * Screenshots are saved to docs/screenshots for the project report.
  */
 import { chromium } from 'playwright-core'
@@ -232,22 +235,129 @@ try {
     filteredText.includes('What is the capital of France?') && !filteredText.includes('What is database normalization?')
   )
 
-  // CR-5B: student Course FAQs page with per-course filter (general FAQs stay visible)
+  // CR-5B: student Course FAQs page — strict course scoping (only that course's FAQs)
   await page.locator('.el-menu-item', { hasText: 'Course FAQs' }).click()
   await page.waitForURL('**/faqs')
   await page.locator('.faq-card').first().waitFor()
-  check('student Course FAQs page lists the active FAQs', (await page.locator('.faq-card').count()) === 5)
+  const allFaqText = await page.locator('.cq-main').innerText()
+  check(
+    'student Course FAQs page lists all active FAQs including the general FAQ when no course is selected',
+    (await page.locator('.faq-card').count()) === 5 && allFaqText.includes('How do I search the course materials?')
+  )
   await page.locator('[data-testid="faq-course-filter"]').click()
   await page.locator('.el-select-dropdown__item:visible', { hasText: 'CS301' }).first().click()
-  await page.waitForFunction(() => document.querySelectorAll('.faq-card').length === 3, null, { timeout: 10000 })
+  await page.waitForFunction(() => document.querySelectorAll('.faq-card').length === 2, null, { timeout: 10000 })
   const faqBrowseText = await page.locator('.cq-main').innerText()
   check(
-    'Course FAQs can be scoped to a course and keep general FAQs',
-    faqBrowseText.includes('What is database normalization?') && !faqBrowseText.includes('verification and validation')
+    'Course FAQs scoped to CS301 return only CS301 FAQs — general and other-course FAQs are excluded (CR-5B)',
+    faqBrowseText.includes('What is database normalization?') &&
+      faqBrowseText.includes('primary key and a foreign key') &&
+      !faqBrowseText.includes('verification and validation') &&
+      !faqBrowseText.includes('How do I search the course materials?')
   )
   await page.locator('.el-select-dropdown:visible').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
   await clearToasts(page)
   await shot(page, '09-student-course-faqs.png')
+  await logout(page)
+
+  // 4b. CR-5A (instructor side): Low-Satisfaction Questions -> Convert to official FAQ.
+  // instructor2 owns DS310, the course the unanswered question was asked with.
+  await login(page, 'instructor2')
+  await page.waitForURL('**/instructor')
+  await page.locator('.el-menu-item', { hasText: 'Low Satisfaction' }).click()
+  await page.waitForURL('**/low-satisfaction')
+  const lowSatTable = page.locator('[data-testid="low-satisfaction-table"]')
+  const lowSatRow = lowSatTable.locator('.el-table__row', { hasText: 'What is the capital of France?' }).first()
+  await lowSatRow.waitFor({ timeout: 10000 })
+  const lowSatRowText = await lowSatRow.innerText()
+  check(
+    'instructor sees the Not-helpful question for their own course with statistics and student comment (CR-5A)',
+    lowSatRowText.includes('1 not helpful') &&
+      lowSatRowText.includes('No matching material yet') &&
+      lowSatRowText.includes('DS310') &&
+      lowSatRowText.includes('Not converted yet')
+  )
+  await clearToasts(page)
+  await page.waitForTimeout(300)
+  await shot(page, '11-instructor-low-satisfaction.png')
+
+  // One click on "Convert to FAQ" opens the FAQ form prefilled from the student question.
+  await lowSatRow.getByRole('button', { name: 'Convert to FAQ' }).click()
+  const convertDialog = page.locator('.el-dialog', { hasText: 'Convert to official FAQ' })
+  await convertDialog.waitFor({ state: 'visible' })
+  await page.waitForTimeout(450) // let the dialog opening animation finish before reading/screenshotting
+  // Element Plus forwards data-testid to the inner <input>/<textarea>, so match both placements.
+  const questionInput = convertDialog.locator('input[data-testid="convert-question"], [data-testid="convert-question"] input').first()
+  const keywordsInput = convertDialog.locator('input[data-testid="convert-keywords"], [data-testid="convert-keywords"] input').first()
+  const answerInput = convertDialog.locator('textarea[data-testid="convert-answer"], [data-testid="convert-answer"] textarea').first()
+  const courseField = convertDialog.locator('.el-form-item', { has: page.locator('.el-form-item__label', { hasText: /^Course$/ }) })
+  const prefilledQuestion = await questionInput.inputValue()
+  const prefilledKeywords = await keywordsInput.inputValue()
+  const prefilledCourse = await courseField.locator('.el-select').innerText()
+  check(
+    'Convert to FAQ opens a form prefilled with the question, keywords and course (CR-5A)',
+    prefilledQuestion === 'What is the capital of France?' &&
+      prefilledKeywords === 'capital, france' &&
+      prefilledCourse.includes('DS310')
+  )
+  await shot(page, '12-convert-faq-dialog.png')
+
+  // Validation: an FAQ cannot be saved without a reviewed official answer.
+  await convertDialog.getByRole('button', { name: 'Save official FAQ' }).click()
+  await convertDialog.getByText('Both the question and the official answer are required.').waitFor({ timeout: 5000 })
+  check('the prefilled FAQ form requires a reviewed official answer', true)
+
+  // Review and persistence: the instructor writes the answer and saves the official FAQ.
+  await answerInput.fill(
+    'The CS305 / DS310 course materials do not cover the capital of France. Select a course on the Ask / Search page to see only the topics that course covers.'
+  )
+  await convertDialog.getByRole('button', { name: 'Save official FAQ' }).click()
+  await convertDialog.waitFor({ state: 'hidden', timeout: 10000 })
+  await page.waitForFunction(
+    () => {
+      const row = document.querySelector('[data-testid="low-satisfaction-table"] .el-table__row')
+      return row && row.innerText.includes('What is the capital of France?') && row.innerText.includes('FAQ #')
+    },
+    null,
+    { timeout: 10000 }
+  )
+  const convertedRowText = await lowSatTable.locator('.el-table__row', { hasText: 'What is the capital of France?' }).first().innerText()
+  check(
+    'the converted question is saved as an official FAQ and marked as converted (CR-5A)',
+    convertedRowText.includes('FAQ #') && convertedRowText.includes('Open FAQ Management')
+  )
+  await clearToasts(page)
+  await shot(page, '13-low-satisfaction-converted.png')
+  await logout(page)
+
+  // Ownership: instructor1 (CS301/SE302) does not see instructor2's DS310 question.
+  await login(page, 'instructor1')
+  await page.waitForURL('**/instructor')
+  await page.locator('.el-menu-item', { hasText: 'Low Satisfaction' }).click()
+  await page.waitForURL('**/low-satisfaction')
+  await page.getByText('No low-satisfaction questions yet').waitFor({ timeout: 10000 })
+  check(
+    "Low-Satisfaction list is restricted to the instructor's own courses (CR-5A)",
+    !(await page.locator('.cq-main').innerText()).includes('What is the capital of France?')
+  )
+  await logout(page)
+
+  // The new official FAQ answers the same question for students who filter to DS310.
+  await login(page, 'student1')
+  await page.waitForURL('**/search')
+  await page.locator('.search-box .el-select').click()
+  await page.locator('.el-select-dropdown__item:visible', { hasText: 'DS310' }).first().click()
+  await page.locator('.search-box textarea').fill('What is the capital of France?')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.locator('.faq-card').first().waitFor({ timeout: 15000 })
+  const convertedFaqText = await page.locator('.faq-card').first().innerText()
+  check(
+    'the converted official FAQ is returned to students in course-scoped search (CR-5A)',
+    convertedFaqText.includes('What is the capital of France?') &&
+      convertedFaqText.includes('do not cover the capital of France')
+  )
+  await clearToasts(page)
+  await shot(page, '14-student-converted-faq.png')
   await logout(page)
 
   // 5. Administrator: dashboard statistics and user management
@@ -274,6 +384,16 @@ try {
   await page.locator('[data-testid="recent-feedback"]').scrollIntoViewIfNeeded()
   await page.waitForTimeout(250)
   await shot(page, '10-admin-feedback.png')
+
+  // CR-5A: administrators can also open the Low-Satisfaction Questions page (all courses).
+  await page.locator('.el-menu-item', { hasText: 'Low Satisfaction' }).click()
+  await page.waitForURL('**/low-satisfaction')
+  await page.locator('[data-testid="low-satisfaction-table"] .el-table__row').first().waitFor({ timeout: 10000 })
+  const adminLowSat = await page.locator('[data-testid="low-satisfaction-table"]').innerText()
+  check(
+    'administrators can open Low-Satisfaction Questions and see the converted FAQ (CR-5A)',
+    adminLowSat.includes('What is the capital of France?') && adminLowSat.includes('FAQ #') && adminLowSat.includes('DS310')
+  )
 
   await page.locator('.el-menu-item', { hasText: 'Users' }).click()
   await page.waitForURL('**/admin/users')
