@@ -1,8 +1,12 @@
 package com.campus.courseqa.knowledge;
 
 import com.campus.courseqa.common.PageResponse;
+import com.campus.courseqa.common.exception.BadRequestException;
 import com.campus.courseqa.common.exception.ForbiddenException;
 import com.campus.courseqa.common.exception.NotFoundException;
+import com.campus.courseqa.course.CourseRepository;
+import com.campus.courseqa.knowledge.FeedbackDtos.FeedbackRequest;
+import com.campus.courseqa.knowledge.FeedbackDtos.FeedbackResponse;
 import com.campus.courseqa.knowledge.HistoryDtos.HistoryDetail;
 import com.campus.courseqa.knowledge.HistoryDtos.HistoryPassage;
 import com.campus.courseqa.knowledge.HistoryDtos.HistorySummary;
@@ -15,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Personal query history. Every method is limited to the signed-in user's own records:
@@ -27,28 +33,48 @@ public class HistoryService {
 
     private final QueryHistoryRepository historyRepository;
     private final QueryResultPassageRepository passageRepository;
+    private final AnswerFeedbackRepository feedbackRepository;
+    private final CourseRepository courseRepository;
     private final HighlightService highlightService;
     private final CurrentUser currentUser;
 
     public HistoryService(QueryHistoryRepository historyRepository, QueryResultPassageRepository passageRepository,
+                          AnswerFeedbackRepository feedbackRepository, CourseRepository courseRepository,
                           HighlightService highlightService, CurrentUser currentUser) {
         this.historyRepository = historyRepository;
         this.passageRepository = passageRepository;
+        this.feedbackRepository = feedbackRepository;
+        this.courseRepository = courseRepository;
         this.highlightService = highlightService;
         this.currentUser = currentUser;
     }
 
+    /**
+     * Own history, newest first. CR-5B: when {@code courseId} is given, only entries that were
+     * searched with that course filter are returned (an unknown course id is rejected with 400).
+     */
     @Transactional(readOnly = true)
-    public PageResponse<HistorySummary> listMine(int page, int size) {
+    public PageResponse<HistorySummary> listMine(int page, int size, Long courseId) {
         Long userId = currentUser.id();
+        if (courseId != null && !courseRepository.existsById(courseId)) {
+            throw new BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist");
+        }
         int safePage = Math.max(0, page);
         int safeSize = Math.min(Math.max(1, size), 50);
-        Page<QueryHistory> result = historyRepository.findByUserIdOrderByCreatedAtDesc(
-                userId, PageRequest.of(safePage, safeSize));
+        PageRequest pageable = PageRequest.of(safePage, safeSize);
+        Page<QueryHistory> result = courseId == null
+                ? historyRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
+                : historyRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc(userId, courseId, pageable);
+
+        List<Long> historyIds = result.getContent().stream().map(QueryHistory::getId).toList();
+        Map<Long, Boolean> feedbackByHistory = historyIds.isEmpty() ? Map.of()
+                : feedbackRepository.findByQueryHistoryIdIn(historyIds).stream()
+                        .collect(Collectors.toMap(f -> f.getQueryHistory().getId(), AnswerFeedback::isHelpful));
+
         return PageResponse.from(result, history -> new HistorySummary(
                 history.getId(), history.getQueryText(), history.getCourseNameSnapshot(),
                 history.getResultCount(), history.getFaqMatchCount(), history.getTopFaqQuestion(),
-                history.getDurationMs(), history.getCreatedAt()));
+                feedbackByHistory.get(history.getId()), history.getDurationMs(), history.getCreatedAt()));
     }
 
     @Transactional(readOnly = true)
@@ -87,11 +113,41 @@ public class HistoryService {
                     passage.getDocument() != null);
         }).toList();
 
+        FeedbackResponse feedback = feedbackRepository.findByQueryHistoryId(history.getId())
+                .map(FeedbackResponse::from)
+                .orElse(null);
+
         return new HistoryDetail(
                 history.getId(), history.getQueryText(), history.getNormalizedQuery(),
                 history.getCourse() == null ? null : history.getCourse().getId(),
                 history.getCourseNameSnapshot(), history.getResultCount(), history.getFaqMatchCount(),
-                topFaq, history.getDurationMs(), history.getCreatedAt(), passageDtos);
+                topFaq, history.getDurationMs(), history.getCreatedAt(), passageDtos, feedback);
+    }
+
+    /**
+     * CR-5A: record (or replace) the signed-in student's feedback for one of their own history
+     * entries. Only the owner may give feedback; another user gets 403, an unknown id gets 404.
+     */
+    @Transactional
+    public FeedbackResponse submitFeedback(Long historyId, FeedbackRequest request) {
+        QueryHistory history = findOwned(historyId);
+        String comment = trimToNull(request.comment());
+        AnswerFeedback feedback = feedbackRepository.findByQueryHistoryId(historyId).orElse(null);
+        if (feedback == null) {
+            feedback = new AnswerFeedback(history, history.getUser(), request.helpful(), comment);
+        } else {
+            feedback.setHelpful(request.helpful());
+            feedback.setComment(comment);
+        }
+        return FeedbackResponse.from(feedbackRepository.save(feedback));
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     @Transactional

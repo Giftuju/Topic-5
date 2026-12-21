@@ -17,6 +17,10 @@ public final class AdminDtos {
                                  String status, int chunkCount, Instant createdAt) {
     }
 
+    /** CR-5A: recent answer feedback — anonymous (no student identity), for content improvement. */
+    public record RecentFeedback(String queryText, boolean helpful, String comment, Instant createdAt) {
+    }
+
     public record AdminStatsResponse(
             long totalUsers,
             long activeUsers,
@@ -32,7 +36,10 @@ public final class AdminDtos {
             long queriesLast7Days,
             List<PopularQuery> topQueries,
             List<PopularQuery> unansweredQueries,
-            List<RecentDocument> recentDocuments
+            List<RecentDocument> recentDocuments,
+            long helpfulFeedbackCount,
+            long notHelpfulFeedbackCount,
+            List<RecentFeedback> recentFeedback
     ) {
     }
 }

@@ -16,6 +16,7 @@ public final class HistoryDtos {
             int resultCount,
             int faqMatchCount,
             String topFaqQuestion,
+            Boolean feedbackHelpful,
             int durationMs,
             Instant createdAt
     ) {
@@ -53,7 +54,8 @@ public final class HistoryDtos {
             TopFaqSnapshot topFaq,
             int durationMs,
             Instant createdAt,
-            List<HistoryPassage> passages
+            List<HistoryPassage> passages,
+            FeedbackDtos.FeedbackResponse feedback
     ) {
     }
 }

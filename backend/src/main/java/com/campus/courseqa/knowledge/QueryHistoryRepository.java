@@ -14,6 +14,9 @@ public interface QueryHistoryRepository extends JpaRepository<QueryHistory, Long
 
     Page<QueryHistory> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
+    /** CR-5B: the signed-in user's history entries that were searched with this course filter. */
+    Page<QueryHistory> findByUserIdAndCourseIdOrderByCreatedAtDesc(Long userId, Long courseId, Pageable pageable);
+
     @Query("SELECT h FROM QueryHistory h JOIN FETCH h.user LEFT JOIN FETCH h.course WHERE h.id = :id")
     Optional<QueryHistory> findWithDetailsById(@Param("id") Long id);
 

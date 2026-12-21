@@ -3,12 +3,14 @@ package com.campus.courseqa.admin;
 import com.campus.courseqa.admin.AdminDtos.AdminStatsResponse;
 import com.campus.courseqa.admin.AdminDtos.PopularQuery;
 import com.campus.courseqa.admin.AdminDtos.RecentDocument;
+import com.campus.courseqa.admin.AdminDtos.RecentFeedback;
 import com.campus.courseqa.course.CourseCategoryRepository;
 import com.campus.courseqa.course.CourseRepository;
 import com.campus.courseqa.document.CourseDocument;
 import com.campus.courseqa.document.CourseDocumentRepository;
 import com.campus.courseqa.document.DocumentStatus;
 import com.campus.courseqa.faq.FaqRepository;
+import com.campus.courseqa.knowledge.AnswerFeedbackRepository;
 import com.campus.courseqa.knowledge.KnowledgeChunkRepository;
 import com.campus.courseqa.knowledge.PopularQueryRow;
 import com.campus.courseqa.knowledge.QueryHistoryRepository;
@@ -37,11 +39,12 @@ public class AdminStatsService {
     private final KnowledgeChunkRepository chunkRepository;
     private final FaqRepository faqRepository;
     private final QueryHistoryRepository historyRepository;
+    private final AnswerFeedbackRepository feedbackRepository;
 
     public AdminStatsService(UserRepository userRepository, CourseCategoryRepository categoryRepository,
                              CourseRepository courseRepository, CourseDocumentRepository documentRepository,
                              KnowledgeChunkRepository chunkRepository, FaqRepository faqRepository,
-                             QueryHistoryRepository historyRepository) {
+                             QueryHistoryRepository historyRepository, AnswerFeedbackRepository feedbackRepository) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.courseRepository = courseRepository;
@@ -49,6 +52,7 @@ public class AdminStatsService {
         this.chunkRepository = chunkRepository;
         this.faqRepository = faqRepository;
         this.historyRepository = historyRepository;
+        this.feedbackRepository = feedbackRepository;
     }
 
     @Transactional(readOnly = true)
@@ -72,6 +76,10 @@ public class AdminStatsService {
                 .map(AdminStatsService::toPopularQuery).toList();
         List<RecentDocument> recentDocuments = documentRepository.findTop5ByOrderByCreatedAtDesc().stream()
                 .map(AdminStatsService::toRecentDocument).toList();
+        List<RecentFeedback> recentFeedback = feedbackRepository.findTop5ByOrderByUpdatedAtDesc().stream()
+                .map(feedback -> new RecentFeedback(feedback.getQueryHistory().getQueryText(),
+                        feedback.isHelpful(), feedback.getComment(), feedback.getUpdatedAt()))
+                .toList();
 
         return new AdminStatsResponse(
                 userRepository.count(),
@@ -88,7 +96,10 @@ public class AdminStatsService {
                 historyRepository.countByCreatedAtAfter(sevenDaysAgo),
                 topQueries,
                 unanswered,
-                recentDocuments);
+                recentDocuments,
+                feedbackRepository.countByHelpful(true),
+                feedbackRepository.countByHelpful(false),
+                recentFeedback);
     }
 
     private static PopularQuery toPopularQuery(PopularQueryRow row) {
