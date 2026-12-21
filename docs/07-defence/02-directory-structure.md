@@ -8,7 +8,7 @@ the repository are shown only for orientation:
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 15 logical commits created 18 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 24 commits through 19 Dec 2026, synced with GitHub `origin`)
 
 ```
 course-qa/
@@ -244,7 +244,7 @@ course-qa/
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format
     ├── 03-testing/
-    │   └── test-plan-and-results.md  Strategy, 113 backend tests, 12 frontend tests, 14 E2E checks, 26 manual checks, limitations
+    │   └── test-plan-and-results.md  Strategy, 118 backend tests, 12 frontend tests, 14 E2E checks, 26 manual checks, limitations
     ├── 04-change-requests/           (empty — ready for the Day 6 requirement change)
     ├── 05-peer-testing/              (empty — ready for Day 8)
     ├── 06-report/

@@ -79,7 +79,7 @@ course-qa/
 │       │   ├── faq/              ← Faq entity, FaqMatcher, management service/controller
 │       │   └── admin/            ← dashboard statistics
 │       ├── main/resources/application.yml
-│       └── test/                 ← 113 JUnit tests + application-test.yml + reset-test-data.sql
+│       └── test/                 ← 118 JUnit tests + application-test.yml + reset-test-data.sql
 ├── frontend/                     ← Vue 3 + Element Plus (Vite)
 │   ├── package.json
 │   ├── vite.config.js            ← dev proxy /api → http://localhost:8080
@@ -89,6 +89,9 @@ course-qa/
 │   ├── valid/                    ← 4 demonstration course documents (PDF, DOCX, TXT, MD)
 │   ├── invalid/                  ← 8 edge-case files (empty, fake, scanned, locked, corrupted…)
 │   └── tools/GenerateSamples.java← reproducible generator for all sample files
+├── slides/                       ← 17-slide HTML presentation deck + presenting guide
+│   ├── courseqa-defence-slides.html ← self-contained slides (open in Chrome, arrow keys, print to PDF)
+│   └── README.md
 └── docs/
     ├── 00-project-management/    ← development plan, environment report
     ├── 01-requirements/          ← requirements analysis, requirement traceability matrix
@@ -222,9 +225,9 @@ documented in the testing docs.
 
 ## 8. Running the Tests
 
-| Suite | Command | Result (last full run 19 Dec 2026; E2E last run 18 Dec 2026) |
+| Suite | Command | Result (backend last run 21 Dec 2026; frontend/E2E last run 18 Dec 2026) |
 |-------|---------|------------------------|
-| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **113 tests, 0 failures** (15 test classes) |
+| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **118 tests, 0 failures** (15 test classes) |
 | Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **12 tests, 0 failures** (3 files) |
 | Browser end-to-end (real Chrome via Playwright-core) | `cd frontend && npm run test:e2e` | **14 checks passed**, 8 screenshots saved to `docs/screenshots/` |
 | Manual API edge-case checks (curl) | see `docs/03-testing/test-plan-and-results.md` | all recorded as executed |
@@ -343,4 +346,5 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | AI usage log (honest) | `docs/06-report/ai-usage-log.md` |
 | Project technical glossary | `docs/glossary/project-technical-glossary.md` |
 | **Technical understanding package (progress presentation, code walkthrough, Q&A bank, exercises, demo script)** | `docs/07-defence/README.md` |
+| **Presentation slides (17 slides) + presenting guide** | `slides/courseqa-defence-slides.html`, `slides/README.md` |
 | Screenshots captured by the E2E test | `docs/screenshots/` |

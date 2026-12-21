@@ -111,7 +111,7 @@ backup in case the network/MySQL misbehaves.
 
 ### 3:20 – 4:00 · Evidence and honest status (no clicks, or open docs)
 
-> "Engineering evidence: 113 backend tests pass against real MySQL — unit tests for the chunker,
+> "Engineering evidence: 118 backend tests pass against real MySQL — unit tests for the chunker,
 > ranking formula, FAQ rules, extractors, JWT and upload validation, plus integration tests through
 > MockMvc for permissions and the full search/history flow. 12 frontend tests and a 14-check real
 > Chrome end-to-end test pass and saved eight screenshots. Twenty-six manual API edge cases are
@@ -119,10 +119,10 @@ backup in case the network/MySQL misbehaves.
 > path traversal and cross-user access attempts.
 >
 > Honest status: I started implementation on 18 December. The system is working, but the Day 2 and
-> Day 5 checkpoints were not met on time. The local Git history now has 15 logical commits created
-> today in feature order — honestly dated today, not backdated — and I am about to push the
-> repository to GitHub. The Day 6 change request has not been announced yet. I am ready to implement
-> it across database, backend and frontend when it is given."
+> Day 5 checkpoints were not met on time. The Git history on GitHub now shows 24 commits across
+> 18 and 19 December — honestly dated, not backdated — and I keep adding commits on each real work
+> day. The Day 6 change request has not been announced yet. I am ready to implement it across
+> database, backend and frontend when it is given."
 
 ### 4:00+ · Invite questions
 
@@ -149,7 +149,7 @@ backup in case the network/MySQL misbehaves.
 ## 3. Commands to show test evidence live (optional, fast)
 
 ```bash
-# Backend (≈ 30 s) — expect: Tests run: 113, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+# Backend (≈ 30 s) — expect: Tests run: 118, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
 cd backend && mvn -B test | tail -25
 
 # Frontend unit tests (≈ 1 s) — expect: Test Files 3 passed, Tests 12 passed
@@ -182,8 +182,9 @@ npm run test:e2e
   backend with FULLTEXT retrieval and explainable ranking, Vue 3 + Element Plus frontend, three
   roles, document pipeline with four format extractors, FAQ prioritisation, private history and an
   admin dashboard.
-* **"What works right now?"** — Every mandatory Topic 5 workflow, verified by 113 backend tests,
+* **"What works right now?"** — Every mandatory Topic 5 workflow, verified by 118 backend tests,
   12 frontend tests, a 14-check real-browser E2E run and 26 recorded manual API checks.
-* **"What is not finished?"** — Pushing the local commits to GitHub and building a multi-day
-  history, the Day 6 change request (not yet announced), Day 8 peer testing, optional AI answer
-  synthesis, and my personal defence preparation — which this package is part of.
+* **"What is not finished?"** — A longer multi-day history (24 commits through 19 Dec are already
+  pushed to GitHub), the Day 6 change request (not yet announced), Day 8 peer testing, final report
+  compilation, optional AI answer synthesis, and my personal defence preparation — which this
+  package is part of.

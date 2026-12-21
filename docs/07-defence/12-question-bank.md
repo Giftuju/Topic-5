@@ -769,12 +769,13 @@ sidebar/header structure.
 ## Part G — Testing, process and edge cases (Q109–Q120)
 
 **Q109. How many backend tests are there and how are they divided?**
-**113 tests in 15 test classes, 0 failures** (`cd backend && mvn test`): **73 unit tests** in 10
+**118 tests in 15 test classes, 0 failures** (`cd backend && mvn test`): **73 unit tests** in 10
 classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5, FaqMatcherTest 10,
 TextNormalizerTest 6, DocumentChunkerTest 7, ExtractorsTest 10, JwtServiceTest 6,
-DocumentStorageTest 5, FileValidatorTest 9 — and **40 integration tests** in 5 classes that go
-through the real HTTP layer and MySQL: AuthSecurityIntegrationTest 11, DocumentIntegrationTest 8,
-SearchAndHistoryIntegrationTest 10, FaqIntegrationTest 6, AdminManagementIntegrationTest 5.
+DocumentStorageTest 5, FileValidatorTest 9 — and **45 integration tests** in 5 classes that go
+through the real HTTP layer and MySQL: AuthSecurityIntegrationTest 12, DocumentIntegrationTest 9,
+SearchAndHistoryIntegrationTest 11, FaqIntegrationTest 7, AdminManagementIntegrationTest 6 (+ 5
+edge-case tests added on 21 Dec 2026).
 In addition: 12 Vitest frontend tests, 14 browser E2E checks and 26 manual API checks.
 
 **Q110. Why do integration tests use a separate database and commit instead of rolling back?**
@@ -846,10 +847,12 @@ leaves `chunks_for_doc1 = 0`, passage FKs NULL, snapshots intact; MAN-25 `course
 Local repository initialised (`git init -b main`), branch `main`. On 18 December 2026 the student
 supplied the author identity `Giftuju <giftujunwa16@gmail.com>` and **15 logical commits** were
 created that same day in feature order (repository/docs, samples, backend modules, tests, frontend,
-test report, understanding package) with real same-day timestamps — nothing was backdated. Real work
-started 18 December 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on
-their official days; the GitHub remote/push and a genuinely multi-day history are still to come; no
-Day 6 change request has been announced; Day 8 peer testing has not happened. See
+test report, understanding package) with real same-day timestamps — nothing was backdated. Seven
+more commits followed on 19 December (documentation templates, four code-quality fixes, test), and
+further test and slide commits on 21 December; the repository is pushed and in sync with
+`https://github.com/Giftuju/Topic-5` (24 commits through 19 Dec). Real work started 18 December
+2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their official days;
+no Day 6 change request has been announced; Day 8 peer testing has not happened. See
 `../00-project-management/development-plan.md`.
 
 **Q119. Without writing code yet: if the instructor asks "return 10 passages instead of 5", what would you change?**

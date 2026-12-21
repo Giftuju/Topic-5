@@ -7,6 +7,7 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 |------|---------|---------|
 | 2026-12-18 | Environment setup, database, full backend + frontend implementation, samples, tests, documentation, technical understanding package, first GitHub push | 15 logical commits + merge (`ce197e2`) |
 | 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
+| 2026-12-21 | Added five missing edge-case integration tests → **118 backend tests**; created the 17-slide presentation deck and presenting guide; updated docs to the new verified state | `test(backend): …` + `docs(slides): …` + `docs: …` |
 
 ---
 
@@ -84,9 +85,33 @@ limits, unused repository helpers) and were verified by tests and a live run. No
 commits were created.
 
 **Next planned real work (in order):** instructor's Day 6 change request (implement + test + commit
-per layer), presentation slides, final project report compilation, personal defence rehearsal
-(mock questions / live micro-modifications, committed as study notes on the day they are done),
-Day 8 peer testing and Day 9 bug fixes.
+per layer), final project report compilation, personal defence rehearsal (mock questions / live
+micro-modifications, committed as study notes on the day they are done), Day 8 peer testing and
+Day 9 bug fixes.
+
+---
+
+## 2026-12-21 — third day of actual work
+
+No project work or commit was recorded on 20 December (honest gap — nothing was done that day).
+
+**Work done (tests, presentation, documentation — no application code changed)**
+
+1. **Five missing edge-case integration tests added** (real behaviours that existed in code but had
+   no explicit test):
+   - `AuthSecurityIntegrationTest.changePasswordRejectsReusingTheSamePassword` → 400 `SAME_PASSWORD`;
+   - `DocumentIntegrationTest.unsupportedStatusFilterIsRejectedWithBadRequest` → `GET /api/documents?status=ARCHIVED` → 400 `INVALID_PARAMETER`;
+   - `SearchAndHistoryIntegrationTest.historyPageSizeIsClampedToFifty` → `size=500` returns page size 50;
+   - `FaqIntegrationTest.deletingTheLinkedDocumentKeepsTheFaqWithNullDocument` → `ON DELETE SET NULL` keeps the FAQ without a document link;
+   - `AdminManagementIntegrationTest.courseCatalogueCanBeFilteredByCategoryAndInstructor` → `categoryId`, `instructorId` filters, `/api/courses/mine`, 403 for students.
+   Full suite re-run: **118 tests, 0 failures** (73 unit + 45 integration).
+2. **Presentation slides created** — `slides/courseqa-defence-slides.html` (17 self-contained slides:
+   problem/solution, roles, scope, stack, architecture, database, pipeline, scoring formula, FAQ
+   rules, history, security, screenshot, test evidence, real problems, honest status, roadmap, Q&A)
+   plus `slides/README.md` (how to present, export PDF, timing guide). Added to README index.
+3. Documentation updated to the new verified state: test counts (113 → 118), test report rows and
+   execution log, Git status lines (GitHub remote pushed and in sync, 24 commits through 19 Dec),
+   AI usage log, requirements/traceability, glossary and the 07-defence package.
 
 ---
 

@@ -147,7 +147,7 @@ may be changed by a Day 6 requirement update.
 | NFR-2 Data integrity | Consistent DB state during upload/delete/update. | Transactions, FKs with RESTRICT/CASCADE/SET NULL, CHECK constraints, two-phase processing |
 | NFR-3 Usability | Clear loading, empty, error states; consistent academic UI. | Element Plus components, skeleton loaders, empty states, inline errors, sidebar layout |
 | NFR-4 Maintainability | Clear layered architecture, meaningful names, documented responsibilities. | Packages by domain; controllers → services → repositories; DTO records |
-| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 113 backend tests, 12 frontend tests, 14-step browser E2E |
+| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 118 backend tests, 12 frontend tests, 14-step browser E2E |
 | NFR-6 Reproducibility | Setup from scratch with documented commands. | README, `init.sql`, `init-test.sql`, seeded accounts, sample generator |
 | NFR-7 Explainability | Retrieval decisions must be explainable during defence. | Weighted score breakdown, transparent FAQ rules, documented thresholds |
 | NFR-8 Performance (course scale) | Sub-second search on thousands of chunks. | FULLTEXT index + candidate cap 50 + top-5 re-rank; observed 3–84 ms in smoke tests |

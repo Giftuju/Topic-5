@@ -11,7 +11,7 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** two earlier Homebrew attempts (`brew install --cask temurin@21`, `brew install openjdk@21`) failed after ~9 MB / ~21 MB of ~200 MB.
 * **Cause:** network timeouts/HTTP2 errors on large downloads.
 * **Fix:** checked the official `start.spring.io/metadata/client` endpoint — it offers **Java 27** with Spring Boot 4.2.x. The already-installed Oracle JDK 27 was used. No Java 21 installation, nothing uninstalled.
-* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all 113 tests pass on it.
+* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all 118 tests pass on it.
 
 ### 2. Maven was not installed
 * **Symptom:** `mvn: command not found`.

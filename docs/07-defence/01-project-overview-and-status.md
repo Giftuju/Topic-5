@@ -65,11 +65,12 @@ analytics for administrators.
 |------|----------|
 | Database: 8 tables, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `SHOW TABLES` shows 8 tables |
 | Backend: 90 Java source files (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
-| Backend automated tests | **113 tests, 0 failures** (`cd backend && mvn test`) |
+| Backend automated tests | **118 tests, 0 failures** (`cd backend && mvn test`) |
 | Frontend: 26 source files (Vue 3 + Element Plus) | `npm test` → **12 tests passed**; `npm run build` succeeds |
 | Browser end-to-end test (real Chrome) | **14 checks passed**; 8 screenshots saved in `docs/screenshots/` |
 | Manual API edge-case checks | 26 checks recorded as executed (`docs/03-testing/test-plan-and-results.md` MAN-01…MAN-26) |
 | Documentation | README + requirements + traceability + design + test report + AI usage log + glossary + this package |
+| Presentation slides | `slides/courseqa-defence-slides.html` — 17 slides + `slides/README.md` presenting guide |
 
 ### Honest timeline and process status
 
@@ -77,9 +78,9 @@ analytics for administrators.
 |------|--------|
 | Real start date of all work | **18 December 2026** (the project folder contained only the two instructor `.docx` files before that) |
 | Day 2 design review checkpoint | Artefacts exist (`docs/02-design/`) but were **produced late**, on 18 Dec — not on the official Day 2 |
-| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history was created on 18 Dec (15 logical commits, same day — honest, not backdated) |
-| Git repository | Initialised locally (`git init -b main`), branch `main`; **15 logical commits** created 18 Dec 2026 by `Giftuju <giftujunwa16@gmail.com>` (repo-local config); GitHub remote + push pending |
-| GitHub / Gitee remote | Not created yet; GitHub works through the running VPN proxy `127.0.0.1:7890`; Gitee reachable directly |
+| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (15 commits), continued 19 Dec (+7) and 21 Dec (+tests & slides) — honest real timestamps |
+| Git repository | Branch `main`; **24 commits** through 19 Dec 2026 by `Giftuju <giftujunwa16@gmail.com>`, pushed and in sync with `https://github.com/Giftuju/Topic-5`; further real commits added 21 Dec |
+| GitHub remote | `https://github.com/Giftuju/Topic-5` — pushed and in sync (via the VPN proxy `127.0.0.1:7890`) |
 | Day 6 requirement-change request | **Not announced yet** by the instructor; `docs/04-change-requests/` ready |
 | Day 8 peer testing | Not yet performed; will not be fabricated |
 | Day 10 final defence | Preparation package underway (this folder) |

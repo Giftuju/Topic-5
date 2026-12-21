@@ -11,17 +11,17 @@
 | Level | Tool | Scope | Count / result |
 |-------|------|-------|----------------|
 | Unit tests | JUnit 5 + Mockito | Query analysis, highlighting, ranking formula, FAQ rules, chunking, normalisation, extractors on real sample files, JWT, storage path safety, file validator | 73 tests — **all pass** |
-| Integration tests | JUnit 5 + `@SpringBootTest` + MockMvc + real MySQL (`course_qa_test`) | Real HTTP layer, Spring Security filters, JPA/Hibernate, native FULLTEXT SQL, transactions | 40 tests — **all pass** |
+| Integration tests | JUnit 5 + `@SpringBootTest` + MockMvc + real MySQL (`course_qa_test`) | Real HTTP layer, Spring Security filters, JPA/Hibernate, native FULLTEXT SQL, transactions | 45 tests — **all pass** |
 | Frontend tests | Vitest + @vue/test-utils + jsdom | Highlight segmentation, safe component rendering (XSS), formatting/citation helpers | 12 tests — **all pass** |
 | End-to-end browser | playwright-core + real Chrome | Full UI workflow across all three roles, polling status, screenshots | 14 checks — **all pass** |
 | Manual API edge cases | curl + mysql CLI | Invalid uploads, processing failures, permission matrix, deletion snapshot SQL inspection, least-privilege DB user | MAN-01 … MAN-26 — **all executed as recorded** |
 
-**Backend total: 113 tests, 0 failures, 0 errors, 0 skipped** (last full run 19 Dec 2026, `mvn test`, Surefire 3.6.1).
+**Backend total: 118 tests, 0 failures, 0 errors, 0 skipped** (last full run 21 Dec 2026, `mvn test`, Surefire 3.6.1).
 Commands: `cd backend && mvn test` · `cd frontend && npm test` · `cd frontend && npm run test:e2e`.
 
 ---
 
-## 2. Automated Backend Tests (113)
+## 2. Automated Backend Tests (118)
 
 | Test class | Type | Tests | What is verified |
 |------------|------|------:|------------------|
@@ -35,19 +35,19 @@ Commands: `cd backend && mvn test` · `cd frontend && npm test` · `cd frontend 
 | `security.JwtServiceTest` | Unit | 6 | Round-trip token, tampered token, foreign secret, expired token, short secret rejected, non-positive expiry rejected |
 | `storage.DocumentStorageTest` | Unit | 5 | UUID filename, traversal/name rejection, no deletion outside root, missing file 404, quiet delete |
 | `document.FileValidatorTest` | Unit | 9 | All four valid formats, uppercase extension, empty, unsupported, magic-byte/ZIP mismatch, binary/non-UTF-8 text, size limit, extension parsing, friendly messages |
-| `AuthSecurityIntegrationTest` | IT | 11 | Login token shape, generic 401, validation, missing/invalid token 401, `/me`, category admin-only, admin endpoints closed, management list closed to students, password change flow, weak password, disabled account login |
-| `DocumentIntegrationTest` | IT | 8 | Upload all 4 formats → READY + chunks, chunk metadata, students/other instructors forbidden (upload/read/edit/delete/chunks), invalid uploads 400 codes, unreadable files → FAILED with reasons + student 404, download bytes/header, update + move + FAQ-linked move conflict, delete removes chunks, reprocess |
-| `SearchAndHistoryIntegrationTest` | IT | 10 | FAQ + cited passages + highlights, MD section citation, course filter + FAQ exclusion, NO_RESULTS recorded, short-term whole-word fallback, invalid query errors, history privacy (403), pagination order, document deletion keeps snapshots, FAQ deletion keeps snapshot |
-| `FaqIntegrationTest` | IT | 6 | Instructor own-course scope, admin global/any, management list scope, document-course consistency + derived course, inactive FAQ hidden and unmatched, validation |
-| `AdminManagementIntegrationTest` | IT | 5 | Category uniqueness + restrict delete, course validations + code uniqueness + delete guard, user validation/duplicates/reset password/self-protection/delete guard, list filters, stats aggregation (counts, top queries, unanswered) |
-| **Total** | | **113** | **0 failures** |
+| `AuthSecurityIntegrationTest` | IT | 12 | Login token shape, generic 401, validation, missing/invalid token 401, `/me`, category admin-only, admin endpoints closed, management list closed to students, password change flow, weak password, disabled account login, password reuse rejected |
+| `DocumentIntegrationTest` | IT | 9 | Upload all 4 formats → READY + chunks, chunk metadata, students/other instructors forbidden (upload/read/edit/delete/chunks), invalid uploads 400 codes, unreadable files → FAILED with reasons + student 404, download bytes/header, update + move + FAQ-linked move conflict, delete removes chunks, reprocess, invalid status filter 400 |
+| `SearchAndHistoryIntegrationTest` | IT | 11 | FAQ + cited passages + highlights, MD section citation, course filter + FAQ exclusion, NO_RESULTS recorded, short-term whole-word fallback, invalid query errors, history privacy (403), pagination order, document deletion keeps snapshots, FAQ deletion keeps snapshot, history page-size clamp |
+| `FaqIntegrationTest` | IT | 7 | Instructor own-course scope, admin global/any, management list scope, document-course consistency + derived course, inactive FAQ hidden and unmatched, linked-document deletion sets NULL, validation |
+| `AdminManagementIntegrationTest` | IT | 6 | Category uniqueness + restrict delete, course validations + code uniqueness + delete guard, user validation/duplicates/reset password/self-protection/delete guard, list filters, stats aggregation (counts, top queries, unanswered), course catalogue filters |
+| **Total** | | **118** | **0 failures** |
 
-Execution log excerpt (18 Dec 2026, 09:30 local):
+Execution log excerpt (last full run, 21 Dec 2026):
 
 ```
-Tests run: 8,  Failures: 0, Errors: 0 -- DocumentIntegrationTest
-Tests run: 11, Failures: 0, Errors: 0 -- AuthSecurityIntegrationTest
-Tests run: 10, Failures: 0, Errors: 0 -- SearchAndHistoryIntegrationTest
+Tests run: 9,  Failures: 0, Errors: 0 -- DocumentIntegrationTest
+Tests run: 12, Failures: 0, Errors: 0 -- AuthSecurityIntegrationTest
+Tests run: 11, Failures: 0, Errors: 0 -- SearchAndHistoryIntegrationTest
 Tests run: 6,  Failures: 0, Errors: 0 -- JwtServiceTest
 Tests run: 10, Failures: 0, Errors: 0 -- FaqMatcherTest
 Tests run: 9,  Failures: 0, Errors: 0 -- FileValidatorTest
@@ -55,18 +55,22 @@ Tests run: 5,  Failures: 0, Errors: 0 -- DocumentStorageTest
 Tests run: 8,  Failures: 0, Errors: 0 -- QueryAnalyzerTest
 Tests run: 7,  Failures: 0, Errors: 0 -- HighlightServiceTest
 Tests run: 5,  Failures: 0, Errors: 0 -- PassageRankerTest
-Tests run: 6,  Failures: 0, Errors: 0 -- FaqIntegrationTest
-Tests run: 5,  Failures: 0, Errors: 0 -- AdminManagementIntegrationTest
+Tests run: 7,  Failures: 0, Errors: 0 -- FaqIntegrationTest
+Tests run: 6,  Failures: 0, Errors: 0 -- AdminManagementIntegrationTest
 Tests run: 6,  Failures: 0, Errors: 0 -- TextNormalizerTest
 Tests run: 7,  Failures: 0, Errors: 0 -- DocumentChunkerTest
 Tests run: 10, Failures: 0, Errors: 0 -- ExtractorsTest
-Tests run: 113, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 118, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
 > **Re-run on 19 Dec 2026** after the same-day code-quality fixes (`fix(search)`, `refactor(security)`,
 > `refactor(backend)`, `chore(config)`): `Tests run: 113, Failures: 0, Errors: 0, Skipped: 0` — the new
 > test is `HighlightServiceTest.matchedTermsFollowQueryTermOrder`. Frontend tests (12) are unchanged.
+
+> **Re-run on 21 Dec 2026** after adding five edge-case integration tests (password reuse rejected,
+> invalid document-status filter, history page-size clamp, FAQ survival after linked-document
+> deletion, course catalogue filters): `Tests run: 118, Failures: 0, Errors: 0, Skipped: 0`.
 
 ### Defects found by these tests during development (all fixed before the final run)
 
@@ -179,7 +183,7 @@ All executed on 18 Dec 2026 between 09:21 and 09:24 (before the final database r
 | Query history isolation | IT `queryHistoryIsPrivateToItsOwner` | PASS |
 | Database consistency | IT deletion keeps snapshot; MAN-20 SQL check; Hibernate `validate`; FK constraints | PASS |
 | Document deletion and updating | IT `deletingADocumentRemovesItsChunks…`, `ownerCanUpdateMetadataAndMove…` | PASS |
-| Regression testing | Full suite (113 tests since 19 Dec) re-run after every fix; E2E re-run after fixes | PASS |
+| Regression testing | Full suite (118 tests since 21 Dec) re-run after every fix; E2E re-run after fixes | PASS |
 
 ---
 

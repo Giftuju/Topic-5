@@ -6,9 +6,9 @@ honestly. Every file, class, constant, SQL statement and test result mentioned i
 exists in this repository and was executed on 18 December 2026.
 
 > **Honest status reminder:** implementation started on 18 December 2026. The system is complete
-> and verified, but the official Day 2 / Day 5 milestones were not met on time. Local Git history
-> was created the same day (15 logical commits, author Giftuju); pushing to GitHub is pending.
-> See `01-project-overview-and-status.md`.
+> and verified, but the official Day 2 / Day 5 milestones were not met on time. Git history exists
+> locally and on GitHub (24 commits through 19 Dec 2026, author Giftuju); later real work days add
+> more commits. See `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package
 
@@ -41,7 +41,8 @@ exists in this repository and was executed on 18 December 2026.
 | API specification (all endpoints, request/response JSON) | `../02-design/api-specification.md` |
 | Workflow and state diagrams | `../02-design/workflows.md` |
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
-| Test plan, 113 backend + 12 frontend + 14 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Test plan, 118 backend + 12 frontend + 14 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Presentation slides (17 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |
 | Environment verification report | `../00-project-management/environment-report.md` |
 | Development plan, recovery plan, rubric self-assessment | `../00-project-management/development-plan.md` |

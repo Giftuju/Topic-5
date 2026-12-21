@@ -15,9 +15,10 @@ testing. Everything below reflects the actual state.
   Day 2 design and Day 5 MVP checkpoints were **not** completed on their official days.
 * No Day 6 requirement-change request has been announced yet.
 * The student chose GitHub hosting (via the running VPN proxy). On 18 Dec 2026 the student supplied
-  the Git author identity **Giftuju <giftujunwa16@gmail.com>** (configured repo-locally); the same day
-  **15 logical commits** were created on branch `main` with honest same-day timestamps (no backdating).
-  Creating the GitHub repository and pushing is the remaining Git step.
+  the Git author identity **Giftuju <giftujunwa16@gmail.com>** (configured repo-locally); 15 logical
+  commits were created the same day on branch `main` with honest same-day timestamps (no backdating),
+  the repository was pushed to **https://github.com/Giftuju/Topic-5**, and further real commits were
+  added on 19 Dec (7 commits) and 21 Dec (tests + slides).
 * The first development day is therefore recorded honestly as **18 December 2026** in all
   documentation.
 
@@ -26,8 +27,8 @@ testing. Everything below reflects the actual state.
 | Area | Delivered | Verification |
 |------|-----------|--------------|
 | Environment | Verified JDK 27, Node 26, Git; installed Maven 3.10.3 (checksum-verified); installed and started MySQL 8.4.13 LTS via Homebrew; fixed `~/.zshrc` `PATH` typo; added MySQL to `~/.zprofile` | commands in `environment-report.md` |
-| Database | `init.sql` (8 tables, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests on 18 Dec (113 after the 19 Dec test addition) |
-| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics | `mvn test`: 112/112 pass on 18 Dec (113/113 after the 19 Dec fixes) |
+| Database | `init.sql` (8 tables, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests on 18 Dec (118 after later test additions) |
+| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics | `mvn test`: 112/112 pass on 18 Dec (118/118 after later test additions) |
 | Frontend | Vue 3 + Element Plus SPA: login, student search/history/courses, instructor dashboard/documents/FAQs, admin dashboard/users/categories/courses/repository/FAQs, profile | `npm test`: 12/12; `npm run build`; 14-step browser E2E pass |
 | Samples | 4 valid course documents + 8 edge-case invalid files + reproducible Java generator | uploaded/processed in E2E and tests |
 | Evidence | 8 real screenshots from the E2E run | `docs/screenshots/` |
@@ -40,7 +41,7 @@ already exists; the priorities now are **process evidence, understanding, and de
 
 | Priority | Task | Target |
 |----------|------|--------|
-| P0 | ~~Provide Git identity and create logical commits~~ ✅ done 18 Dec (15 commits, author Giftuju) · ⏳ create GitHub repository and push via VPN proxy (or Gitee) | Push as soon as the GitHub repo URL is available |
+| P0 | ~~Provide Git identity, create logical commits, push to GitHub~~ ✅ done (24 commits through 19 Dec, in sync with github.com/Giftuju/Topic-5; more added 21 Dec) | Keep committing each real work day |
 | P0 | Student walks through the codebase using the glossary + architecture docs + defence guide; runs the app and every test personally; explains modules aloud | Before any checkpoint/defence |
 | P1 | Prepare `docs/07-defence/`: 3–5 min demo script, code walkthrough script, 100-question bank with reference answers, live micro-modification exercises, mock defence Q&A | Next session |
 | P1 | Compile final project report (PDF/Word) from the `docs/` sources and create presentation slides | After Day 6–9 items |

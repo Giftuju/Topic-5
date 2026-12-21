@@ -54,7 +54,7 @@ project. Keep this file growing as new terms are met.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* local repository initialised; 15 logical commits created 18 Dec 2026 by author Giftuju; GitHub push pending.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* 24 commits through 19 Dec 2026 pushed to GitHub (author Giftuju); later real work days add more commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H

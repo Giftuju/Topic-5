@@ -54,7 +54,7 @@ project. Keep this file growing as new terms are met.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* local repository initialised; 15 logical commits created 18 Dec 2026 by author Giftuju; GitHub push pending.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* 24 commits through 19 Dec 2026 pushed to GitHub (author Giftuju); later real work days add more commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H
@@ -278,4 +278,4 @@ project. Keep this file growing as new terms are met.
 * **Wireframe** — low-fidelity sketch of a screen before UI implementation (`../02-design/ui-wireframes.md`).
 * **Environment variable** — OS-level named value used to configure the app without code changes.
 * **Debugging** — systematically finding a defect: reproduce → inspect logs/tests → isolate cause → fix → re-test (examples in `10-problems-and-resolutions.md`).
-* **Regression** — a previously working feature that breaks after a change; guarded by re-running the 113-test suite and E2E after every fix.
+* **Regression** — a previously working feature that breaks after a change; guarded by re-running the 118-test suite and E2E after every fix.
