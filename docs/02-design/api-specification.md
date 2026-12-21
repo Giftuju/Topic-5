@@ -166,7 +166,7 @@ Response `200`:
 
 | Method & path | Access | Body / result |
 |---------------|--------|---------------|
-| `GET /api/faqs?courseId=&documentId=` | any | `200 [FaqResponse]` active only (includes global FAQs when filtering by course) |
+| `GET /api/faqs?courseId=&documentId=` | any | `200 [FaqResponse]` active only; **CR-5B:** with `courseId` returns that course's FAQs **plus general FAQs** (`course_id IS NULL`); `400 INVALID_COURSE_FILTER` if the course does not exist |
 | `GET /api/faqs/manage?courseId=&q=` | INSTRUCTOR (own courses / created by them), ADMIN (all) | `200 [FaqResponse]` |
 | `POST /api/faqs` | INSTRUCTOR (own course required), ADMIN | `201 FaqResponse`; 403 outside scope; 400 document not in course / unknown ids |
 | `PUT /api/faqs/{id}` | same scope rules | `200 FaqResponse`; 403; 404 |
@@ -179,9 +179,34 @@ Response `200`:
 
 | Method & path | Result |
 |---------------|--------|
-| `GET /api/history?page=0&size=10` | `200 PageResponse<HistorySummary>` (`id, queryText, courseName, resultCount, faqMatchCount, topFaqQuestion, durationMs, createdAt`) |
-| `GET /api/history/{id}` | `200 HistoryDetail`: `{ id, queryText, normalizedQuery, courseId, courseName, resultCount, faqMatchCount, topFaq: { faqId, question, answer, faqStillExists } | null, durationMs, createdAt, passages: [ { rank, chunkId, documentId, documentTitle, courseCode, sectionTitle, pageStart, pageEnd, chunkIndex, passageText, highlights, matchedTerms, score, sourceAvailable } ] }` — 404 unknown, **403 another user's entry** |
-| `DELETE /api/history/{id}` | `204`; 403 another user's entry; 404 |
+| `GET /api/history?page=0&size=10&courseId=` | `200 PageResponse<HistorySummary>` (`id, queryText, courseName, resultCount, faqMatchCount, topFaqQuestion, feedbackHelpful, durationMs, createdAt`). `size` is clamped to 1…50. **CR-5B:** optional `courseId` returns only the caller's entries recorded with that course filter; unknown course → `400 INVALID_COURSE_FILTER` |
+| `GET /api/history/{id}` | `200 HistoryDetail`: `{ id, queryText, normalizedQuery, courseId, courseName, resultCount, faqMatchCount, topFaq: { faqId, question, answer, faqStillExists } | null, durationMs, createdAt, passages: [ { rank, chunkId, documentId, documentTitle, courseCode, sectionTitle, pageStart, pageEnd, chunkIndex, passageText, highlights, matchedTerms, score, sourceAvailable } ], feedback: FeedbackResponse | null }` — 404 unknown, **403 another user's entry** |
+| `PUT /api/history/{id}/feedback` | **CR-5A** — body `FeedbackRequest` `{ "helpful": true|false (required), "comment": "optional ≤ 500 chars" }` → `200 FeedbackResponse`; creates the rating the first time and updates the same row on later calls; 400 `VALIDATION_FAILED` (missing `helpful`, comment > 500), **403 another user's entry**, 404 unknown entry |
+| `DELETE /api/history/{id}` | `204`; 403 another user's entry; 404; the entry's feedback is deleted by the database cascade |
+
+`FeedbackResponse`: `{ id, queryHistoryId, helpful, comment, createdAt, updatedAt }` (`comment` is `null` when blank).
+In `HistorySummary`, `feedbackHelpful` is `true`, `false` or `null` (not rated yet).
+
+Example:
+
+```http
+PUT /api/history/1/feedback
+Authorization: Bearer <student token>
+Content-Type: application/json
+
+{ "helpful": true, "comment": "Clear explanation with an example" }
+```
+
+```json
+{
+  "id": 1,
+  "queryHistoryId": 1,
+  "helpful": true,
+  "comment": "Clear explanation with an example",
+  "createdAt": "2026-12-21T02:13:20.123Z",
+  "updatedAt": "2026-12-21T02:13:20.123Z"
+}
+```
 
 ## 8. Administration
 
@@ -206,6 +231,16 @@ Response `200`:
   "chunks": 18, "faqs": 5, "totalQueries": 3, "noResultQueries": 1, "queriesLast7Days": 3,
   "topQueries": [ { "query": "What is database normalization?", "total": 1, "noResultCount": 0, "lastAskedAt": "2026-12-18T01:35:10Z" } ],
   "unansweredQueries": [ { "query": "What is the capital of France?", "total": 1, "noResultCount": 1, "lastAskedAt": "2026-12-18T01:35:12Z" } ],
-  "recentDocuments": [ { "id": 4, "title": "DS310 Hashing and Hash Tables", "courseCode": "DS310", "uploaderName": "Dr. Grace Adeyemi", "status": "READY", "chunkCount": 3, "createdAt": "2026-12-18T01:35:05Z" } ]
+  "recentDocuments": [ { "id": 4, "title": "DS310 Hashing and Hash Tables", "courseCode": "DS310", "uploaderName": "Dr. Grace Adeyemi", "status": "READY", "chunkCount": 3, "createdAt": "2026-12-18T01:35:05Z" } ],
+  "helpfulFeedbackCount": 1,
+  "notHelpfulFeedbackCount": 1,
+  "recentFeedback": [
+    { "queryText": "What is the capital of France?", "helpful": false, "comment": "No matching material yet", "createdAt": "2026-12-21T02:13:25.456Z" },
+    { "queryText": "What is database normalization?", "helpful": true, "comment": "Clear explanation with an example", "createdAt": "2026-12-21T02:13:20.123Z" }
+  ]
 }
 ```
+
+**CR-5A:** `helpfulFeedbackCount`, `notHelpfulFeedbackCount` and `recentFeedback` (latest 5 by
+`updated_at`) are anonymous — they contain the question text, the rating, the optional comment and
+the time, never a student id or name.

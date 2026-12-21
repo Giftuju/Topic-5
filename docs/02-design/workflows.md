@@ -127,14 +127,32 @@ section   = matched query terms in section_title ÷ number of query terms       
 flowchart LR
     Q[POST /api/search] --> H[query_history row\n+ top FAQ snapshot]
     Q --> P[query_result_passages rows\nrank, score, matched terms, text,\ntitle, course code, section, page, chunk index]
-    H --> L[GET /api/history\npaged summaries]
+    H --> L[GET /api/history\npaged summaries + feedbackHelpful]
+    H --> CF[GET /api/history?courseId=id\nCR-5B: only that course's entries\nunknown course → 400]
     H --> D[GET /api/history/id\nchecks owner → 403 otherwise]
     D --> R[Passages re-highlighted from saved terms]
+    D --> FB[feedback object if rated\nCR-5A]
+    FB --> UP[PUT /api/history/id/feedback\nhelpful + optional comment\nupsert one row per entry]
+    UP --> H
     DOC[Document deleted] -. ON DELETE SET NULL .-> P
     FAQ[FAQ deleted] -. ON DELETE SET NULL .-> H
     P --> U[sourceAvailable=false\n+ 'Source document removed' badge]
     H --> S[topFaq.faqStillExists=false\n+ snapshot answer still shown]
+    H -. ON DELETE CASCADE .-> AF[answer_feedback row deleted\nwith its history entry]
 ```
+
+**Answer feedback (CR-5A, added 21 December 2026):**
+1. `PUT /api/history/{id}/feedback` → load the history entry by id → `404` if unknown → `403` if its `user_id` is not the caller.
+2. Look up an existing `answer_feedback` row for the entry.
+   * none → insert (`helpful`, trimmed comment or `NULL`);
+   * exists → update `helpful` and `comment` on the **same** row (`updated_at` changes); the unique key `uk_feedback_history` makes a second rating impossible.
+3. The history list reads all feedback flags for the page's entries in one query (`findByQueryHistoryIdIn`); the detail endpoint returns the feedback object; the admin dashboard shows counts plus the 5 latest items without any student identity.
+4. Deleting the history entry cascades to its feedback row.
+
+**Course-scoped filtering (CR-5B, added 21 December 2026):**
+* `GET /api/history?courseId={id}` → validate the course exists (else `400 INVALID_COURSE_FILTER`) → `findByUserIdAndCourseIdOrderByCreatedAtDesc(callerId, courseId, pageable)`. Without `courseId` the normal per-user page is used. Another student's rows can never be returned because the caller id comes from the JWT, not from a request parameter.
+* `GET /api/faqs?courseId={id}` → validate the course → active FAQs where `course_id = {id}` **OR** `course_id IS NULL` (general FAQs stay visible). Unknown course → `400 INVALID_COURSE_FILTER`.
+* The student "Course FAQs" page and the "Filter by course" select in My History call these endpoints.
 
 ## 7. Role Permission Matrix (enforced on the backend)
 
@@ -147,7 +165,11 @@ flowchart LR
 | Download READY document | ✅ | ✅ | ✅ |
 | Edit / move / reprocess / delete / preview chunks | ❌ | own uploads only | ✅ |
 | Search & view own history | ✅ | ✅ | ✅ |
-| View another user's history | ❌ | ❌ | ❌ (aggregates only) |
+| Filter own history by course (CR-5B) | ✅ | ✅ | ✅ |
+| Give / change feedback on own history entry (CR-5A) | ✅ | ✅ | ✅ |
+| Browse Course FAQs page filtered by course (CR-5B) | ✅ | ✅ | ✅ |
+| View another user's history or feedback identity | ❌ | ❌ | ❌ (anonymous aggregates only) |
+| Rate another user's history entry (CR-5A) | ❌ (403) | ❌ (403) | ❌ (403 — own entries only) |
 | Create/edit/delete FAQ | ❌ | own courses / own FAQs | ✅ incl. general |
 | Manage users | ❌ | ❌ | ✅ |
 | Admin dashboard statistics | ❌ | ❌ | ✅ |

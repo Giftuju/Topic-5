@@ -137,6 +137,21 @@ may be changed by a Day 6 requirement update.
 * FR-7.1 Counts: users (total/active/by role), categories, courses, documents, documents by status, chunks, FAQs, total queries, no-result queries, queries last 7 days.
 * FR-7.2 Lists: top 10 queries, top 10 unanswered queries, 5 most recent documents.
 
+### FR-8 Mid-Term Change Requests (instructor, 21 December 2026)
+
+**CR-5A — Answer Feedback** — see `docs/04-change-requests/CR-5A-answer-feedback.md`
+* CR-5A-01 A signed-in student can rate the answer of one of their own searches as **Helpful** or **Not helpful**, with an optional comment of at most 500 characters (`PUT /api/history/{id}/feedback`).
+* CR-5A-02 One rating per history entry: rating the same entry again updates the stored rating and comment instead of creating a duplicate.
+* CR-5A-03 Ownership: another student's history entry returns 403, an unknown entry returns 404, a missing `helpful` value or comment longer than 500 characters returns 400 validation errors.
+* CR-5A-04 The student's history list shows the feedback flag (`feedbackHelpful`) and the history detail returns the full stored feedback (`feedback`); deleting a history entry also deletes its feedback.
+* CR-5A-05 The admin dashboard shows anonymous feedback statistics (`helpfulFeedbackCount`, `notHelpfulFeedbackCount`) and the 5 most recent feedback items (`recentFeedback`, without student names or ids).
+
+**CR-5B — Course-Scoped Filtering** — see `docs/04-change-requests/CR-5B-course-scoped-filtering.md`
+* CR-5B-01 Query history can be filtered by course: `GET /api/history?courseId={id}` returns only the caller's own entries recorded with that course filter; without the parameter the full history is returned.
+* CR-5B-02 A course id that does not exist is rejected on `GET /api/history` and `GET /api/faqs` with `400 INVALID_COURSE_FILTER`.
+* CR-5B-03 Students have a dedicated read-only **Course FAQs** page (`/faqs`) that lists active standard answers and can be filtered by course (`GET /api/faqs?courseId={id}`); general FAQs with no course stay visible for every course.
+* CR-5B-04 The existing search course filter (FAQ answers and passages limited to one course) continues to work unchanged.
+
 ---
 
 ## 4. Non-Functional Requirements
@@ -147,7 +162,7 @@ may be changed by a Day 6 requirement update.
 | NFR-2 Data integrity | Consistent DB state during upload/delete/update. | Transactions, FKs with RESTRICT/CASCADE/SET NULL, CHECK constraints, two-phase processing |
 | NFR-3 Usability | Clear loading, empty, error states; consistent academic UI. | Element Plus components, skeleton loaders, empty states, inline errors, sidebar layout |
 | NFR-4 Maintainability | Clear layered architecture, meaningful names, documented responsibilities. | Packages by domain; controllers → services → repositories; DTO records |
-| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 118 backend tests, 12 frontend tests, 14-step browser E2E |
+| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 124 backend tests, 12 frontend tests, 21-step browser E2E |
 | NFR-6 Reproducibility | Setup from scratch with documented commands. | README, `init.sql`, `init-test.sql`, seeded accounts, sample generator |
 | NFR-7 Explainability | Retrieval decisions must be explainable during defence. | Weighted score breakdown, transparent FAQ rules, documented thresholds |
 | NFR-8 Performance (course scale) | Sub-second search on thousands of chunks. | FULLTEXT index + candidate cap 50 + top-5 re-rank; observed 3–84 ms in smoke tests |
@@ -157,7 +172,8 @@ may be changed by a Day 6 requirement update.
 ## 5. Scope Boundaries
 
 **In scope (completed):** all mandatory Topic 5 features, admin dashboard statistics, chunk preview,
-reprocess, download, change password, sample documents and edge-case test files.
+reprocess, download, change password, sample documents and edge-case test files; mid-term change
+requests CR-5A (answer feedback) and CR-5B (course-scoped filtering) with their database migration.
 
 **Out of scope (not required):** OCR for scanned PDFs; course enrolment; LLM-generated answers;
 vector databases/Elasticsearch/SQLite FTS; rich document preview; real-time notifications;

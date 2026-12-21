@@ -1,7 +1,8 @@
 # Database Design — CourseQ
 
 **Database:** `course_qa` (MySQL 8.4 LTS, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`)
-**Source of truth:** `database/init.sql` (schema + seeds) and `database/init-test.sql` (test schema).
+**Source of truth:** `database/init.sql` (schema + seeds, **9 tables / 16 foreign keys**) and `database/init-test.sql` (test schema).
+**Upgrade script for existing databases:** `database/migrations/CR-5A_answer_feedback.sql`.
 **ORM mapping:** JPA/Hibernate entities validated at startup (`ddl-auto: validate`).
 
 ---
@@ -14,6 +15,7 @@ erDiagram
     USERS ||--o{ COURSE_DOCUMENTS : "uploads (uploaded_by)"
     USERS ||--o{ FAQS : "creates (created_by)"
     USERS ||--o{ QUERY_HISTORY : "asks (user_id)"
+    USERS ||--o{ ANSWER_FEEDBACK : "gives (user_id)"
 
     COURSE_CATEGORIES ||--o{ COURSES : "groups (category_id)"
 
@@ -29,6 +31,7 @@ erDiagram
     FAQS ||--o{ QUERY_HISTORY : "top_faq_id (nullable)"
 
     QUERY_HISTORY ||--|{ QUERY_RESULT_PASSAGES : "records (query_history_id)"
+    QUERY_HISTORY ||--o| ANSWER_FEEDBACK : "rated by (query_history_id, unique)"
 
     USERS {
         BIGINT id PK
@@ -134,6 +137,15 @@ erDiagram
         INT page_end_snapshot "null"
         INT chunk_index_snapshot "null"
     }
+    ANSWER_FEEDBACK {
+        BIGINT id PK
+        BIGINT query_history_id FK "UNIQUE, CASCADE"
+        BIGINT user_id FK "CASCADE"
+        TINYINT helpful "1 = helpful, 0 = not helpful"
+        VARCHAR comment "500, null"
+        DATETIME created_at
+        DATETIME updated_at
+    }
 ```
 
 ---
@@ -150,9 +162,12 @@ erDiagram
 | 6 | `faqs` | Standard question/answer pairs, optionally scoped to a course and linked to a document. | N:1 to course (CASCADE), document (SET NULL), creator (RESTRICT); referenced by `query_history.top_faq_id` (SET NULL) |
 | 7 | `query_history` | One row per executed search: raw + normalised query, filter, FAQ snapshot, counts, duration. | N:1 to user (CASCADE), course (SET NULL), top FAQ (SET NULL); 1:N to `query_result_passages` (CASCADE) |
 | 8 | `query_result_passages` | Ranked result snapshot for each query; keeps the displayed text, title, course code and location even if the source is later deleted. | N:1 to history (CASCADE); nullable links to chunk and document (SET NULL) |
+| 9 | `answer_feedback` | **CR-5A:** the student's optional rating (Helpful / Not helpful + comment) of the answer stored in one history entry. | 1:1 to `query_history` (UNIQUE FK, CASCADE); N:1 to `users` (CASCADE) |
 
-No extra tables were created: every table maps to an official or refined requirement, and helper
-concepts (e.g. token tables) are unnecessary because MySQL FULLTEXT provides the inverted index.
+Tables 1–8 were created for the official and refined requirements. **Table 9 (`answer_feedback`)
+was added on 21 December 2026 for the instructor's mid-term change request CR-5A**; CR-5B
+(course-scoped filtering) needed no schema change. Helper concepts (e.g. token tables) are
+unnecessary because MySQL FULLTEXT provides the inverted index.
 
 ---
 
@@ -209,6 +224,14 @@ concepts (e.g. token tables) are unnecessary because MySQL FULLTEXT provides the
 * `chunk_id` / `document_id` nullable with `ON DELETE SET NULL` — when the source disappears the API returns `sourceAvailable = false` while the text remains readable.
 * `score`, `matched_terms` — allow re-highlighting and later analysis without re-running the search.
 
+### answer_feedback (CR-5A, added 21 December 2026)
+* `UNIQUE query_history_id` — a history entry can carry **at most one** rating. Rating again updates the same row (`helpful`, `comment`, `updated_at`) instead of inserting a duplicate.
+* `helpful` TINYINT(1) NOT NULL — `1` = helpful, `0` = not helpful. A boolean was chosen deliberately: it is the simplest rating that answers "was this answer useful?" and is easy to aggregate.
+* `comment` VARCHAR(500) NULL — optional free text; the service trims it and stores `NULL` for blank comments. It is rendered with Vue text interpolation (escaped, no `v-html`), so it cannot inject HTML.
+* `user_id` — the student who owns the history entry (also present on `query_history`); stored so the table can be indexed and cascaded directly by user.
+* `created_at` / `updated_at` — when the rating was first given and last changed; the admin dashboard shows the 5 most recently updated items.
+* Indexes: `uk_feedback_history` (unique lookup by history entry), `idx_feedback_user` (per-student cascade), `idx_feedback_helpful` (counts for the admin dashboard).
+
 ---
 
 ## 4. Referential Actions Summary
@@ -229,6 +252,10 @@ concepts (e.g. token tables) are unnecessary because MySQL FULLTEXT provides the
 | `query_result_passages.query_history_id → query_history` | CASCADE | passages belong to one history entry |
 | `query_result_passages.chunk_id → knowledge_chunks` | SET NULL | snapshot survives document/chunk deletion |
 | `query_result_passages.document_id → course_documents` | SET NULL | snapshot survives document deletion |
+| `answer_feedback.query_history_id → query_history` | CASCADE | a rating has no meaning without its history entry; deleting history (or a user, through `query_history.user_id`) removes its feedback |
+| `answer_feedback.user_id → users` | CASCADE | ratings are the student's own data and disappear with the account |
+
+**Totals: 16 foreign keys — 5 RESTRICT, 6 CASCADE, 5 SET NULL.**
 
 ---
 
@@ -243,6 +270,7 @@ concepts (e.g. token tables) are unnecessary because MySQL FULLTEXT provides the
   * `faqs`: `course_id`, `document_id`, `active`.
   * `query_history`: `(user_id, created_at)`, `created_at`, `normalized_query(191)`, `course_id`.
   * `query_result_passages`: unique `(query_history_id, rank_position)`, indexes on the two nullable FKs so SET NULL cascades do not scan the table.
+  * `answer_feedback`: unique `query_history_id` (one rating per entry, direct lookup when listing history), `user_id` (cascade), `helpful` (counts).
 
 ---
 
@@ -283,6 +311,18 @@ WHERE p.document_id IS NULL;
 -- 7. Index usage check
 EXPLAIN SELECT c.id FROM knowledge_chunks c
 WHERE MATCH(c.content, c.section_title) AGAINST ('hashing*' IN BOOLEAN MODE);
+
+-- 8. (CR-5A) Feedback totals for the admin dashboard
+SELECT helpful, COUNT(*) AS total FROM answer_feedback GROUP BY helpful;
+
+-- 9. (CR-5A) Latest 5 feedback items (anonymous — no user id or name selected)
+SELECT f.id, h.query_text, f.helpful, f.comment, f.updated_at
+FROM answer_feedback f JOIN query_history h ON h.id = f.query_history_id
+ORDER BY f.updated_at DESC LIMIT 5;
+
+-- 10. (CR-5B) A student's history filtered by course
+SELECT id, query_text, course_name_snapshot, created_at
+FROM query_history WHERE user_id = 4 AND course_id = 4 ORDER BY created_at DESC;
 ```
 
 ---
@@ -297,3 +337,17 @@ WHERE MATCH(c.content, c.section_title) AGAINST ('hashing*' IN BOOLEAN MODE);
   No state can exist where some chunks are written and the status says READY incorrectly.
 * **Deletion:** chunks are bulk-deleted, then the document row; dependent passages/FAQs become NULL through FKs; the stored file is deleted **after commit** (no orphan rows pointing at already-deleted files; a failed file delete only leaves an unused file and is logged).
 * **Reprocess:** only allowed when not `PROCESSING`; resets status to `UPLOADED` and re-runs the pipeline; old chunks are replaced atomically.
+* **Feedback (CR-5A):** one rating per history entry enforced by `uk_feedback_history`; updating a rating changes the existing row inside one transaction; deleting a history entry (or the user) cascades to its feedback, so no orphan ratings can exist.
+
+---
+
+## 8. Schema Changes after the Mid-Term Change Requests (21 December 2026)
+
+| Change | Schema impact | Where |
+|--------|---------------|-------|
+| **CR-5A** Answer feedback | New table `answer_feedback` (+2 foreign keys, 3 indexes) → **9 tables, 16 foreign keys** | `init.sql`, `init-test.sql`, `database/migrations/CR-5A_answer_feedback.sql` |
+| **CR-5B** Course-scoped filtering | None — reuses the existing indexed `query_history.course_id` column and `faqs.course_id` | `init.sql` unchanged |
+
+The migration was applied to the already-populated development database (4 documents present at
+the time) before any data was reset; all existing rows were preserved and the new table was empty.
+A fresh `mysql -u root < database/init.sql` creates the same 9-table structure.

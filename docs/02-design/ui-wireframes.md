@@ -47,29 +47,57 @@ Relevant passages (5)
 │     [normalization] [database]                      [Open source document] │
 └────────────────────────────────────────────────────────────────────────────┘
 …
+This search was saved to your personal query history (entry #1).
+┌ Was this answer helpful?  (CR-5A) ─────────────────────────────────────────┐
+│ [ optional comment textarea, 500 max ]                                      │
+│ [ Helpful ]  [ Not helpful ]                                                │
+│ after saving: "Thanks — you rated this answer [Helpful]" + comment +        │
+│               [Change feedback]                                             │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 States:
 * Loading: skeleton card.
-* No results: empty state with actionable tips (fewer keywords, spelling, remove course filter, ask instructor).
+* No results: empty state with actionable tips (fewer keywords, spelling, remove course filter, ask instructor) — the feedback card is still shown because the unanswered query is saved to history.
 * Error: red alert with backend message.
 * Relevance tooltip shows the four score components (full-text, coverage, phrase, section).
+* Sending a rating: buttons show a loading spinner; failure shows an error toast and the form stays.
 
 ## 3. Student — My History — `views/student/HistoryView.vue` · screenshot `06-student-history-detail.png`
 
 ```
 My query history                                        [Ask a new question]
-┌ Question │ Course filter │ Results │ Asked at │ Actions ──────────────────┐
-│ database normalization?  │ All courses │ 5 passages [1 FAQ] │ Dec 18… │ View │ Run again │ Delete │
-└─────────────────────────────────────────────────────────────────────────┘
+Filter by course: [ All courses ▾ ]          (CR-5B — reloads from the server)
+┌ Question │ Course filter │ Results │ Feedback │ Asked at │ Actions ─────────────────────────┐
+│ database normalization?  │ All courses │ 5 passages [1 FAQ] │ [Helpful] │ Dec 21… │ View │ Run again │ Delete │
+│ capital of France?       │ DS310 …     │ 0 passages         │ [Not helpful] │ …  │ View │ Run again │ Delete │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
                                               ‹ 1 2 › pagination
 
 Drawer (View):
-┌ Query history entry ─────────────────────────────────────── X ─┐
-│ "What is database normalization?"   Asked …, filter, 54 ms      │
-│ FAQ answer shown at the time  [card; warning if FAQ deleted]    │
-│ Passages shown at the time (5) [cards; warning if doc removed]  │
-└─────────────────────────────────────────────────────────────────┘
+┌ Query history entry ────────────────────────────────────────────────────── X ─┐
+│ "What is database normalization?"   Asked …, filter, 54 ms                      │
+│ Your feedback: [Helpful] Dec 21, 2026 10:13 AM   "Clear explanation…"          │
+│ [Change feedback]                                                               │
+│   …or, if not rated yet: "Was this answer helpful?" [comment] [Helpful] [Not helpful] │
+│ FAQ answer shown at the time  [card; warning if FAQ deleted]                    │
+│ Passages shown at the time (5) [cards; warning if doc removed]                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
+States: empty text changes when a course filter is active ("You have not asked any questions for this course."); the Feedback column shows "—" when no rating exists.
+
+## 3a. Student — Course FAQs — `views/student/FaqBrowseView.vue` · screenshot `09-student-course-faqs.png` (CR-5B)
+
+```
+Course FAQs                                                        [Ask a question]
+Standard questions and answers published by your instructors. General FAQs are shown for every course.
+┌ [ All courses ▾ ]  [ Filter by keyword ]  [ Refresh ]   3 FAQ(s) ──────────────┐
+┌ STANDARD ANSWER ───────────────────────────────────────────────────────────────┐
+│ What is database normalization?                                                │
+│ <answer text>                                            [Database Systems]     │
+└────────────────────────────────────────────────────────────────────────────────┘
+… one card per visible FAQ
+```
+States: loading overlay on the list; empty card ("No FAQs are available for this selection yet.") when the selection/keyword matches nothing.
 
 ## 4. Student — Course Materials — `views/student/CoursesView.vue`
 
@@ -127,10 +155,14 @@ Dialog: Question, Standard answer, Keywords, Course (admin: clearable = General)
 
 ```
 Administration dashboard                              [Refresh statistics]
-┌ Users ┐ ┌ Categories & courses ┐ ┌ Documents ┐ ┌ Knowledge chunks ┐ ┌ FAQs ┐ ┌ Student queries ┐
+┌ Users ┐ ┌ Categories & courses ┐ ┌ Documents ┐ ┌ Knowledge chunks ┐ ┌ FAQs ┐ ┌ Student queries ┐ ┌ Answer feedback ┐
 ┌ Most frequent student questions (anonymous) ┐ ┌ Unanswered questions (knowledge gaps) ┐
 ┌ Recently uploaded documents ───────────────────────────────────────────────────────────┐
+┌ Recent answer feedback (CR-5A) · screenshot `10-admin-feedback.png` ───────────────────┐
+│ Question asked │ Rating ([Helpful]/[Not helpful]) │ Comment │ When   (no student names)│
+└─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+The **Answer feedback** card shows the total number of ratings and "N helpful · M not helpful".
 
 ## 9. Administrator — Users / Categories / Courses · screenshot `08-admin-users.png`
 
@@ -157,6 +189,6 @@ My profile
 
 | Role | Sidebar items |
 |------|---------------|
-| Student | Ask / Search · Course Materials · My History (+ header: My Profile, Sign out) |
+| Student | Ask / Search · **Course FAQs** · Course Materials · My History (+ header: My Profile, Sign out) |
 | Instructor | Dashboard · My Documents · FAQ Management · Knowledge Search |
 | Admin | Dashboard · Users · Categories · Courses · Document Repository · FAQ Management |

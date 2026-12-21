@@ -24,7 +24,7 @@ flowchart LR
         S -. after commit .-> T --> P
     end
 
-    DB[(MySQL 8.4\ncourse_qa\n8 tables + FULLTEXT index)]
+    DB[(MySQL 8.4\ncourse_qa\n9 tables + FULLTEXT index)]
     FS[(Local disk\nbackend/data/uploads\nUUID.ext files)]
 
     V3 -->|"HTTP /api (JSON, multipart, Bearer JWT)"| F
@@ -50,7 +50,7 @@ flowchart LR
 | Security | `security` | JWT creation/verification, request filter, `UserPrincipal`, current-user helper, user loading | `JwtService`, `JwtAuthenticationFilter`, `CustomUserDetailsService`, `CurrentUser` |
 | Web / controllers | `auth`, `user`, `course`, `document`, `knowledge`, `faq`, `admin` | Map HTTP routes, validate request bodies (`@Valid`), apply `@PreAuthorize` role gates, return DTOs | `DocumentController`, `SearchController`, `FaqController`, `AdminUserController` |
 | Business services | same domain packages | Authorisation beyond roles (ownership, scope), transactions, orchestration, DTO mapping | `DocumentService`, `SearchService`, `HistoryService`, `FaqService`, `CourseService`, `UserService` |
-| Domain / entities | `user`, `course`, `document`, `knowledge`, `faq` | JPA entities mapped 1:1 to the 8 tables | `User`, `Course`, `CourseDocument`, `KnowledgeChunk`, `Faq`, `QueryHistory`, `QueryResultPassage` |
+| Domain / entities | `user`, `course`, `document`, `knowledge`, `faq` | JPA entities mapped 1:1 to the 9 tables | `User`, `Course`, `CourseDocument`, `KnowledgeChunk`, `Faq`, `QueryHistory`, `QueryResultPassage`, `AnswerFeedback` |
 | Persistence | repositories next to entities | Derived queries, JPQL with JOIN FETCH, native FULLTEXT queries, bulk delete | `KnowledgeChunkRepository`, `QueryHistoryRepository`, `FaqRepository` |
 | Document pipeline | `storage`, `extraction`, `document` | File validation/storage, format-specific extraction, normalisation, chunking, processing state machine | `FileValidator`, `DocumentStorage`, `PdfTextExtractor`, `DocxTextExtractor`, `PlainTextExtractor`, `MarkdownExtractor`, `DocumentChunker`, `DocumentProcessingService`, `DocumentProcessingDispatcher` |
 | Retrieval | `knowledge`, `faq` | Query analysis, FAQ matching, candidate retrieval, ranking, highlighting | `QueryAnalyzer`, `FaqMatcher`, `PassageRetriever`, `PassageRanker`, `HighlightService` |
@@ -131,7 +131,7 @@ src/
 ├── views/
 │   ├── LoginView.vue
 │   ├── ProfileView.vue
-│   ├── student/          StudentSearchView, HistoryView, CoursesView
+│   ├── student/          StudentSearchView, HistoryView, CoursesView, FaqBrowseView (CR-5B)
 │   ├── instructor/       InstructorDashboard
 │   └── admin/            AdminDashboard, UsersView, CategoriesView, AdminCoursesView
 ├── utils/                highlight.js (segment builder), format.js (dates, sizes, citations, status meta, errors)
@@ -143,6 +143,10 @@ src/
   they adapt course options by role.
 * Loading states (skeleton/table `v-loading`), empty states (`el-empty`), inline dialog errors and
   confirmation dialogs are used consistently.
+* **CR-5A frontend touch points:** the feedback card in `StudentSearchView`, the Feedback column and
+  drawer block in `HistoryView`, and the feedback statistics card + "Recent answer feedback" table
+  in `AdminDashboard`. **CR-5B touch points:** the "Filter by course" select in `HistoryView` and
+  the new `FaqBrowseView` page (route `/faqs`, student menu item "Course FAQs").
 
 ## 7. Key Design Trade-offs (talking points for defence)
 
@@ -154,3 +158,15 @@ src/
 | JWT re-validated against DB each request | Trust token claims until expiry | Disabled users/role changes take effect instantly |
 | Snapshots in history | Live joins to chunks/FAQs | History stays truthful after deletions/edits |
 | LIKE fallback for 2-char tokens | Change server `innodb_ft_min_token_size` | Works on default MySQL settings everywhere; dataset is campus-scale |
+| Separate `answer_feedback` table (CR-5A) | Two columns on `query_history` | Feedback is optional and 1:1; its own `updated_at`, `UNIQUE` constraint and `CASCADE` keep `query_history` focused on the search snapshot and remove ratings automatically with the entry |
+| Filtering by the stored `query_history.course_id` (CR-5B) | Joining results back to chunks per history row | The stored filter is exactly what the student chose, is indexed, needs no extra table, and survives deletion of documents |
+
+## 8. Where the Mid-Term Changes Live (CR-5A / CR-5B, 21 December 2026)
+
+| Layer | CR-5A — Answer Feedback | CR-5B — Course-Scoped Filtering |
+|-------|-------------------------|--------------------------------|
+| Database | new table `answer_feedback` (+2 FKs → 9 tables, 16 FKs); migration `CR-5A_answer_feedback.sql` | none (existing indexed `query_history.course_id`, `faqs.course_id`) |
+| Backend | `AnswerFeedback`, `AnswerFeedbackRepository`, `FeedbackDtos`, `HistoryService.submitFeedback`, `HistoryController` (`PUT /api/history/{id}/feedback`), `AdminStatsService` + `AdminDtos.RecentFeedback` | `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc`, `HistoryService.listMine(page, size, courseId)`, `HistoryController` `courseId` param, `FaqService.listActive` validation |
+| Frontend | `StudentSearchView`, `HistoryView`, `AdminDashboard`, `historyApi.submitFeedback` | `HistoryView` course select, `FaqBrowseView`, router `/faqs`, student menu "Course FAQs" |
+| Tests | `FeedbackIntegrationTest` (4), 4 E2E checks, refreshed screenshots 05/06/07 + new 10 | 2 integration tests, 3 E2E checks, new screenshot 09 |
+| Docs | `CR-5A-answer-feedback.md`, requirements, API spec, DB design, workflows, test plan, defence package, slides | `CR-5B-course-scoped-filtering.md`, requirements, API spec, workflows, test plan, defence package, slides |

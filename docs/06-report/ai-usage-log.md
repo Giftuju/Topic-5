@@ -1,6 +1,6 @@
 # AI Usage Log (Honest Record)
 
-**Student:** Gift Ujunwa · **Project:** CourseQ (Topic 5) · **Period covered:** 18 December 2026 (first development session)
+**Student:** Gift Ujunwa · **Project:** CourseQ (Topic 5) · **Period covered:** 18, 19 and 21 December 2026 (updates appended as work happened)
 
 ## (a) Which AI tools were used
 
@@ -17,9 +17,9 @@ AI assistance was used for **all modules**, always followed by real builds and t
 | Area | AI contribution | How it was verified in this session |
 |------|-----------------|-------------------------------------|
 | Environment setup | Commands to inspect tools, download/install Maven, install/start MySQL | version commands, checksum check, `SELECT VERSION()` |
-| Database | `init.sql`, `init-test.sql`, ERD, design notes | script executed in MySQL, 113 tests against real schema (118 after later test additions) |
-| Backend | All Spring Boot code (security, users, courses, documents, extraction, chunking, retrieval, FAQ, history, admin) | `mvn test`: 113/113 passed at the time (118/118 after later additions); curl smoke tests |
-| Frontend | All Vue views/components, router, store, API layer, CSS | `npm test` 12/12, `npm run build`, 14-step browser E2E |
+| Database | `init.sql`, `init-test.sql`, ERD, design notes, CR-5A `answer_feedback` table + migration | script executed in MySQL, tests against the real schema (124 at the final 21 Dec run) |
+| Backend | All Spring Boot code (security, users, courses, documents, extraction, chunking, retrieval, FAQ, history, admin, CR-5A feedback, CR-5B course-scoped filter) | `mvn test`: 113/113 passed at the time; **124/124 at the final 21 Dec run**; curl smoke tests |
+| Frontend | All Vue views/components, router, store, API layer, CSS, CR-5A feedback UI and CR-5B course filter + Course FAQs page | `npm test` 12/12, `npm run build`, 21-check browser E2E (21 Dec) |
 | Sample files | Generator (`GenerateSamples.java`) and invalid edge-case files | uploaded through the real pipeline; extraction unit tests |
 | Documentation | README, requirements, traceability, design, test report, glossary, this log | cross-checked against the actual code and test output |
 
@@ -67,10 +67,11 @@ No commit history was fabricated; no command output or test result was invented.
 * Every fix was followed by a real build/test run (`mvn test`, `npm test`, `npm run build`,
   `npm run test:e2e`) and, where relevant, by direct database/API inspection (`curl`, `mysql` CLI).
 * I did **not** accept AI output on trust: the failing tests and startup errors above were observed
-  in tool output before they were fixed; the final state is 118 backend tests, 12 frontend tests
-  and 14 browser checks passing, plus 26 manually executed API checks.
+  in tool output before they were fixed; the final state is 124 backend tests, 12 frontend tests
+  and 21 browser checks passing, plus 26 manually executed API checks (18 Dec).
 * **Student responsibility:** before the defence I will re-run every command myself and be able to
   explain each module line by line (study guide: `docs/glossary/` and `docs/07-defence/`). I will
   add to this log any further AI-generated mistakes that I personally discover during that review.
 * **Update 19 Dec 2026:** after four same-day code-quality fixes (matched-term ordering in `HighlightService`, removing the manual authentication-provider bean, environment-configurable search limits, repository cleanup), the backend suite was re-run: **113 tests, 0 failures**.
 * **Update 21 Dec 2026:** five additional edge-case integration tests were added (password reuse rejected, invalid document-status filter, history page-size clamp, FAQ survival after linked-document deletion, course catalogue filters) → **118 backend tests, 0 failures**; a 17-slide presentation deck was created (`slides/`).
+* **Update 21 Dec 2026 (later, CR-5A and CR-5B):** the mid-term change requests were implemented with AI assistance across database, backend and frontend. AI-generated test expectations were again checked against real behaviour instead of being trusted: (a) the admin-dashboard E2E check initially risked matching stale toast text, so the script now waits for Element Plus toasts and dropdown animations to disappear before taking screenshots; (b) the new FAQ course-filter test needed the service to validate the course (`INVALID_COURSE_FILTER`) — the first version of the test only covered existing courses, and the validation plus its 400 assertion were added after reviewing the endpoint against the history filter; (c) the E2E screenshots were inspected visually before committing (a duplicated toast and a half-closed dropdown were visible in the first attempt, so the script was fixed and re-run). Final state: **124 backend tests, 12 frontend tests, 21 browser E2E checks, 0 failures**; the database migration was applied to a populated database and existing rows were verified to survive. The interpretation of the two change-request titles is stated openly in `docs/04-change-requests/` and is not a substitute for the instructor's exact wording.

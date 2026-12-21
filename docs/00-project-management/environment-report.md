@@ -14,7 +14,7 @@ Everything in this report was observed by running commands on the machine; nothi
 | MySQL Server | `mysql`/`mysqld` not found; no `/opt/homebrew/opt/mysql*`; nothing listening on 3306 | Installed `mysql@8.4` (8.4.13.1) with Homebrew using the local proxy, started with `brew services start mysql@8.4`, verified `SELECT VERSION()` and port 3306 |
 | MySQL Workbench | **Not installed** (not in `/Applications`, not found by Spotlight). Earlier assumption corrected. | Not required: database is managed through `mysql` CLI scripts and SQL; GUI client can be installed later if desired |
 | Node.js / npm | Present at `/usr/local/bin` → **v26.15.1 / npm 11.21.3** (installed 18 Dec from `node-v26.15.1.pkg` in Downloads) | Used directly |
-| Git | `git version 2.54.0 (Apple Git-157)`; no `~/.gitconfig` initially | Repository initialised (`main`); on 18 Dec 2026 the student supplied the author identity (`Giftuju <giftujunwa16@gmail.com>`), configured repo-locally, and **15 logical commits** were created with real same-day timestamps; 7 more on 19 Dec; repository pushed to https://github.com/Giftuju/Topic-5 and in sync (24 commits through 19 Dec; more added 21 Dec) |
+| Git | `git version 2.54.0 (Apple Git-157)`; no `~/.gitconfig` initially | Repository initialised (`main`); on 18 Dec 2026 the student supplied the author identity (`Giftuju <giftujunwa16@gmail.com>`), configured repo-locally, and **15 logical commits** were created with real same-day timestamps; 7 more on 19 Dec and 11 on 21 Dec (tests, slides, CR-5A/CR-5B, documentation) → **35 commits** total; repository pushed to https://github.com/Giftuju/Topic-5 |
 | Homebrew | 7.0.21 at `/opt/homebrew`; Cellar was empty | Used to install MySQL |
 | IntelliJ IDEA, VS Code, Chrome, draw.io, Xcode CLT | Present in `/Applications` | Used: Chrome for E2E; IDE optional |
 | Python | `/usr/bin/python3` 3.9.6 | Used only for small helper scripts |
@@ -74,7 +74,7 @@ Google Chrome (installed), used headless by playwright-core 1.66.1
 
 ## 6. Still Unverified / Pending
 
-* No Git blockers remain: remote is pushed and in sync. Keep committing real work each day.
+* No Git blockers remain: the remote is https://github.com/Giftuju/Topic-5 and commits are pushed from the student's Terminal after each work session. Keep committing real work each day.
 * MySQL Workbench installation — not present; not needed for the project.
 * The student's personal ability to rebuild the project from the README on a clean terminal — to be
   practised before the defence (commands are all documented).

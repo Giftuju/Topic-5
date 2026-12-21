@@ -18,7 +18,11 @@ testing. Everything below reflects the actual state.
   the Git author identity **Giftuju <giftujunwa16@gmail.com>** (configured repo-locally); 15 logical
   commits were created the same day on branch `main` with honest same-day timestamps (no backdating),
   the repository was pushed to **https://github.com/Giftuju/Topic-5**, and further real commits were
-  added on 19 Dec (7 commits) and 21 Dec (tests + slides).
+  added on 19 Dec (7 commits) and 21 Dec (tests, slides and the CR-5A/CR-5B change-request work —
+  8 commits so far on 21 Dec).
+* On 21 December 2026 the student's final-deadline brief relayed the instructor's mid-term change
+  requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**; both were
+  implemented and verified the same day (see `docs/04-change-requests/` and the daily log).
 * The first development day is therefore recorded honestly as **18 December 2026** in all
   documentation.
 
@@ -27,11 +31,11 @@ testing. Everything below reflects the actual state.
 | Area | Delivered | Verification |
 |------|-----------|--------------|
 | Environment | Verified JDK 27, Node 26, Git; installed Maven 3.10.3 (checksum-verified); installed and started MySQL 8.4.13 LTS via Homebrew; fixed `~/.zshrc` `PATH` typo; added MySQL to `~/.zprofile` | commands in `environment-report.md` |
-| Database | `init.sql` (8 tables, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests on 18 Dec (118 after later test additions) |
-| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics | `mvn test`: 112/112 pass on 18 Dec (118/118 after later test additions) |
-| Frontend | Vue 3 + Element Plus SPA: login, student search/history/courses, instructor dashboard/documents/FAQs, admin dashboard/users/categories/courses/repository/FAQs, profile | `npm test`: 12/12; `npm run build`; 14-step browser E2E pass |
+| Database | `init.sql` (originally 8 tables; **9 tables since CR-5A on 21 Dec**, constraints, indexes, FULLTEXT, seed data, least-privilege user) and `init-test.sql`; applied to MySQL | `SHOW TABLES`, login smoke test, 112 tests on 18 Dec (124 after the 21 Dec change-request tests) |
+| Backend | Full Spring Boot 4.2.1 application: auth/JWT, RBAC + ownership, categories, courses, users, upload validation & storage, 4 extractors, normaliser, chunker, async processing state machine, FULLTEXT retrieval + re-ranking + highlighting, FAQ matching, history snapshots, admin statistics (**+ CR-5A answer feedback and CR-5B course-scoped filtering on 21 Dec**) | `mvn test`: 112/112 pass on 18 Dec (**124/124 on 21 Dec** after all additions) |
+| Frontend | Vue 3 + Element Plus SPA: login, student search/history/courses, instructor dashboard/documents/FAQs, admin dashboard/users/categories/courses/repository/FAQs, profile (**+ feedback card, history course filter, Course FAQs page and admin feedback table on 21 Dec**) | `npm test`: 12/12; `npm run build`; 14-step browser E2E pass on 18 Dec (**21 checks on 21 Dec**) |
 | Samples | 4 valid course documents + 8 edge-case invalid files + reproducible Java generator | uploaded/processed in E2E and tests |
-| Evidence | 8 real screenshots from the E2E run | `docs/screenshots/` |
+| Evidence | 8 real screenshots from the 18 Dec E2E run (**10 after the 21 Dec run**) | `docs/screenshots/` |
 | Documentation | README, requirements, traceability matrix, architecture, DB design + ERD, workflows, wireframes, API spec, test report, AI usage log, glossary, environment report, this plan | this folder |
 
 ## 3. Recovery Plan (realistic, ordered)
@@ -41,14 +45,32 @@ already exists; the priorities now are **process evidence, understanding, and de
 
 | Priority | Task | Target |
 |----------|------|--------|
-| P0 | ~~Provide Git identity, create logical commits, push to GitHub~~ ✅ done (24 commits through 19 Dec, in sync with github.com/Giftuju/Topic-5; more added 21 Dec) | Keep committing each real work day |
+| P0 | ~~Provide Git identity, create logical commits, push to GitHub~~ ✅ done (35 commits across 18, 19 and 21 Dec; remote github.com/Giftuju/Topic-5) | Keep committing each real work day (22–23 Dec peer-testing fixes) |
 | P0 | Student walks through the codebase using the glossary + architecture docs + defence guide; runs the app and every test personally; explains modules aloud | Before any checkpoint/defence |
-| P1 | Prepare `docs/07-defence/`: 3–5 min demo script, code walkthrough script, 100-question bank with reference answers, live micro-modification exercises, mock defence Q&A | Next session |
-| P1 | Compile final project report (PDF/Word) from the `docs/` sources and create presentation slides | After Day 6–9 items |
-| P2 | When the instructor announces the Day 6 change: analyse, implement across DB/backend/frontend, add regression tests, document in `docs/04-change-requests/` | Within 2 days of announcement |
-| P2 | Day 8 peer testing: run the prepared test scenarios against a classmate's system, file 3–5 reproducible Git Issues with screenshots; record received issues in `docs/05-peer-testing/` | Official Day 8 |
-| P2 | Day 9: fix peer-reported bugs, re-run regression suite, close issues | Official Day 9 |
-| P3 | Optional AI answer synthesis (only if time remains **after** everything mandatory is polished) | Only if spare time exists |
+| P1 | ~~Prepare `docs/07-defence/` (15 files), demo script, 126-question bank, 22 exercises, glossary~~ ✅ done; **student must study and rehearse it** | Before defence (Thu onward) |
+| P1 | ~~Create presentation slides (`slides/`, 19 slides + guide)~~ ✅ done; PowerPoint export by the student | Before defence |
+| P1 | Compile final project report material from the `docs/` sources (`docs/06-report/final-project-report.md`) | 22–23 Dec |
+| P2 | ~~Instructor's change requests CR-5A and CR-5B: analyse, implement across DB/backend/frontend, regression tests, records~~ ✅ done 21 Dec — **confirm the interpretation with the instructor** | Done |
+| P2 | Day 8 peer testing: run the prepared test scenarios against a classmate's system, file 3–5 reproducible Git Issues with screenshots; record received issues in `docs/05-peer-testing/` — **requires the student and a classmate** | 22 Dec 2026 (session) → issues filed → fixes 23 Dec |
+| P2 | Day 9: fix peer-reported bugs, re-run regression suite, close issues | 23 Dec 2026 |
+| P3 | Optional AI answer synthesis (only if time remains **after** everything mandatory is polished) | Not implemented (honest) |
+
+## 3a. Final Deadline Plan — 21 to 23 December 2026
+
+Deadline: **Wednesday 23 December 2026 (evening)** — all development work, mandatory requirements,
+change requests, genuine peer testing, documentation, archive and the final completion report.
+
+| Day | Work (realistic, in order) | Status |
+|-----|----------------------------|--------|
+| **Mon 21 Dec** | Implement CR-5A + CR-5B end-to-end: DB table + migration, backend endpoints, backend tests, frontend screens, E2E extension, full regression, update every document/defence file/slide, commit per layer, push | ✅ done (see daily log) |
+| **Tue 22 Dec** | **Genuine peer-testing session with a classmate** (student participation required): test the classmate's system with `docs/05-peer-testing/00-peer-testing-plan.md`, file 3–5 reproducible Git Issues with screenshots; receive issues on our system; record them honestly. Compile final report material. Student: push 21–22 Dec commits, start presentation/code study | ⏳ next |
+| **Wed 23 Dec** | Fix peer-reported issues with regression tests (commit per fix), final full regression (`mvn test` → 124+ tests, `npm test`, `npm run build`, fresh-DB E2E), complete final report material, rebuild `course-qa-technical-package.zip`, update memory/status, push, produce the **final completion report** (the 10 required items) by the evening | ⏳ planned |
+| **Thu onward** | PowerPoint preparation, studying the completed code, practising SQL and Git commands, demo rehearsal, theoretical and practical defence questions | Student-led |
+
+**Requires the student's own participation (cannot be done by an AI assistant):** the peer-testing
+session and filing of real GitHub Issues on the classmate's repository (Tue 22 Dec), pushing commits
+from the Terminal with the GitHub token, exporting the slides to PowerPoint, and rehearsing the live
+demo and code explanation.
 
 ## 4. Checkpoint Readiness Checklist
 
@@ -56,9 +78,9 @@ already exists; the priorities now are **process evidence, understanding, and de
 |------------|-----------|----------------------|
 | Design review (Day 2 content) | ✅ content ready, ⚠️ late | Present ERD, flowcharts, wireframes, plan as "produced 18 Dec, not on official Day 2" |
 | MVP & Git check (Day 5 content) | ✅ working MVP verified; ⚠️ Git history started on 18 Dec (15 logical commits, single day — not multi-day) | Demo the workflow live; push to GitHub; keep committing each new stage on later days |
-| Change request (Day 6) | ⏳ waiting for announcement | Keep `docs/04-change-requests/` ready; follow the change workflow in requirements doc |
-| Peer testing (Day 8) | ⏳ | Prepare scenario sheet (see defence guide); never fabricate reports |
-| Final defence (Day 10) | ⏳ | Master demo script, code walkthrough, question bank, practice live edits |
+| Change request (Day 6) | ✅ implemented 21 Dec 2026 | CR-5A and CR-5B complete (DB migration, backend, frontend, tests, docs); confirm interpretation wording with the instructor |
+| Peer testing (Day 8) | ⏳ not yet done | Kit ready (`docs/05-peer-testing/`); **hold the real session with a classmate on 22 Dec**, file/receive 3–5 issues with screenshots; never fabricate reports |
+| Final defence (Day 10) | ✅ materials ready, ⏳ student practice | 15-file package, demo script, 126 Q&A, 22 exercises, 19 slides, 10 screenshots; rehearse from Thursday |
 
 ## 5. Risk Register
 
@@ -70,15 +92,16 @@ already exists; the priorities now are **process evidence, understanding, and de
 | Change request affects schema | Medium | Medium | SQL script + JPA entities + DTOs are cleanly separated; migration steps documented in change template |
 | MySQL service stops after reboot | Low | Low | `brew services start mysql@8.4` documented in README |
 | Peer-tester finds bugs | Medium | Low | Automated regression suite (124 tests) catches regressions quickly |
+| No classmate available for the peer-testing session | Medium | High | Arrange the session on 22 Dec with a coursemate; if it truly cannot happen, state it honestly in the report — never invent issues or screenshots |
 
-## 6. Honest Self-Assessment Against the Rubric (as of 18 Dec 2026)
+## 6. Honest Self-Assessment Against the Rubric (updated 21 Dec 2026)
 
 | Rubric dimension | Points | Current honest estimate | Reason |
 |------------------|--------|-------------------------|--------|
-| System completeness & engineering quality (30) | 30 | Strong (≈ 26–28 if unbroken) | All mandatory workflows implemented and verified; RBAC + ownership; consistent error handling; reproducible setup; clean UI |
-| Process milestones, Git & peer testing (25) | 25 | Improving (≈ 12–16 currently) | Milestones were late; Git history exists but is single-day (18 Dec, 15 commits) and not yet pushed; peer testing not yet done; AI log is honest |
-| Mid-term change request response (15) | 15 | Not yet applicable | No change announced; system is structured to absorb changes quickly |
-| Live defence & code mastery (30) | 30 | **Decided by the student's own preparation** | Target Excellent 26–30 requires the student to understand and explain backend logic, SQL, API flow, security and edge cases — study plan in §3 |
+| System completeness & engineering quality (30) | 30 | Strong (≈ 26–28 if unbroken) | All mandatory Topic 5 workflows plus CR-5A/CR-5B implemented and verified (124 backend tests, 12 frontend tests, 21 E2E checks); RBAC + ownership; consistent error handling; reproducible setup; clean UI |
+| Process milestones, Git & peer testing (25) | 25 | Improving (≈ 15–19 currently, depends on peer testing) | Milestones were late (honest record kept); Git history now spans 18, 19 and 21 Dec with 35 commits (last pushed state `5a8c83d`, newer commits pushed by the student); peer testing still pending (22 Dec); AI log is honest |
+| Mid-term change request response (15) | 15 | Strong (≈ 13–15 if the interpretation matches the instructor's wording) | CR-5A and CR-5B implemented end-to-end on 21 Dec: DB migration applied to populated DB, backend, frontend, 6 new integration tests, 7 new E2E checks, change records and updated design docs |
+| Live defence & code mastery (30) | 30 | **Decided by the student's own preparation** | Target Excellent 26–30 requires the student to understand and explain backend logic, SQL, API flow, security and edge cases — study plan in §3 (updated package now covers CR-5A/CR-5B too) |
 
 > A grade is never guaranteed. The biggest lever now is **personal code mastery + Git history +
 > honest process evidence**, not more features.

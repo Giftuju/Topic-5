@@ -8,8 +8,10 @@ extracts the text, splits it into searchable **knowledge chunks**, indexes them 
 students ask natural-language questions or search with keywords. Students receive **prioritised
 standard FAQ answers** followed by **ranked passages with highlighted keywords and real source
 citations** (document title, PDF page number, section heading, chunk number). All searches are
-stored in a private personal **query history**, and administrators oversee users, course
-categories, courses, the document repository, FAQs and site-wide statistics.
+stored in a private personal **query history** that can be filtered by course; students can rate
+each answer **Helpful / Not helpful** with an optional comment and browse a **Course FAQs** page.
+Administrators oversee users, course categories, courses, the document repository, FAQs and
+site-wide statistics (including anonymous answer-feedback counts and recent comments).
 
 ![Student search result](docs/screenshots/05-student-search-result.png)
 
@@ -19,15 +21,17 @@ categories, courses, the document repository, FAQs and site-wide statistics.
 
 | Role | Capabilities |
 |------|--------------|
-| **Student** | Secure login; ask a natural-language question or keyword query; filter by course; read prioritised FAQ answers; inspect ranked passages with highlighted keywords and citations; download source documents; browse course materials; review / delete own query history; change own password |
+| **Student** | Secure login; ask a natural-language question or keyword query; filter by course; read prioritised FAQ answers; inspect ranked passages with highlighted keywords and citations; download source documents; browse course materials; **browse Course FAQs scoped to a course (CR-5B)**; review / delete own query history and **filter it by course (CR-5B)**; **rate any answer Helpful / Not helpful with an optional comment and change the rating later (CR-5A)**; change own password |
 | **Instructor** | Secure login; upload documents to courses assigned to them; follow processing status (Uploaded → Processing → Ready / Failed); preview chunks; edit metadata, move between own courses, reprocess, download, delete own documents; maintain FAQs for own courses |
-| **Administrator** | Secure login; dashboard statistics and popular/unanswered queries (aggregated, anonymous); manage user accounts and roles; manage categories and courses; oversee and manage the whole document repository; maintain any FAQ including general FAQs |
+| **Administrator** | Secure login; dashboard statistics and popular/unanswered queries (aggregated, anonymous) **plus anonymous answer-feedback counts and the latest comments (CR-5A)**; manage user accounts and roles; manage categories and courses; oversee and manage the whole document repository; maintain any FAQ including general FAQs |
 
 Core workflows implemented:
 
 1. **Document pipeline:** validate extension + real content (magic bytes) + size → store under a generated UUID name → extract text (PDFBox / Apache POI / UTF-8 readers) → normalise → chunk with overlap → store chunks with page/section/offset metadata → mark READY.
 2. **Retrieval:** question analysis (tokenise, remove stopwords, sanitise operators) → FAQ matching with strict, explainable thresholds → MySQL InnoDB FULLTEXT candidate generation → explainable Java re-ranking → highlighting → citations → history persistence with snapshots.
 3. **History resilience:** when a document, FAQ or course is later deleted, historical results stay readable through stored snapshots and are flagged "source removed".
+4. **Answer feedback (CR-5A, 21 Dec 2026):** one optional rating per history entry (`answer_feedback` table, `PUT /api/history/{id}/feedback`), shown in the student's history and summarised anonymously on the admin dashboard.
+5. **Course-scoped filtering (CR-5B, 21 Dec 2026):** `GET /api/history?courseId=` filters a student's own history, `GET /api/faqs?courseId=` scopes active FAQs (general FAQs stay visible), and the new **Course FAQs** page exposes this in the UI. Unknown course ids return `400 INVALID_COURSE_FILTER`. Details: `docs/04-change-requests/`.
 
 ---
 
@@ -59,8 +63,9 @@ course-qa/
 ├── .env.example                  ← optional environment overrides
 ├── .gitignore
 ├── database/
-│   ├── init.sql                  ← creates `course_qa`, app user, 8 tables, indexes, seed data
-│   └── init-test.sql             ← creates `course_qa_test` schema for the automated tests
+│   ├── init.sql                  ← creates `course_qa`, app user, 9 tables, indexes, seed data
+│   ├── init-test.sql             ← creates `course_qa_test` schema for the automated tests
+│   └── migrations/               ← upgrade scripts for existing databases (CR-5A_answer_feedback.sql)
 ├── backend/                      ← Spring Boot 4.2.1 / Java 27 / Maven
 │   ├── pom.xml
 │   └── src/
@@ -75,11 +80,11 @@ course-qa/
 │       │   ├── document/         ← upload, validation, processing state machine, service, controller
 │       │   ├── storage/          ← DocumentStorage (UUID names, path-traversal protection)
 │       │   ├── extraction/       ← 4 extractors, TextNormalizer, DocumentChunker
-│       │   ├── knowledge/        ← chunks, QueryAnalyzer, PassageRetriever/Ranker, HighlightService, SearchService, history
+│       │   ├── knowledge/        ← chunks, QueryAnalyzer, PassageRetriever/Ranker, HighlightService, SearchService, history, answer feedback
 │       │   ├── faq/              ← Faq entity, FaqMatcher, management service/controller
 │       │   └── admin/            ← dashboard statistics
 │       ├── main/resources/application.yml
-│       └── test/                 ← 118 JUnit tests + application-test.yml + reset-test-data.sql
+│       └── test/                 ← 124 JUnit tests + application-test.yml + reset-test-data.sql
 ├── frontend/                     ← Vue 3 + Element Plus (Vite)
 │   ├── package.json
 │   ├── vite.config.js            ← dev proxy /api → http://localhost:8080
@@ -89,7 +94,7 @@ course-qa/
 │   ├── valid/                    ← 4 demonstration course documents (PDF, DOCX, TXT, MD)
 │   ├── invalid/                  ← 8 edge-case files (empty, fake, scanned, locked, corrupted…)
 │   └── tools/GenerateSamples.java← reproducible generator for all sample files
-├── slides/                       ← 17-slide HTML presentation deck + presenting guide
+├── slides/                       ← 19-slide HTML presentation deck + presenting guide
 │   ├── courseqa-defence-slides.html ← self-contained slides (open in Chrome, arrow keys, print to PDF)
 │   └── README.md
 └── docs/
@@ -97,10 +102,10 @@ course-qa/
     ├── 01-requirements/          ← requirements analysis, requirement traceability matrix
     ├── 02-design/                ← architecture, database design (ERD), workflows, UI wireframes, API spec
     ├── 03-testing/               ← test plan and genuine results
-    ├── 04-change-requests/       ← Day 6 change-request analysis & implementation template (ready; awaiting announcement)
+    ├── 04-change-requests/       ← CR-5A answer feedback + CR-5B course-scoped filtering records (implemented 21 Dec 2026) + template
     ├── 05-peer-testing/          ← Day 8 peer-testing plan, scenario sheet, issue template and trackers
-    ├── 06-report/                ← AI usage log (project report compiled near submission)
-    ├── 07-defence/               ← technical understanding package: overview, code reference, 120-question bank, 16 exercises, demo script, glossary
+    ├── 06-report/                ← AI usage log, final project report material
+    ├── 07-defence/               ← technical understanding package: overview, code reference, 126-question bank, 22 exercises, demo script, glossary
     ├── glossary/                 ← cumulative project technical glossary
     └── screenshots/              ← real screenshots captured by the E2E browser test
 ```
@@ -225,11 +230,11 @@ documented in the testing docs.
 
 ## 8. Running the Tests
 
-| Suite | Command | Result (backend last run 21 Dec 2026; frontend/E2E last run 18 Dec 2026) |
+| Suite | Command | Result (all suites last run 21 Dec 2026) |
 |-------|---------|------------------------|
-| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **118 tests, 0 failures** (15 test classes) |
+| Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **124 tests, 0 failures** (73 unit + 51 integration, 16 test classes) |
 | Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **12 tests, 0 failures** (3 files) |
-| Browser end-to-end (real Chrome via Playwright-core) | `cd frontend && npm run test:e2e` | **14 checks passed**, 8 screenshots saved to `docs/screenshots/` |
+| Browser end-to-end (real Chrome via Playwright-core) | `cd frontend && npm run test:e2e` | **21 checks passed** (includes CR-5A feedback and CR-5B course-filter checks), 10 screenshots saved to `docs/screenshots/` |
 | Manual API edge-case checks (curl) | see `docs/03-testing/test-plan-and-results.md` | all recorded as executed |
 
 Requirements for the automated tests:
@@ -243,7 +248,8 @@ Requirements for the automated tests:
   (see `docs/06-report/ai-usage-log.md`).
 * The E2E test expects a freshly initialised `course_qa` database (run `init.sql`) plus both
   servers running (sections 5.3 and 5.4). It uploads the four valid sample documents and performs
-  searches/history actions through the real UI. On a non-macOS machine set `CHROME_PATH`.
+  searches, answer ratings (CR-5A), course-filtered history checks and Course FAQs checks (CR-5B)
+  through the real UI. On a non-macOS machine set `CHROME_PATH`.
 
 ---
 
@@ -293,10 +299,11 @@ Errors always use the same JSON shape: `{ timestamp, status, error, code, messag
 | `GET /api/documents/{id}/chunks?page=&size=` | owner, ADMIN | Chunk preview (processing info) |
 | `GET /api/documents/{id}/download` | any (READY) / owner, ADMIN | Download original file |
 | `POST /api/search` `{ query, courseId? }` | any | FAQ + passage retrieval, recorded in history |
-| `GET /api/faqs?courseId=&documentId=` | any | Active FAQs |
+| `GET /api/faqs?courseId=&documentId=` | any | Active FAQs; with `courseId` returns that course's FAQs + general FAQs; unknown course → 400 `INVALID_COURSE_FILTER` |
 | `GET /api/faqs/manage`, `POST /api/faqs`, `PUT/DELETE /api/faqs/{id}` | INSTRUCTOR (own courses/own FAQs), ADMIN (all) | FAQ maintenance |
-| `GET /api/history?page=&size=`, `GET/DELETE /api/history/{id}` | owner only | Personal query history |
-| `GET /api/admin/stats` | ADMIN | Dashboard statistics + popular/unanswered queries |
+| `GET /api/history?page=&size=&courseId=`, `GET/DELETE /api/history/{id}` | owner only | Personal query history (optional `courseId` filter, CR-5B; unknown course → 400 `INVALID_COURSE_FILTER`); detail includes stored feedback |
+| `PUT /api/history/{id}/feedback` `{ helpful, comment? }` | owner only | **CR-5A:** create or update the rating (Helpful / Not helpful + optional comment ≤ 500 chars) of one of your history entries |
+| `GET /api/admin/stats` | ADMIN | Dashboard statistics + popular/unanswered queries + anonymous answer-feedback counts and latest comments (CR-5A) |
 | `GET/POST /api/admin/users`, `PUT/DELETE /api/admin/users/{id}`, `PUT /api/admin/users/{id}/password` | ADMIN | User & role management |
 
 Full request/response details: `docs/02-design/api-specification.md`.
@@ -311,6 +318,7 @@ Full request/response details: `docs/02-design/api-specification.md`.
 * **Uploads:** extension whitelist, magic-byte and ZIP-structure validation, strict UTF-8 check, 20 MB cap, generated UUID filenames, path-traversal guard (`resolveSafely`), original filename never used on disk.
 * **Injection/XSS:** JPA parameter binding and alphanumeric-only tokenisation for the FULLTEXT boolean query; highlighting is returned as offsets and rendered with Vue text interpolation (no `v-html`).
 * **Errors:** global `@RestControllerAdvice` returns consistent safe messages; stack traces and SQL never reach the client.
+* **Feedback (CR-5A):** a student can rate only their own history entry (service ownership check → 403/404); comments are stored as plain text (≤ 500 chars) and rendered escaped by Vue; admin statistics never include the student's id or name.
 * **Database:** least-privilege `course_app` user (SELECT/INSERT/UPDATE/DELETE only), FK constraints, CHECK constraints, unique keys, `ON DELETE SET NULL` snapshots for history.
 * **Secrets:** environment variables with development defaults; `.env` files ignored by Git.
 
@@ -323,6 +331,9 @@ Full request/response details: `docs/02-design/api-specification.md`.
 * Document processing is single-node local file storage (as required); no distributed storage.
 * DOCX page numbers are not invented — only heading-based section titles are recorded; PDF page numbers are real.
 * Full Element Plus is imported globally (larger JS bundle, acceptable for a campus LAN deployment).
+* Answer feedback (CR-5A) is a simple Helpful / Not helpful rating with an optional comment; it does not automatically re-rank passages or create FAQ suggestions, and comments have no moderation beyond the 500-character limit.
+* History course filtering (CR-5B) matches the course filter recorded when the question was asked (entries asked with "All courses" are not assigned to a course); it is single-select.
+* The wording of the instructor's change requests was available as the titles "Answer Feedback" and "Course-Scoped Filtering"; the interpretation implemented is documented in `docs/04-change-requests/`.
 
 ---
 
@@ -335,7 +346,7 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | Development plan & honest status / recovery plan | `docs/00-project-management/development-plan.md` |
 | Environment verification report | `docs/00-project-management/environment-report.md` |
 | Honest daily work log | `docs/00-project-management/daily-log.md` |
-| Day 6 change-request template | `docs/04-change-requests/00-change-request-template.md` |
+| Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering) | `docs/04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` (+ blank template `00-change-request-template.md`) |
 | Day 8 peer-testing plan & issue template | `docs/05-peer-testing/00-peer-testing-plan.md`, `01-issue-report-template.md` |
 | System architecture | `docs/02-design/system-architecture.md` |
 | Database design & ERD | `docs/02-design/database-design.md` |
@@ -346,5 +357,5 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | AI usage log (honest) | `docs/06-report/ai-usage-log.md` |
 | Project technical glossary | `docs/glossary/project-technical-glossary.md` |
 | **Technical understanding package (progress presentation, code walkthrough, Q&A bank, exercises, demo script)** | `docs/07-defence/README.md` |
-| **Presentation slides (17 slides) + presenting guide** | `slides/courseqa-defence-slides.html`, `slides/README.md` |
+| **Presentation slides (19 slides) + presenting guide** | `slides/courseqa-defence-slides.html`, `slides/README.md` |
 | Screenshots captured by the E2E test | `docs/screenshots/` |

@@ -1,7 +1,9 @@
 # Day 6 Requirement Change Request — Analysis & Implementation Template
 
-**Status:** ⏳ No change request has been announced by the instructor yet (as of 19 December 2026).
-This template is ready to be filled in immediately when the request is given.
+**Status:** 📋 Blank template. The instructor's mid-term change requests (received 21 December 2026)
+are recorded in [`CR-5A-answer-feedback.md`](CR-5A-answer-feedback.md) and
+[`CR-5B-course-scoped-filtering.md`](CR-5B-course-scoped-filtering.md), both completed on
+21 December 2026. This template stays as the reference structure.
 
 **Official rule (Course Guidelines §3):** the instructor announces 1–2 realistic requirement
 changes on Day 6; the database, backend and frontend must be updated accordingly by Day 8, without
