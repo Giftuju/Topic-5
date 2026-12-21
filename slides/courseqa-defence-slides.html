@@ -55,6 +55,19 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; align-content: start; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; align-content: start; }
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .dbgrid { gap: 12px; }
+    .dbgrid .card { padding: 10px 14px; }
+    .dbgrid h3 { font-size: 15px; margin-bottom: 3px; }
+    .dbgrid .small { font-size: 13px; line-height: 1.35; }
+    .dbtable { margin-top: 12px; }
+    .dbtable th, .dbtable td { padding: 6px 10px; font-size: 14.5px; }
+    .crcards { gap: 14px; }
+    .crcards .card { padding: 12px 16px; }
+    .crcards h3 { font-size: 16px; margin-bottom: 4px; }
+    .crcards ul { margin-top: 2px; padding-left: 18px; }
+    .crcards li { font-size: 14.5px; line-height: 1.38; margin-bottom: 4px; }
+    .crthumbs { margin-top: 12px; max-width: 620px; width: 100%; margin-left: auto; margin-right: auto; }
+    .crthumbs img { max-height: 168px; width: 100%; object-fit: cover; object-position: top; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px 20px; box-shadow: 0 2px 10px rgba(23, 37, 68, 0.06);
@@ -211,6 +224,7 @@
         <li class="ok">FAQs with standard answers, prioritised during lookup</li>
         <li class="ok">Automatic logging of queries &amp; results for analysis</li>
         <li class="ok">Admin: categories, repository oversight, user roles</li>
+        <li class="ok">Mid-term changes: CR-5A Answer Feedback &amp; CR-5B Course-Scoped Filtering</li>
       </ul>
       <div class="card">
         <h3>Deliberately out of scope</h3>
@@ -267,8 +281,8 @@
   <!-- 7 · DATABASE -->
   <section class="slide">
     <span class="kicker">06 · Database design</span>
-    <h2>8 tables · 14 foreign keys · 1 FULLTEXT index</h2>
-    <div class="grid4">
+    <h2>9 tables · 16 foreign keys · 1 FULLTEXT index</h2>
+    <div class="grid3 dbgrid">
       <div class="card"><h3>users</h3><p class="small">Accounts &amp; roles (STUDENT / INSTRUCTOR / ADMIN), BCrypt hash, active flag</p></div>
       <div class="card"><h3>course_categories</h3><p class="small">Top-level grouping; name UNIQUE</p></div>
       <div class="card"><h3>courses</h3><p class="small">code UNIQUE, category, instructor</p></div>
@@ -277,11 +291,12 @@
       <div class="card"><h3>faqs</h3><p class="small">Standard Q&amp;A, optional course &amp; document, keywords, priority, active</p></div>
       <div class="card"><h3>query_history</h3><p class="small">One row per search + FAQ snapshot</p></div>
       <div class="card"><h3>query_result_passages</h3><p class="small">Ranked passage snapshots with score &amp; matched terms</p></div>
+      <div class="card accent"><h3>answer_feedback</h3><p class="small"><strong>CR-5A:</strong> one optional rating per history entry (UNIQUE <code>query_history_id</code>): helpful, comment, timestamps</p></div>
     </div>
-    <table style="margin-top:16px">
+    <table class="dbtable">
       <tr><th>Referential action</th><th>Example</th><th>Why</th></tr>
       <tr><td><strong>RESTRICT</strong> (5)</td><td>courses.category_id, course_documents.course_id</td><td>Never delete a parent that is still in use</td></tr>
-      <tr><td><strong>CASCADE</strong> (4)</td><td>knowledge_chunks.document_id, query_result_passages.query_history_id</td><td>Children have no meaning without the parent</td></tr>
+      <tr><td><strong>CASCADE</strong> (6)</td><td>knowledge_chunks.document_id, query_result_passages.query_history_id, answer_feedback.query_history_id</td><td>Children have no meaning without the parent</td></tr>
       <tr><td><strong>SET NULL</strong> (5)</td><td>query_result_passages.document_id, faqs.document_id</td><td>History snapshots stay readable after deletion</td></tr>
     </table>
   </section>
@@ -385,9 +400,87 @@
     </div>
   </section>
 
-  <!-- 11 · SECURITY -->
+  <!-- 11 · CR-5A -->
   <section class="slide">
-    <span class="kicker">10 · Security engineering</span>
+    <span class="kicker">10 · Mid-term change CR-5A — Answer Feedback</span>
+    <h2>Students rate the answers they receive — once per history entry</h2>
+    <div class="grid3">
+      <div class="card primary">
+        <h3>Database &amp; entity</h3>
+        <ul>
+          <li>New table <code>answer_feedback</code> → <strong>9 tables, 16 FKs</strong></li>
+          <li><code>UNIQUE query_history_id</code> — at most one rating per entry</li>
+          <li><code>helpful</code> (TINYINT 1/0) + optional <code>comment</code> ≤ 500</li>
+          <li>Two <code>ON DELETE CASCADE</code> FKs (history, user)</li>
+          <li>Migration <code>CR-5A_answer_feedback.sql</code> applied to a populated DB (rows kept)</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>Backend API</h3>
+        <ul>
+          <li><code>PUT /api/history/{id}/feedback</code> — <code>@Valid FeedbackRequest</code></li>
+          <li><code>findOwned(id)</code>: 404 unknown · <strong>403</strong> not the owner</li>
+          <li>Upsert: no row → insert; exists → update the same row</li>
+          <li>History list adds <code>feedbackHelpful</code>; detail adds <code>feedback</code></li>
+          <li>Admin stats: helpful / not-helpful counts + 5 latest comments, <strong>no student identity</strong></li>
+        </ul>
+      </div>
+      <div class="card primary">
+        <h3>Frontend &amp; tests</h3>
+        <ul>
+          <li>Search page: "Was this answer helpful?" card + comment + Change feedback</li>
+          <li>My History: Feedback column, drawer rating, "Filter by course"</li>
+          <li>Admin dashboard: Answer feedback card + Recent answer feedback table</li>
+          <li><code>FeedbackIntegrationTest</code> (4 tests) + 4 real-Chrome E2E checks</li>
+          <li>Interpretation recorded openly in <code>CR-5A-answer-feedback.md</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · CR-5B -->
+  <section class="slide">
+    <span class="kicker">11 · Mid-term change CR-5B — Course-Scoped Filtering</span>
+    <h2>One course, consistently — search, history and Course FAQs</h2>
+    <div class="grid3 crcards">
+      <div class="card primary">
+        <h3>Query history by course</h3>
+        <ul>
+          <li><code>GET /api/history?courseId={id}</code></li>
+          <li><code>findByUserIdAndCourseIdOrderByCreatedAtDesc(...)</code></li>
+          <li>Caller id always from the JWT → never another student's rows</li>
+          <li>Unknown course → <strong>400 <code>INVALID_COURSE_FILTER</code></strong></li>
+          <li>Course deleted → <code>SET NULL</code>, history survives</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>Course FAQs page</h3>
+        <ul>
+          <li>New student page <strong>Course FAQs</strong> (<code>/faqs</code>)</li>
+          <li><code>GET /api/faqs?courseId={id}</code> → that course's FAQs <strong>+ general FAQs</strong></li>
+          <li>Same validation: unknown course → 400</li>
+          <li>Keyword filter on the page; search page filter unchanged</li>
+        </ul>
+      </div>
+      <div class="card primary">
+        <h3>No schema change + tests</h3>
+        <ul>
+          <li>Reuses indexed <code>query_history.course_id</code> and <code>faqs.course_id</code></li>
+          <li>2 new integration tests (history filter + isolation; course/general FAQs + 400)</li>
+          <li>3 real-Chrome E2E checks</li>
+          <li>Interpretation in <code>CR-5B-course-scoped-filtering.md</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="thumbs crthumbs">
+      <img src="../docs/screenshots/09-student-course-faqs.png" alt="Student Course FAQs page filtered to CS301, showing the two CS301 FAQs and the general FAQ" />
+      <img src="../docs/screenshots/10-admin-feedback.png" alt="Admin dashboard Recent answer feedback table with one helpful and one not-helpful rating" />
+    </div>
+  </section>
+
+  <!-- 13 · SECURITY -->
+  <section class="slide">
+    <span class="kicker">12 · Security engineering</span>
     <h2>Defence in depth on the server side</h2>
     <div class="grid2">
       <div class="card">
@@ -427,21 +520,21 @@
     </div>
   </section>
 
-  <!-- 12 · SCREENSHOT -->
+  <!-- 14 · SCREENSHOT -->
   <section class="slide">
-    <span class="kicker">11 · The system in action</span>
+    <span class="kicker">13 · The system in action</span>
     <h2>Student question → prioritised FAQ → cited, highlighted passages</h2>
     <img class="shot" src="../docs/screenshots/05-student-search-result.png" alt="CourseQ student search result: FAQ answer and ranked passages with highlighted keywords and citations" />
   </section>
 
-  <!-- 13 · EVIDENCE -->
+  <!-- 15 · EVIDENCE -->
   <section class="slide">
-    <span class="kicker">12 · Verification evidence</span>
+    <span class="kicker">14 · Verification evidence</span>
     <h2>Tested at every layer — results actually executed</h2>
     <div class="grid4" style="margin-bottom:14px">
-      <div class="card" style="text-align:center"><div class="big">118</div><p class="small">backend tests<br/>73 unit · 45 integration<br/>0 failures</p></div>
+      <div class="card" style="text-align:center"><div class="big">124</div><p class="small">backend tests<br/>73 unit · 51 integration<br/>0 failures</p></div>
       <div class="card" style="text-align:center"><div class="big">12</div><p class="small">Vitest frontend tests<br/>highlight · XSS · format</p></div>
-      <div class="card" style="text-align:center"><div class="big">14</div><p class="small">real-Chrome E2E checks<br/>8 screenshots captured</p></div>
+      <div class="card" style="text-align:center"><div class="big">21</div><p class="small">real-Chrome E2E checks<br/>10 screenshots captured</p></div>
       <div class="card" style="text-align:center"><div class="big">26</div><p class="small">manual API edge checks<br/>recorded MAN-01…26</p></div>
     </div>
     <div class="thumbs" style="max-height:36vh">
@@ -450,9 +543,9 @@
     </div>
   </section>
 
-  <!-- 14 · PROBLEMS FIXED -->
+  <!-- 16 · PROBLEMS FIXED -->
   <section class="slide">
-    <span class="kicker">13 · Real problems found and fixed</span>
+    <span class="kicker">15 · Real problems found and fixed</span>
     <h2>Honest engineering log — symptom → cause → fix</h2>
     <table>
       <tr><th>Problem observed</th><th>Cause</th><th>Fix</th></tr>
@@ -462,52 +555,54 @@
       <tr><td>Integration search tests returned NO_RESULTS</td><td>InnoDB FULLTEXT exposes rows only after COMMIT</td><td>Dedicated <code>course_qa_test</code> DB + reset script per test</td></tr>
       <tr><td><code>TransientPropertyValueException</code> on delete</td><td>Bulk JPQL delete left managed chunks in persistence context</td><td><code>@Modifying(flush/clear Automatically)</code> + reorder deletes</td></tr>
       <tr><td>Startup warning; unordered <code>matchedTerms</code>; hard-coded limits</td><td>Manual auth-provider bean; <code>Set.copyOf</code>; literal YAML</td><td>Auto-config, <code>LinkedHashSet</code> in query order, env vars</td></tr>
+      <tr><td>FAQ filter silently accepted unknown <code>courseId</code> (21 Dec)</td><td>Java-side filter never checked course existence</td><td><code>existsById</code> → 400 <code>INVALID_COURSE_FILTER</code> + test</td></tr>
     </table>
   </section>
 
-  <!-- 15 · STATUS -->
+  <!-- 17 · STATUS -->
   <section class="slide">
-    <span class="kicker">14 · Honest status</span>
+    <span class="kicker">16 · Honest status</span>
     <h2>What is done, what is pending — no fabrication</h2>
     <div class="grid2">
       <div class="card accent">
         <h3>Done and verified</h3>
         <ul>
           <li>Complete mandatory Topic 5 system (all 3 roles, pipeline, retrieval, FAQ, history, admin)</li>
-          <li>Database schema, sample documents, 118 backend + 12 frontend + 14 E2E + 26 manual checks</li>
-          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package</li>
-          <li>Git history with real timestamps (24 commits through 19 Dec), pushed to GitHub</li>
+          <li><strong>CR-5A Answer Feedback and CR-5B Course-Scoped Filtering</strong> implemented end-to-end on 21 Dec (migration, backend, frontend, tests, docs)</li>
+          <li>Database schema (9 tables, 16 FKs), sample documents, 124 backend + 12 frontend + 21 E2E + 26 manual checks</li>
+          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package, 126-question bank, 22 exercises</li>
+          <li>Git history with real timestamps (35 commits across 18, 19 and 21 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
         </ul>
       </div>
       <div class="card amber">
         <h3>Pending / honest notes</h3>
         <ul>
           <li>Work started on <strong>18 Dec 2026</strong>; official Day 2 / Day 5 checkpoints were not delivered on their days</li>
-          <li>Day 6 change request: not yet announced — template ready</li>
-          <li>Day 8 peer testing: not yet performed — scenario sheet + issue template ready</li>
-          <li>Final report compilation; optional LLM synthesis not started</li>
+          <li>CR-5A / CR-5B implemented from the titles relayed on 21 Dec — interpretation documented; confirm wording with the instructor</li>
+          <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — scheduled 22 Dec, fixes 23 Dec; never fabricated</li>
+          <li>Optional LLM synthesis not implemented; final report material compiled by 23 Dec</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 16 · ROADMAP -->
+  <!-- 18 · ROADMAP -->
   <section class="slide">
-    <span class="kicker">15 · Next steps</span>
-    <h2>From working product to complete submission</h2>
+    <span class="kicker">17 · Next steps</span>
+    <h2>Final deadline Wednesday 23 December — then defence preparation</h2>
     <div class="grid3">
-      <div class="card primary"><h3>1 · Change request</h3><p class="small">When the instructor announces it: update database, backend, frontend, tests and docs; migrate existing data; regression-test everything; commit per layer.</p></div>
-      <div class="card primary"><h3>2 · Peer testing &amp; fixes</h3><p class="small">File 3–5 reproducible issues with screenshots on a classmate's repository; fix and close issues received on ours; add regression tests.</p></div>
-      <div class="card primary"><h3>3 · Final deliverables</h3><p class="small">Compile the final report from the documentation, rehearse the live demo and code walkthrough, and practise live code modifications.</p></div>
+      <div class="card primary"><h3>1 · Peer testing (22 Dec)</h3><p class="small">Genuine session with a classmate: test their system, file 3–5 reproducible GitHub Issues with screenshots; receive issues on ours and record them honestly.</p></div>
+      <div class="card primary"><h3>2 · Fixes &amp; final regression (23 Dec)</h3><p class="small">Fix peer-reported bugs with regression tests; re-run 124 backend tests, 12 frontend tests, build and the 21-check E2E; rebuild the source archive; final completion report.</p></div>
+      <div class="card primary"><h3>3 · Defence mastery (Thu onward)</h3><p class="small">PowerPoint preparation, studying the completed code, practising SQL and Git, rehearsing the live demo (including a CR-5A/CR-5B modification) and the Q&amp;A bank.</p></div>
     </div>
-    <p class="quote">"The product is complete and tested; the remaining work is process evidence, the announced change, and defence mastery."</p>
+    <p class="quote">"The product and both mid-term changes are complete and tested; what remains is honest peer-testing evidence and my own defence readiness."</p>
   </section>
 
-  <!-- 17 · THANK YOU -->
+  <!-- 19 · THANK YOU -->
   <section class="slide title-slide">
     <span class="kicker">Questions &amp; live demonstration</span>
     <h1>Thank you</h1>
-    <div class="subtitle">CourseQ — Topic 5<br/>Demo: student question → FAQ + cited passages → history → instructor upload → admin dashboard</div>
+    <div class="subtitle">CourseQ — Topic 5<br/>Demo: student question → FAQ + cited passages → feedback → history &amp; Course FAQs → instructor upload → admin dashboard</div>
     <div class="author"><strong>Gift Ujunwa (Giftuju)</strong><br/>github.com/Giftuju/Topic-5</div>
   </section>
 
@@ -515,7 +610,7 @@
 
 <div class="nav">
   <button id="prev" type="button" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter">1 / 17</span>
+  <span id="counter">1 / 19</span>
   <button id="next" type="button" aria-label="Next slide">Next ›</button>
 </div>
 <div class="progress"><div id="bar"></div></div>

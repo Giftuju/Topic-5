@@ -325,9 +325,10 @@ source is deleted the FK becomes NULL (ON DELETE SET NULL) and the API reports `
 
 | Endpoint | Behaviour |
 |----------|-----------|
-| `GET /api/history?page=0&size=10` | `historyRepository.findByUserIdOrderByCreatedAtDesc(currentUser.id(), PageRequest.of(page, clamp(size,1,50)))` → `PageResponse<HistorySummary>` (id, queryText, courseName, resultCount, faqMatchCount, topFaqQuestion, durationMs, createdAt) |
-| `GET /api/history/{id}` | `findWithDetailsById` (JOIN FETCH user, course) → 404 if absent → **403 if `history.user.id ≠ currentUser.id`** ("You can only view your own query history") → loads passages ordered by rank → `TopFaqSnapshot(faqId or null, question, answer, faqStillExists = topFaq != null)` → each `HistoryPassage` re-highlights the saved text with `highlightService.analyzeMatch(passageText, savedMatchedTerms)` and sets `sourceAvailable = passage.getDocument() != null` |
-| `DELETE /api/history/{id}` | `findOwned(id)` (same 404/403 rules) → `historyRepository.delete(history)`; passages removed by `ON DELETE CASCADE` |
+| `GET /api/history?page=0&size=10&courseId=` | If `courseId != null`: validate `courseRepository.existsById(courseId)` → else **400 `INVALID_COURSE_FILTER`**; then `findByUserIdOrderByCreatedAtDesc(...)` (no filter) or **`findByUserIdAndCourseIdOrderByCreatedAtDesc(currentUser.id(), courseId, ...)` (CR-5B)** with `PageRequest.of(page, clamp(size,1,50))`. Feedback flags for the page's entries are loaded in one query (`findByQueryHistoryIdIn`) → `PageResponse<HistorySummary>` (id, queryText, courseName, resultCount, faqMatchCount, topFaqQuestion, **feedbackHelpful** (true/false/null), durationMs, createdAt) |
+| `GET /api/history/{id}` | `findWithDetailsById` (JOIN FETCH user, course) → 404 if absent → **403 if `history.user.id ≠ currentUser.id`** ("You can only view your own query history") → loads passages ordered by rank → `TopFaqSnapshot(faqId or null, question, answer, faqStillExists = topFaq != null)` → each `HistoryPassage` re-highlights the saved text with `highlightService.analyzeMatch(passageText, savedMatchedTerms)` and sets `sourceAvailable = passage.getDocument() != null` → **`feedback`** = `FeedbackResponse` of the entry's rating or `null` (CR-5A) |
+| `PUT /api/history/{id}/feedback` | **CR-5A (added 21 Dec 2026).** Body `FeedbackRequest(helpful @NotNull, comment @Size(max=500))`. `findOwned(id)` (404 unknown, 403 not owner) → `trimToNull(comment)` → `findByQueryHistoryId(id)`: absent → `new AnswerFeedback(history, history.getUser(), helpful, comment)`; present → update `helpful` and `comment` on the same row → save → `FeedbackResponse(id, queryHistoryId, helpful, comment, createdAt, updatedAt)`. `@Transactional`. Tested by `FeedbackIntegrationTest` (4 tests) |
+| `DELETE /api/history/{id}` | `findOwned(id)` (same 404/403 rules) → `historyRepository.delete(history)`; passages **and the feedback row** are removed by `ON DELETE CASCADE` (`fk_passages_history`, `fk_feedback_history`) |
 
 ### 10.3 Aggregated analytics for administrators (`AdminStatsService` + `QueryHistoryRepository`)
 
@@ -350,6 +351,12 @@ source is deleted the FK becomes NULL (ON DELETE SET NULL) and the API reports `
 * Returned in `GET /api/admin/stats` as `topQueries`, `unansweredQueries`, `totalQueries`,
   `noResultQueries`, `queriesLast7Days`. **No student identity is exposed** — only the first query
   text, counts and last-asked timestamp.
+* **CR-5A feedback analytics (added 21 Dec 2026):** `feedbackRepository.countByHelpful(true)` →
+  `helpfulFeedbackCount`; `countByHelpful(false)` → `notHelpfulFeedbackCount`;
+  `findTop5ByOrderByUpdatedAtDesc()` → `recentFeedback` list of
+  `RecentFeedback(queryText, helpful, comment, createdAt)` where the timestamp is the feedback's
+  `updatedAt`. Again **no user id or name** is included — the administrator sees the rated question
+  text, the rating, the optional comment and the time.
 
 ### 10.4 Privacy proof (tests)
 
@@ -358,3 +365,91 @@ student2 `GET /api/history/{id}` → 403; student2 `DELETE` → 403; student2 li
 student1 list → 1 entry; detail → passages re-highlighted and ordered; student1 delete → 204;
 subsequent GET → 404. Deleting a document or FAQ leaves history readable (other tests in the same
 class, and MAN-20).
+
+**CR-5A/CR-5B privacy proof (added 21 Dec 2026):**
+* `FeedbackIntegrationTest.feedbackRequiresOwnershipAndValidBody`: student2 tries to rate student1's
+  history entry → **403**; unknown entry → 404; missing `helpful` → 400 with `fieldErrors.helpful`;
+  comment > 500 chars → 400 with `fieldErrors.comment`.
+* `FeedbackIntegrationTest.adminStatsIncludeFeedbackCountsAndRecentComments`: the JSON of
+  `recentFeedback` contains only `queryText`, `helpful`, `comment`, `createdAt` — the test asserts
+  there is no `userId` or `username` key.
+* `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries`:
+  student2 filtering by course 4 sees `totalElements 0` — the caller id always comes from the JWT,
+  never from a parameter.
+
+---
+
+## 11. Mid-Term Change Requests CR-5A and CR-5B — Implementation Walkthrough (added 21 December 2026)
+
+> These two change requests were relayed on 21 December 2026 (titles: "Answer Feedback" and
+> "Course-Scoped Filtering") and implemented the same day. Full records:
+> `docs/04-change-requests/CR-5A-answer-feedback.md` and `CR-5B-course-scoped-filtering.md`.
+
+### 11.1 CR-5A — Answer Feedback
+
+**Files**
+
+| File | Role |
+|------|------|
+| `knowledge/AnswerFeedback.java` | JPA entity → `answer_feedback`. `@ManyToOne(LAZY, optional=false)` to `QueryHistory` (`query_history_id`, nullable=false, unique=true) and `User` (`user_id`). Fields `boolean helpful`, `String comment` (≤ 500), `createdAt`/`updatedAt` via `@PrePersist`/`@PreUpdate`. Constructor `(QueryHistory, User, boolean, String)`; setters only for `helpful` and `comment` — the owner of a rating never changes |
+| `knowledge/AnswerFeedbackRepository.java` | `findByQueryHistoryId(Long)`, `findByQueryHistoryIdIn(Collection<Long>)`, `countByHelpful(boolean)`, `findTop5ByOrderByUpdatedAtDesc()` |
+| `knowledge/FeedbackDtos.java` | `FeedbackRequest(@NotNull Boolean helpful, @Size(max=500) String comment)`; `FeedbackResponse(Long id, Long queryHistoryId, boolean helpful, String comment, Instant createdAt, Instant updatedAt)` with `from(AnswerFeedback)` |
+| `knowledge/HistoryDtos.java` | `HistorySummary` gains `Boolean feedbackHelpful`; `HistoryDetail` gains `FeedbackDtos.FeedbackResponse feedback` |
+| `knowledge/HistoryService.java` | `submitFeedback(historyId, request)` (shown below); `listMine` loads flags in one `findByQueryHistoryIdIn` query; `getMine` maps `feedbackRepository.findByQueryHistoryId(id)` to `FeedbackResponse` or `null`; `trimToNull` helper |
+| `knowledge/HistoryController.java` | `PUT /api/history/{id}/feedback` → `@Valid @RequestBody FeedbackRequest` → `FeedbackResponse` (any authenticated user; ownership enforced in the service) |
+| `admin/AdminDtos.java` | `RecentFeedback(String queryText, boolean helpful, String comment, Instant createdAt)`; `AdminStatsResponse` gains `long helpfulFeedbackCount`, `long notHelpfulFeedbackCount`, `List<RecentFeedback> recentFeedback` |
+| `admin/AdminStatsService.java` | injects `AnswerFeedbackRepository`; builds `recentFeedback` from `findTop5ByOrderByUpdatedAtDesc()` using `feedback.getQueryHistory().getQueryText()` and `getUpdatedAt()`; counts via `countByHelpful(true/false)` |
+
+**The method to be able to write live:**
+
+```java
+@Transactional
+public FeedbackResponse submitFeedback(Long historyId, FeedbackRequest request) {
+    QueryHistory history = findOwned(historyId);              // 404 unknown / 403 not the owner
+    String comment = trimToNull(request.comment());           // null, "  " -> null
+    AnswerFeedback feedback = feedbackRepository.findByQueryHistoryId(historyId).orElse(null);
+    if (feedback == null) {
+        feedback = new AnswerFeedback(history, history.getUser(), request.helpful(), comment);
+    } else {
+        feedback.setHelpful(request.helpful());
+        feedback.setComment(comment);
+    }
+    return FeedbackResponse.from(feedbackRepository.save(feedback));
+}
+```
+
+**Database:** new table `answer_feedback` with `UNIQUE(query_history_id)`, two `ON DELETE CASCADE`
+foreign keys, indexes `idx_feedback_user`, `idx_feedback_helpful`; migration file
+`database/migrations/CR-5A_answer_feedback.sql` (tested on a populated database).
+
+**Frontend:** `historyApi.submitFeedback(id, data)` → `PUT /history/{id}/feedback`;
+`StudentSearchView.vue` feedback card (optional comment, Helpful / Not helpful, saved state,
+"Change feedback"); `HistoryView.vue` Feedback column and drawer block; `AdminDashboard.vue`
+"Answer feedback" stat card + "Recent answer feedback" table.
+
+### 11.2 CR-5B — Course-Scoped Filtering
+
+**Backend files**
+
+| File | Change |
+|------|--------|
+| `knowledge/QueryHistoryRepository.java` | `Page<QueryHistory> findByUserIdAndCourseIdOrderByCreatedAtDesc(Long userId, Long courseId, Pageable pageable)` — derived Spring Data query: `WHERE user_id = ? AND course_id = ? ORDER BY created_at DESC` |
+| `knowledge/HistoryService.java` | `listMine(int page, int size, Long courseId)` — validates the course (`existsById` → `BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist")`), chooses filtered or unfiltered repository call; user id always `currentUser.id()` |
+| `knowledge/HistoryController.java` | `@RequestParam(required = false) Long courseId` on `GET /api/history` |
+| `faq/FaqService.java` | `listActive(courseId, documentId)` now asks `courseRepository.existsById(courseId)` when `courseId != null` → same `400 INVALID_COURSE_FILTER`; the stream filter `courseId == null || faq.course == null || faq.course.id == courseId` keeps **general FAQs visible for every course** |
+
+**Frontend files:** `HistoryView.vue` — "Filter by course" `el-select` (`courseFilter`) calls
+`historyApi.list({ page, size, courseId })` and resets to page 1; new
+`views/student/FaqBrowseView.vue` — loads `faqApi.listActive({ courseId })`, local keyword filter,
+course selector; route `/faqs` in `router/index.js` (`meta.roles: ALL_ROLES`); menu item
+**Course FAQs** for STUDENT in `layouts/MainLayout.vue`.
+
+**Why no database change:** the applied course filter was already stored in
+`query_history.course_id` (indexed by `idx_history_course`), and FAQ scope in `faqs.course_id`.
+Filtering therefore uses the existing schema and survives course deletion via `ON DELETE SET NULL`
+(a deleted course turns the old entries into unfiltered history instead of deleting them).
+
+**Tests:** `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries`
+(1 filtered result with course name DS310, 2 unfiltered, unknown course 400, student2 → 0);
+`FaqIntegrationTest.activeFaqsCanBeScopedToACourse` (course 1 → FAQs 1,2,5; course 3 → FAQs 4,5;
+unknown → 400); E2E checks 15–17.

@@ -51,7 +51,7 @@ All versions below are taken from the actual build files (`backend/pom.xml`, `fr
 
 | Technology | Version | Purpose | Why |
 |------------|---------|---------|-----|
-| **MySQL Community Server** | **8.4.13 LTS** (Homebrew `mysql@8.4`, keg-only) | Relational database storing all 8 tables; InnoDB engine | Required by the topic; LTS (Long-Term Support) release; InnoDB gives transactions, foreign keys and FULLTEXT indexes. |
+| **MySQL Community Server** | **8.4.13 LTS** (Homebrew `mysql@8.4`, keg-only) | Relational database storing all **9 tables** (8 before CR-5A); InnoDB engine | Required by the topic; LTS (Long-Term Support) release; InnoDB gives transactions, foreign keys and FULLTEXT indexes. |
 | **MySQL FULLTEXT index (InnoDB)** | built-in | Inverted index on `knowledge_chunks(content, section_title)` searched with `MATCH … AGAINST (… IN BOOLEAN MODE)` | No extra search server to install; mandatory feature satisfied with MySQL alone. |
 | `mysql` command-line client | 8.4.13 | Runs `init.sql` / `init-test.sql`, ad-hoc verification queries | MySQL Workbench was not actually installed; CLI is scriptable and reproducible. |
 
@@ -85,7 +85,7 @@ is **no stemming** (so `normaliz*` prefix wildcards are used), and **new rows be
 | Node.js | 26.15.1 (`/usr/local/bin/node`) | Runs Vite, npm, Vitest, Playwright script |
 | npm | 11.21.3 | Installs frontend dependencies, runs scripts |
 | Homebrew | 7.0.21 (`/opt/homebrew`) | Installed MySQL 8.4 |
-| Git | 2.54.0 (Apple Git-157) | Version control; repository initialised, 24 commits through 19 Dec 2026 (author Giftuju), pushed to GitHub and in sync; more commits added on later work days |
+| Git | 2.54.0 (Apple Git-157) | Version control; repository initialised 18 Dec 2026, **35 commits** across 18, 19 and 21 Dec (author Giftuju), pushed to GitHub (`Giftuju/Topic-5`); each real work day adds verified commits |
 | Google Chrome | installed in `/Applications` | Browser for E2E test and manual demo |
 | Python 3 | 3.9.6 (system) | Small helper only (e.g. creating two invalid sample files); not part of the application |
 

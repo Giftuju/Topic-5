@@ -38,7 +38,7 @@ flowchart TB
         C -. exceptions .-> ERR
     end
 
-    DB[("MySQL 8.4 · course_qa\n8 InnoDB tables\nFULLTEXT ft_chunks_content")]
+    DB[("MySQL 8.4 · course_qa\n9 InnoDB tables\nFULLTEXT ft_chunks_content")]
     FS[("Local disk\nbackend/data/uploads/\nUUID.ext files")]
 
     A -->|"HTTP JSON / multipart"| PX --> F1
@@ -250,6 +250,22 @@ Indexes: `idx_history_user_created (user_id, created_at)`, `idx_history_created`
 
 Indexes: `uk_passages_history_rank`, `idx_passages_history`, `idx_passages_chunk`, `idx_passages_document`.
 
+### 2.9 `answer_feedback` (CR-5A — added 21 December 2026)
+
+| Column | Type | Null | Key / Constraint | Purpose |
+|--------|------|------|------------------|---------|
+| `id` | BIGINT AUTO_INCREMENT | NO | PRIMARY KEY | Row id |
+| `query_history_id` | BIGINT | NO | **UNIQUE** `uk_feedback_history`; FK `fk_feedback_history` → `query_history(id)` ON DELETE CASCADE ON UPDATE RESTRICT | The rated history entry — the UNIQUE key makes the rating 1:1 |
+| `user_id` | BIGINT | NO | FK `fk_feedback_user` → `users(id)` ON DELETE CASCADE ON UPDATE RESTRICT | Student who owns the rating |
+| `helpful` | TINYINT(1) | NO | — (mapped as Java `boolean`, only 0/1 written by the application) | `1` = helpful, `0` = not helpful |
+| `comment` | VARCHAR(500) | YES | — | Optional reason; trimmed, blank becomes NULL |
+| `created_at` | DATETIME(6) | NO | DEFAULT CURRENT_TIMESTAMP(6) | First rating time |
+| `updated_at` | DATETIME(6) | NO | DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) | Last change time (used for "recent feedback") |
+
+Indexes: `uk_feedback_history (query_history_id)` (unique), `idx_feedback_user (user_id)`, `idx_feedback_helpful (helpful)`.
+Upgrade script for existing databases: `database/migrations/CR-5A_answer_feedback.sql` (`CREATE TABLE IF NOT EXISTS`, same DDL).
+**CR-5B needed no schema change** — the course filter reads the existing indexed `query_history.course_id` and `faqs.course_id` columns.
+
 ---
 
 ## 3. Relationships and Referential Actions
@@ -270,6 +286,10 @@ Indexes: `uk_passages_history_rank`, `idx_passages_history`, `idx_passages_chunk
 | query_history → query_result_passages | 1 : N | `query_result_passages.query_history_id` | CASCADE | Passages belong to one history row |
 | knowledge_chunk → query_result_passages | 1 : N (optional) | `query_result_passages.chunk_id` | SET NULL | Snapshot survives chunk/document deletion |
 | course_document → query_result_passages | 1 : N (optional) | `query_result_passages.document_id` | SET NULL | Snapshot survives document deletion |
+| query_history → answer_feedback | 1 : 0..1 | `answer_feedback.query_history_id` (UNIQUE) | CASCADE | One optional rating per history entry; a rating has no meaning without its entry |
+| student (users) → answer_feedback | 1 : N | `answer_feedback.user_id` | CASCADE | Ratings are personal data and disappear with the account |
+
+**16 foreign keys in total: 5 RESTRICT, 6 CASCADE, 5 SET NULL** (14 before CR-5A).
 
 Additional database rules enforced **in services** (not by FKs):
 * a course's `instructor_id` must reference a user whose `role = INSTRUCTOR`;
@@ -279,7 +299,11 @@ Additional database rules enforced **in services** (not by FKs):
 * a category with courses cannot be deleted; a course with documents or FAQs cannot be deleted;
 * a user who instructs courses, owns documents or authored FAQs cannot be deleted (disable instead);
 * the administrator cannot change their own role, disable themselves, delete themselves, or remove
-  the last active administrator.
+  the last active administrator;
+* **(CR-5A)** a student can rate only their own history entry (`HistoryService.findOwned` → 404 unknown / 403 not owner);
+  a second rating updates the same row through the UNIQUE `query_history_id`;
+* **(CR-5B)** a `courseId` filter on `/api/history` or `/api/faqs` must reference an existing course, otherwise
+  `400 INVALID_COURSE_FILTER`; a general FAQ (`course_id IS NULL`) stays visible for every course.
 
 ---
 
@@ -303,6 +327,8 @@ Additional database rules enforced **in services** (not by FKs):
 | query_history | `idx_history_course` | course_id | BTREE | Course filter joins |
 | query_result_passages | `uk_passages_history_rank` | (query_history_id, rank_position) | UNIQUE BTREE | Deterministic ranking |
 | query_result_passages | `idx_passages_history`, `idx_passages_chunk`, `idx_passages_document` | FK columns | BTREE | Fast SET NULL cascades / fetches |
+| answer_feedback | `uk_feedback_history` | query_history_id | UNIQUE BTREE | One rating per history entry; direct lookup when listing history |
+| answer_feedback | `idx_feedback_user`, `idx_feedback_helpful` | user_id / helpful | BTREE | Cascade by user; admin counts |
 
 ---
 
@@ -314,6 +340,7 @@ erDiagram
     USERS ||--o{ COURSE_DOCUMENTS : "uploaded_by (RESTRICT)"
     USERS ||--o{ FAQS : "created_by (RESTRICT)"
     USERS ||--o{ QUERY_HISTORY : "user_id (CASCADE)"
+    USERS ||--o{ ANSWER_FEEDBACK : "user_id (CASCADE)"
 
     COURSE_CATEGORIES ||--o{ COURSES : "category_id (RESTRICT)"
 
@@ -328,6 +355,7 @@ erDiagram
     KNOWLEDGE_CHUNKS ||--o{ QUERY_RESULT_PASSAGES : "chunk_id (SET NULL, nullable)"
     FAQS ||--o{ QUERY_HISTORY : "top_faq_id (SET NULL, nullable)"
     QUERY_HISTORY ||--|{ QUERY_RESULT_PASSAGES : "query_history_id (CASCADE)"
+    QUERY_HISTORY ||--o| ANSWER_FEEDBACK : "query_history_id (UNIQUE, CASCADE)"
 
     USERS {
         BIGINT id PK
@@ -433,6 +461,15 @@ erDiagram
         INT page_end_snapshot
         INT chunk_index_snapshot
     }
+    ANSWER_FEEDBACK {
+        BIGINT id PK
+        BIGINT query_history_id FK "UNIQUE"
+        BIGINT user_id FK
+        TINYINT helpful "1 helpful / 0 not helpful"
+        VARCHAR(500) comment
+        DATETIME created_at
+        DATETIME updated_at
+    }
 ```
 
 ### Seed data (created by `database/init.sql`)
@@ -447,4 +484,12 @@ erDiagram
   between a primary key and a foreign key?" (course 1, priority 8), 3 verification vs validation
   (course 2, priority 8), 4 deadlock in an operating system (course 3, priority 8), 5 general
   "How do I search the course materials?" (course NULL, priority 5).
-* **documents/chunks/history:** empty at first; created at runtime through the application.
+* **documents/chunks/history/answer_feedback:** empty at first; created at runtime through the application.
+
+### Database change history (honest)
+
+| Date | Change | How |
+|------|--------|-----|
+| 18 Dec 2026 | Initial 8 tables, 14 foreign keys | `database/init.sql` |
+| 21 Dec 2026 | **CR-5A:** + `answer_feedback` (9 tables, 16 foreign keys) | `database/migrations/CR-5A_answer_feedback.sql` applied to the populated dev database (4 documents preserved), then `init.sql` / `init-test.sql` updated |
+| 21 Dec 2026 | **CR-5B:** no schema change | Existing `query_history.course_id` / `faqs.course_id` columns reused |

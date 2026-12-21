@@ -1,8 +1,13 @@
-# 14. Short Progress Demonstration Script for the Instructor
+# 14. Demonstration Script for the Instructor
 
-**Target duration:** about 4–5 minutes (demo 3–4 min + 1 min honest status and questions).
-**Goal of this meeting:** show the working core workflow, prove the engineering quality with real
-evidence, and state the current project status honestly.
+**Updated 21 December 2026** for the final project state, including the mid-term change requests
+**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering** (the additions are marked
+`(CR-5A)` / `(CR-5B)` and can be skipped if time is short).
+
+**Target duration:** about 5–6 minutes (demo ≈ 4–5 min + ≈ 1 min honest status and questions); the
+final defence slot is 5–8 minutes, so the optional parts can be expanded or trimmed.
+**Goal:** show the complete working workflow, prove the engineering quality with real evidence, and
+state the project status honestly.
 
 ---
 
@@ -27,7 +32,7 @@ cd frontend && npm run dev                 # http://localhost:5173
 
 # 5) Browser: open http://localhost:5173/login, zoom 100 %, close other tabs
 # 6) Optional quick pre-check (same as the E2E test, fills all sample data + screenshots):
-#    cd frontend && npm run test:e2e        # takes ~40 s, leaves 4 READY docs + 3 history rows
+#    cd frontend && npm run test:e2e        # takes ~40 s, leaves 4 READY docs + 3 history rows + 2 feedback rows
 ```
 
 **Recommended choice:** do step 6 *before* the meeting if you want a guaranteed pre-loaded state
@@ -62,26 +67,48 @@ backup in case the network/MySQL misbehaves.
    > The top passage comes from the CS301 lecture notes PDF, **Page 1**, chunk 2, with relevance **90**
    > — hover the score to see the formula: 45 % full-text relevance, 30 % term coverage, 15 % phrase
    > proximity, 10 % section match. Matched keywords are highlighted with `<mark>`."
-4. Click the example chip **Separate chaining vs open addressing**.
+4. **(CR-5A)** Scroll to the "Was this answer helpful?" card under the result → type
+   `Clear explanation with an example` → click **Helpful**.
+   > "This is the mid-term change CR-5A, Answer Feedback. A student can rate the answer they got —
+   > Helpful or Not helpful, with an optional comment of up to 500 characters. The rating is saved
+   > against this history entry; pressing again or using Change feedback updates the same row instead
+   > of creating duplicates, and a student can only rate their own history entry — the backend
+   > returns 403 otherwise."
+5. Click the example chip **Separate chaining vs open addressing**.
    > "This one is keyword search. Top result is the DS310 Markdown file with the section citation
    > **Collision Resolution** — no page number because Markdown has no pages; we never invent citations."
-5. Type `What is the capital of France?` → Search.
+   *(Optional: choose DS310 in the course list before clicking the chip to show the existing search
+   course filter.)*
+6. Type `What is the capital of France?` → Search.
    > "When nothing matches we show a clear empty state with suggestions, and the query is still
    > recorded so the administrator can see it as a knowledge gap."
+   *(Optional CR-5A: type `No matching material yet` → **Not helpful**.)*
 
-### 1:20 – 1:45 · Student: private query history with snapshots
+### 1:20 – 2:00 · Student: private query history, feedback and course filter
 
-6. Sidebar **My History** → point at the table → click **View** on "What is database normalization?".
+7. Sidebar **My History** → point at the table (Feedback column shows **Helpful** / **Not helpful**) →
+   click **View** on "What is database normalization?".
    > "The history entry stores snapshots: the FAQ answer shown at the time and the passage text,
    > citations and highlighted terms. If the instructor later edits or deletes a document or FAQ, the
-   > history still shows what the student saw and marks the source as removed. History is private —
-   > `student2` calling the same history id gets HTTP 403, which my tests verify."
+   > history still shows what the student saw and marks the source removed. History is private —
+   > `student2` calling the same history id gets HTTP 403, which my tests verify. The drawer also
+   > shows the feedback I just saved, and it can be changed here."
+8. **(CR-5B)** Close the drawer → in **Filter by course** choose `DS310 — Introduction to Data
+   Science` → only the two questions asked with that course filter remain (an unknown course id
+   sent directly to the API returns 400 `INVALID_COURSE_FILTER`).
+   > "This is CR-5B, Course-Scoped Filtering. The filter runs in SQL on the caller's own rows — the
+   > user id comes from the JWT, so it can never return another student's history."
+9. **(CR-5B)** Sidebar **Course FAQs** → shows 5 active FAQs → choose `CS301 — Database Systems` →
+   3 FAQ(s): the two CS301 FAQs plus the general FAQ.
+   > "The second half of CR-5B: a Course FAQs page for students, scoped by course, while general
+   > FAQs that are not tied to a course stay visible for every course. Both list endpoints validate
+   > the course id and return 400 INVALID_COURSE_FILTER for an unknown course."
 
-### 1:45 – 2:45 · Instructor: upload, processing states, chunks, FAQ management
+### 2:00 – 2:50 · Instructor: upload, processing states, chunks, FAQ management
 
-7. Header avatar → **Sign out**. Login as `instructor1`.
+10. Header avatar → **Sign out**. Login as `instructor1`.
    > "Instructor dashboard: my courses CS301 and SE302, my documents, chunk counts."
-8. Sidebar **My Documents** → **Upload document** → Course `CS301 — Database Systems` → choose
+11. Sidebar **My Documents** → **Upload document** → Course `CS301 — Database Systems` → choose
    `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` → click **Upload and process**.
    (If the document is already listed as Ready from the pre-loaded state, upload the TXT or simply
    continue — or mention "I can upload live if you want, it takes about four seconds".)
@@ -89,42 +116,54 @@ backup in case the network/MySQL misbehaves.
    > for DOCX, UTF-8 for text — and the 20 MB limit, stores it under a generated UUID name, inserts
    > a row with status UPLOADED, and processing runs on a background thread pool: PROCESSING then
    > READY with seven chunks. The table polls every two seconds."
-9. Click **Chunks** on the PDF row.
+12. Click **Chunks** on the PDF row.
    > "Chunks are sentence-packed, at most 1200 characters with 200 characters overlap. Each chunk
    > keeps its real PDF page number, character offsets and word count; for DOCX and Markdown the
    > nearest heading becomes the section title."
-10. Sidebar **FAQ Management** → point at the table.
+13. Sidebar **FAQ Management** → point at the table.
     > "Instructors maintain FAQs only for their own courses; administrators can maintain any FAQ and
     > general ones. The matcher uses strict rules — exact, overlap, single-term, keyword-assisted —
     > so an irrelevant FAQ never pushes out document passages."
 
-### 2:45 – 3:20 · Administrator: dashboard and user management
+### 2:50 – 3:30 · Administrator: dashboard, answer feedback and user management
 
-11. Sign out → login as `admin`.
+14. Sign out → login as `admin`.
     > "Dashboard: users by role, categories, courses, documents by status, chunks, FAQs, queries in
     > the last seven days and no-result queries. Most frequent questions and unanswered questions
     > are aggregated anonymously — no student names. Recent documents with uploader and status."
-12. Sidebar **Users** → point at the list.
+    Scroll down → **(CR-5A)** point at the **Answer feedback** card (total, *N helpful · M not
+    helpful*) and the **Recent answer feedback** table (question, rating, comment, time — no student
+    names).
+    > "CR-5A also adds anonymous feedback analytics: the counts and the five latest ratings with
+    > their optional comments, so I can see which answers students found helpful without exposing
+    > who rated what."
+15. Sidebar **Users** → point at the list.
     > "Admin can create accounts, change roles, disable accounts and reset passwords. You cannot
     > demote or delete yourself, the last active administrator is protected, and users who own
     > courses or documents cannot be deleted — they are disabled instead."
 
-### 3:20 – 4:00 · Evidence and honest status (no clicks, or open docs)
+### 3:30 – 4:30 · Evidence and honest status (no clicks, or open docs)
 
-> "Engineering evidence: 118 backend tests pass against real MySQL — unit tests for the chunker,
-> ranking formula, FAQ rules, extractors, JWT and upload validation, plus integration tests through
-> MockMvc for permissions and the full search/history flow. 12 frontend tests and a 14-check real
-> Chrome end-to-end test pass and saved eight screenshots. Twenty-six manual API edge cases are
-> recorded, including scanned PDF, password-protected PDF, corrupted DOCX, fake PDF, empty file,
-> path traversal and cross-user access attempts.
+> "Engineering evidence: 124 backend tests pass against real MySQL — 73 unit tests for the chunker,
+> ranking formula, FAQ rules, extractors, JWT and upload validation, and 51 integration tests
+> through MockMvc for permissions, the search/history flow, answer feedback and course-scoped
+> filtering. 12 frontend tests and a 21-check real Chrome end-to-end test pass and saved ten
+> screenshots. Twenty-six manual API edge cases are recorded, including scanned PDF,
+> password-protected PDF, corrupted DOCX, fake PDF, empty file, path traversal and cross-user
+> access attempts.
+>
+> Mid-term changes: the two change requests, CR-5A Answer Feedback and CR-5B Course-Scoped
+> Filtering, are implemented end-to-end — database migration for the new answer_feedback table,
+> backend endpoints with ownership checks, frontend screens, new integration tests and browser
+> checks, with a full change record for each.
 >
 > Honest status: I started implementation on 18 December. The system is working, but the Day 2 and
-> Day 5 checkpoints were not met on time. The Git history on GitHub now shows 24 commits across
-> 18 and 19 December — honestly dated, not backdated — and I keep adding commits on each real work
-> day. The Day 6 change request has not been announced yet. I am ready to implement it across
-> database, backend and frontend when it is given."
+> Day 5 checkpoints were not met on time. The Git history shows 35 commits across 18, 19 and
+> 21 December — honestly dated, not backdated — and each real work day adds commits. Peer testing
+> with a classmate is scheduled for 22 December and any issues found will be fixed on 23 December;
+> nothing is claimed before it actually happens."
 
-### 4:00+ · Invite questions
+### 4:30+ · Invite questions
 
 > "Which part would you like me to open — the security configuration, the ranking method, or the
 > database schema?"
@@ -143,19 +182,22 @@ backup in case the network/MySQL misbehaves.
 | "Can instructor2 edit instructor1's document?" | As instructor2 call `PUT /api/documents/1` (curl) or observe instructor2's list contains only own docs | 403 "You can only manage documents that you uploaded" |
 | "What happens if a document is deleted?" | Delete a document as its owner, then open student1's old history entry | Passages still readable, badge "Source document removed", warning alert in the drawer |
 | "Is the database least-privilege?" | `mysql -u course_app -p'CourseApp@2026' course_qa -e "CREATE TABLE x(id INT);"` | `ERROR 1142 … CREATE command denied` |
+| "Show CR-5A (answer feedback)." | In *My History* open an entry → rate Helpful / Not helpful with a comment → check the Feedback column and the admin dashboard | Rating saved and updated in place; admin sees counts + comment, no student name |
+| "Show CR-5B (course-scoped filtering)." | History **Filter by course**; **Course FAQs** with a course selected; `curl "localhost:8080/api/history?courseId=999999" -H "Authorization: Bearer <student token>"` | Only that course's entries / its FAQs + general FAQ; API returns `400 INVALID_COURSE_FILTER` |
+| "Can student2 rate student1's answer?" | `curl -X PUT localhost:8080/api/history/1/feedback -H "Authorization: Bearer <student2 token>" -H "Content-Type: application/json" -d '{"helpful":true}'` | `403 FORBIDDEN` "You can only view your own query history" |
 
 ---
 
 ## 3. Commands to show test evidence live (optional, fast)
 
 ```bash
-# Backend (≈ 30 s) — expect: Tests run: 118, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+# Backend (≈ 30 s) — expect: Tests run: 124, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
 cd backend && mvn -B test | tail -25
 
 # Frontend unit tests (≈ 1 s) — expect: Test Files 3 passed, Tests 12 passed
 cd ../frontend && npm test
 
-# Real-browser E2E (≈ 40 s; resets nothing — run on freshly initialised course_qa) — expect 14 PASS
+# Real-browser E2E (≈ 40 s; run on freshly initialised course_qa) — expect 21 PASS
 npm run test:e2e
 ```
 
@@ -182,9 +224,9 @@ npm run test:e2e
   backend with FULLTEXT retrieval and explainable ranking, Vue 3 + Element Plus frontend, three
   roles, document pipeline with four format extractors, FAQ prioritisation, private history and an
   admin dashboard.
-* **"What works right now?"** — Every mandatory Topic 5 workflow, verified by 118 backend tests,
-  12 frontend tests, a 14-check real-browser E2E run and 26 recorded manual API checks.
-* **"What is not finished?"** — A longer multi-day history (24 commits through 19 Dec are already
-  pushed to GitHub), the Day 6 change request (not yet announced), Day 8 peer testing, final report
-  compilation, optional AI answer synthesis, and my personal defence preparation — which this
-  package is part of.
+* **"What works right now?"** — Every mandatory Topic 5 workflow plus the two mid-term changes
+  CR-5A (answer feedback) and CR-5B (course-scoped filtering), verified by 124 backend tests,
+  12 frontend tests, a 21-check real-browser E2E run and 26 recorded manual API checks.
+* **"What is not finished?"** — Day 8 peer testing with a classmate (scheduled 22 Dec, fixes
+  23 Dec), the final report compilation, optional AI answer synthesis (not implemented), and my
+  personal defence preparation — which this package supports.

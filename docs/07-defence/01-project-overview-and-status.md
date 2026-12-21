@@ -57,20 +57,25 @@ analytics for administrators.
 | LLM API (Large Language Model — AI text generation), vector database, Elasticsearch, SQLite FTS, RAG (Retrieval-Augmented Generation) | Optional | ⛔ Not implemented (deliberately postponed) |
 | Course enrolment | Not required by documents | ⛔ Not implemented |
 
-## 1.5 Current development status (as of 18 December 2026)
+## 1.5 Current development status (updated 21 December 2026 — after CR-5A and CR-5B)
+
+> This package was first prepared on 18 December 2026; the status below and the rest of the
+> package were updated on 21 December 2026 after implementing the instructor's mid-term change
+> requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**.
 
 ### What exists and works right now
 
 | Area | Evidence |
 |------|----------|
-| Database: 8 tables, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `SHOW TABLES` shows 8 tables |
-| Backend: 90 Java source files (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
-| Backend automated tests | **118 tests, 0 failures** (`cd backend && mvn test`) |
-| Frontend: 26 source files (Vue 3 + Element Plus) | `npm test` → **12 tests passed**; `npm run build` succeeds |
-| Browser end-to-end test (real Chrome) | **14 checks passed**; 8 screenshots saved in `docs/screenshots/` |
-| Manual API edge-case checks | 26 checks recorded as executed (`docs/03-testing/test-plan-and-results.md` MAN-01…MAN-26) |
-| Documentation | README + requirements + traceability + design + test report + AI usage log + glossary + this package |
-| Presentation slides | `slides/courseqa-defence-slides.html` — 17 slides + `slides/README.md` presenting guide |
+| Database: **9 tables, 16 foreign keys**, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `information_schema` returns 9 tables / 16 FKs; `database/migrations/CR-5A_answer_feedback.sql` upgrades an existing database |
+| Backend: **93 Java source files** (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
+| Backend automated tests | **124 tests, 0 failures** (73 unit + 51 integration, 16 classes; `cd backend && mvn test`) |
+| Frontend: **27 source files** (Vue 3 + Element Plus) | `npm test` → **12 tests passed**; `npm run build` succeeds |
+| Browser end-to-end test (real Chrome) | **21 checks passed**; **10 screenshots** saved in `docs/screenshots/` |
+| Manual API edge-case checks | 26 checks recorded as executed on 18 Dec (`docs/03-testing/test-plan-and-results.md` MAN-01…MAN-26); schema re-checked on 21 Dec (9 tables / 16 FKs) |
+| Mid-term change requests | **CR-5A Answer Feedback** and **CR-5B Course-Scoped Filtering** implemented end-to-end on 21 Dec (`docs/04-change-requests/`) |
+| Documentation | README + requirements (incl. FR-8 CR requirements) + traceability + design + test report + AI usage log + glossary + this package |
+| Presentation slides | `slides/courseqa-defence-slides.html` — **19 slides** + `slides/README.md` presenting guide |
 
 ### Honest timeline and process status
 
@@ -78,12 +83,12 @@ analytics for administrators.
 |------|--------|
 | Real start date of all work | **18 December 2026** (the project folder contained only the two instructor `.docx` files before that) |
 | Day 2 design review checkpoint | Artefacts exist (`docs/02-design/`) but were **produced late**, on 18 Dec — not on the official Day 2 |
-| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (15 commits), continued 19 Dec (+7) and 21 Dec (+tests & slides) — honest real timestamps |
-| Git repository | Branch `main`; **24 commits** through 19 Dec 2026 by `Giftuju <giftujunwa16@gmail.com>`, pushed and in sync with `https://github.com/Giftuju/Topic-5`; further real commits added 21 Dec |
-| GitHub remote | `https://github.com/Giftuju/Topic-5` — pushed and in sync (via the VPN proxy `127.0.0.1:7890`) |
-| Day 6 requirement-change request | **Not announced yet** by the instructor; `docs/04-change-requests/` ready |
-| Day 8 peer testing | Not yet performed; will not be fabricated |
-| Day 10 final defence | Preparation package underway (this folder) |
+| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7) and 21 Dec (+tests, slides and the CR work) — honest real timestamps |
+| Git repository | Branch `main`; **35 commits** (17 on 18 Dec, 7 on 19 Dec, 11 on 21 Dec) by `Giftuju <giftujunwa16@gmail.com>`. Last confirmed pushed state `5a8c83d` (27 commits); the CR-5A/CR-5B and documentation commits of 21 Dec are pushed by the student from their Terminal |
+| GitHub remote | `https://github.com/Giftuju/Topic-5` (via the VPN proxy `127.0.0.1:7890`) |
+| Day 6 requirement-change request | **Implemented 21 Dec 2026** — CR-5A Answer Feedback + CR-5B Course-Scoped Filtering (DB, backend, frontend, tests, docs). The CR titles came from the student's brief; the interpretation is documented in both CR records and should be confirmed with the instructor |
+| Day 8 peer testing | **Not yet performed** — requires the student and a classmate; session planned 22 Dec, fixes 23 Dec; will not be fabricated |
+| Day 10 final defence | Materials ready (this folder, 126 Q&A, 22 exercises, demo script, 19 slides); student practice and rehearsal from Thursday |
 
 ### Known limitations (honest)
 
@@ -97,6 +102,11 @@ analytics for administrators.
 * Full Element Plus is imported globally, so the production JavaScript bundle is large (~1 MB
   uncompressed); acceptable on a campus network.
 * No load testing beyond observed search durations of 3–84 ms on the sample corpus.
+* Answer feedback (CR-5A) is a Helpful / Not helpful rating with an optional 500-character comment;
+  it does not change ranking and has no comment moderation. History course filtering (CR-5B) matches
+  the course filter stored when the question was asked.
+* The instructor's change-request wording was available as titles only; the implemented
+  interpretation is stated openly in `docs/04-change-requests/`.
 
 ## 1.6 How to run the system (from `README.md`)
 

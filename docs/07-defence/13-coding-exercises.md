@@ -2,7 +2,9 @@
 
 Do each exercise yourself in IntelliJ IDEA or VS Code **before** reading the "Reference solution".
 After every change run the relevant tests and restart the backend. Exercises 1–10 are small
-(5–20 minutes), 11–14 touch the frontend or tests, 15–16 are full-stack/live drills.
+(5–20 minutes), 11–14 touch the frontend or tests, 15–16 are full-stack/live drills, and 17–22
+(added 21 December 2026) are follow-on exercises on the mid-term changes **CR-5A Answer Feedback**
+and **CR-5B Course-Scoped Filtering**.
 
 > Tip: make one commit per exercise once Git is configured — a perfect practice for the final defence.
 
@@ -36,7 +38,7 @@ passes it to `PassageRanker.rank(candidates, analysis, maxResults)`. Update the 
 still hold (≤ MAX_CHARS, overlap) but any hard-coded expectations about chunk counts may need review;
 restart the backend; open *My Documents* → **Reprocess** one document; compare `chunkCount` before/after
 and click **Chunks**.
-**Verify:** `mvn test` (all 118 should pass — chunker tests use the constants), E2E still passes.
+**Verify:** `mvn test` (all 124 should pass — chunker tests use the constants; if a chunk-count assertion now fails because chunking really changed, update the expectation after checking the new output), E2E still passes.
 **Reference solution:**
 ```java
 public static final int MAX_CHARS = 900;
@@ -61,7 +63,7 @@ the change effective for existing documents.
 * LIKE fallback "AI systems learn from data." (coverage 1, phrase 1, section 0; rescaled by
   0.50 + 0.15 + 0.15 = 0.80): 100 × (0.50 + 0.15) / 0.80 = **81.25**
 **Reference solution:** update the constants and the three assertions in `PassageRankerTest`
-(`85.0`, `42.5`, `81.25`); `mvn test` → 118 pass. Restart the backend and hover a relevance tag to see
+(`85.0`, `42.5`, `81.25`); `mvn test` → 124 pass. Restart the backend and hover a relevance tag to see
 the tooltip still matches the same components.
 **You learn:** the formula is centralised in four constants, every weight change has a visible effect
 on the breakdown tooltip, and tests guard the documented behaviour.
@@ -324,3 +326,136 @@ Practise these quick edits with a stopwatch (target ≤ 2 minutes each):
    more chunks in the drawer, then revert the constant and reprocess again.
 
 **You learn:** confidence that you can change the real system live and explain every step.
+
+---
+
+## Exercise 17 — Reduce the feedback comment limit to 300 characters (CR-5A)
+
+**Goal:** allow feedback comments of at most 300 characters instead of 500, on the backend **and** in
+the two frontend textareas.
+**Where:**
+* `backend/src/main/java/.../knowledge/FeedbackDtos.java` → `@Size(max = 500, ...)` on `FeedbackRequest.comment`;
+* `frontend/src/views/student/StudentSearchView.vue` and `frontend/src/views/student/HistoryView.vue` → the feedback `el-input` has `maxlength="500"`.
+**Steps:** change 500 → 300 in all three places; add one assertion to
+`FeedbackIntegrationTest.feedbackRequiresOwnershipAndValidBody` sending `"x".repeat(301)` and expecting
+`fieldErrors.comment`; run `mvn -Dtest=FeedbackIntegrationTest test`, `npm test`, and try a 301-character
+comment in the browser.
+**Reference solution sketch:**
+```java
+@Size(max = 300, message = "Comment must be at most 300 characters")
+String comment
+```
+```html
+<el-input v-model="feedbackComment" type="textarea" :rows="2" maxlength="300" show-word-limit ... />
+```
+Note: the database column `comment VARCHAR(500)` does not need to change (300 fits inside 500);
+that is a deliberate safety margin. **You learn:** Bean Validation on the DTO is the real guard; the
+HTML `maxlength` is only a convenience for the user.
+
+---
+
+## Exercise 18 — Admin dashboard: show only the 3 latest feedback items
+
+**Goal:** change the "Recent answer feedback" list from 5 items to 3.
+**Where:** `knowledge/AnswerFeedbackRepository.java` (`findTop5ByOrderByUpdatedAtDesc()`) and
+`admin/AdminStatsService.java` (the call site).
+**Steps:** rename the derived query method to `findTop3ByOrderByUpdatedAtDesc()` and update the call
+in `AdminStatsService`. Spring Data JPA parses `Top3` from the method name — no SQL is written by
+hand. Re-run `mvn test`: `FeedbackIntegrationTest` only submits two ratings, so it still passes
+(its `hasSize(2)` assertion is unaffected). Then extend that test: save 4 ratings directly through
+`feedbackRepository` (or via 4 searches) and assert `recentFeedback` has size 3 and contains the
+newest ones.
+**Reference solution sketch:**
+```java
+List<AnswerFeedback> findTop3ByOrderByUpdatedAtDesc();
+```
+**You learn:** how Spring Data derived queries encode limits (`TopN`) in the method name, and why a
+test that only checks 2 rows cannot detect a limit change — always test the boundary.
+
+---
+
+## Exercise 19 — Full-stack: "Remove my feedback" (undo a rating)
+
+**Goal:** a student can remove the rating on their own history entry (for example from the history
+detail drawer), after which the entry shows "—" and the admin counts drop.
+**Hints (implement yourself first):**
+* Backend: `HistoryController` → `@DeleteMapping("/{id}/feedback")` returning 204;
+  `HistoryService.removeFeedback(Long historyId)` (`@Transactional`): `findOwned(historyId)` first
+  (404/403 ownership still applies!), then `feedbackRepository.findByQueryHistoryId(historyId).ifPresent(feedbackRepository::delete)`.
+  Deleting nothing is not an error — the endpoint is idempotent (204 either way).
+* Frontend: `historyApi.removeFeedback = (id) => http.delete(`/history/${id}/feedback`)`; in
+  `HistoryView.vue` drawer next to "Change feedback" add a "Remove feedback" text button with
+  `ElMessageBox.confirm`; on success set `detail.feedback = null`, keep the form open (empty) and
+  reload the table so the Feedback column shows "—" again.
+* Tests: in `FeedbackIntegrationTest` (or a new test method) rate a history entry as student1, call
+  `DELETE /api/history/{id}/feedback` → 204, assert `feedbackRepository.count() == 0`; as student2 →
+  403; unknown id → 404; call it twice → still 204.
+**Reference solution sketch:**
+```java
+@Transactional
+public void removeFeedback(Long historyId) {
+    findOwned(historyId);                                   // 404 unknown, 403 not the owner
+    feedbackRepository.findByQueryHistoryId(historyId).ifPresent(feedbackRepository::delete);
+}
+```
+**You learn:** the same ownership rule (`findOwned`) protects every mutation of a history entry, and
+a delete endpoint can be idempotent. **Warning:** never accept the student's id from the request —
+always use `findOwned` → `currentUser.id()`.
+
+---
+
+## Exercise 20 — Frontend: show a helpful percentage on the admin dashboard
+
+**Goal:** in `AdminDashboard.vue`, the "Answer feedback" stat card hint should also show the
+percentage of helpful ratings, e.g. `50% helpful · 1 helpful · 1 not helpful`.
+**Where:** `frontend/src/views/admin/AdminDashboard.vue` (script + the Answer feedback `stat-card`).
+**Steps:** add a computed value:
+```js
+import { computed, onMounted, ref } from 'vue'
+const feedbackTotal = computed(() => (stats.value ? stats.value.helpfulFeedbackCount + stats.value.notHelpfulFeedbackCount : 0))
+const helpfulPercent = computed(() => (feedbackTotal.value ? Math.round((stats.value.helpfulFeedbackCount * 100) / feedbackTotal.value) : null))
+```
+and render `{{ helpfulPercent }}% helpful` only when `helpfulPercent !== null` (no division by zero
+when nobody has rated yet). Run `npm run build` and look at the dashboard with 0 and with ≥ 1 ratings.
+**You learn:** Vue computed properties stay reactive to `stats.value`, and null handling avoids
+"NaN %" in the UI.
+
+---
+
+## Exercise 21 — Field rename across layers: `RecentFeedback.createdAt` → `updatedAt`
+
+**Goal:** the admin "recent feedback" timestamp is actually the feedback's **update** time
+(`feedback.getUpdatedAt()`), but the JSON field is named `createdAt`. Rename it consistently.
+**Where:** `admin/AdminDtos.java` (`record RecentFeedback(String queryText, boolean helpful, String comment, Instant createdAt)`),
+`admin/AdminStatsService.java` (constructor call — positional, so it still compiles after a rename),
+`frontend/src/views/admin/AdminDashboard.vue` (`formatDateTime(row.createdAt)` → `row.updatedAt`),
+`docs/02-design/api-specification.md` (the JSON example) — use search (`grep -rn "recentFeedback\|RecentFeedback\|row.createdAt" backend frontend`).
+**Steps:** rename the record component; update the Vue template; run `mvn test` and `npm run build`;
+check the admin dashboard still shows the time. Notice the backend test does not bind `createdAt`
+by name, so the frontend and the docs are what must be updated.
+**You learn:** record component names are part of the JSON/API contract (and of the documentation);
+a rename must be followed through the DTO, the consumer and the spec.
+
+---
+
+## Exercise 22 — Live drill: CR-5A / CR-5B with curl and SQL (defence practice)
+
+Practise these with a stopwatch (target ≤ 2 minutes each), on a freshly started backend:
+
+1. **Token:** `TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"student1","password":"Student@123"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")`
+2. **Ask and rate:** `POST /api/search {"query":"What is database normalization?"}` → copy `historyId`;
+   `PUT /api/history/<id>/feedback {"helpful":true,"comment":"clear"}` → 200. Repeat with
+   `{"helpful":false}` → same feedback `id`, `helpful` false, `comment` null.
+3. **Prove one row and the cascade in SQL:**
+   `SELECT id, query_history_id, helpful, comment FROM course_qa.answer_feedback;` → one row;
+   `DELETE FROM course_qa.query_history WHERE id = <id>;` → `SELECT COUNT(*) FROM course_qa.answer_feedback;`
+   → 0 (the FK cascaded). Reload the database with `mysql -u root < database/init.sql` afterwards.
+4. **Filter:** ask one question with the DS310 course filter selected in the search box, then
+   `GET /api/history?courseId=4` → only entries asked with course 4 (not the "All courses" ones);
+   `GET /api/history?courseId=999999` → `400 INVALID_COURSE_FILTER`;
+   `GET /api/faqs?courseId=1` → 3 FAQs (1, 2 and the general 5); `GET /api/faqs?courseId=999999` → 400.
+5. **Explain while typing:** where the caller id comes from (JWT → `currentUser.id()`), why
+   `UNIQUE (query_history_id)` exists, and why `409`/`400` codes differ (409 = duplicate conflict
+   on other tables; feedback uses an upsert, not a duplicate insert).
+
+**You learn:** confidence to reproduce, explain and modify the two mid-term changes live.

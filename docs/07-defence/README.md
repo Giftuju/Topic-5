@@ -3,12 +3,16 @@
 **Purpose:** everything the student (and any tutor or reviewer) needs in order to understand the
 **actual** CourseQ codebase, present progress to the instructor, and answer technical questions
 honestly. Every file, class, constant, SQL statement and test result mentioned in this package
-exists in this repository and was executed on 18 December 2026.
+exists in this repository and was executed on 18, 19 and 21 December 2026. The package was first
+prepared on 18 December and **updated on 21 December 2026** after implementing the mid-term change
+requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**.
 
 > **Honest status reminder:** implementation started on 18 December 2026. The system is complete
-> and verified, but the official Day 2 / Day 5 milestones were not met on time. Git history exists
-> locally and on GitHub (24 commits through 19 Dec 2026, author Giftuju); later real work days add
-> more commits. See `01-project-overview-and-status.md`.
+> and verified (mandatory Topic 5 features + CR-5A + CR-5B), but the official Day 2 / Day 5
+> milestones were not met on time, and Day 8 peer testing with a classmate is scheduled for
+> 22 December — it is not claimed until it actually happens. Git history: 35 commits across 18, 19
+> and 21 Dec 2026 (author Giftuju), remote https://github.com/Giftuju/Topic-5. See
+> `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package
 
@@ -28,8 +32,8 @@ exists in this repository and was executed on 18 December 2026.
 | 12 | All important backend classes and frontend components | `09-backend-class-reference.md` and `08-api-and-frontend.md` §4 |
 | 13 | Actual problems encountered and how they were resolved | `10-problems-and-resolutions.md` |
 | 14 | Short progress demonstration script for the instructor | `11-progress-demo-script.md` |
-| 15 | At least 100 project-specific questions with reference answers | `12-question-bank.md` (120 questions) |
-| 16 | Practical coding exercises based on the actual source code | `13-coding-exercises.md` (16 exercises + solutions) |
+| 15 | At least 100 project-specific questions with reference answers | `12-question-bank.md` (**126 questions**, incl. Q121–Q126 on CR-5A/CR-5B) |
+| 16 | Practical coding exercises based on the actual source code | `13-coding-exercises.md` (**22 exercises** + solutions; 17–22 cover CR-5A/CR-5B) |
 | 17 | Complete technical glossary | `14-glossary.md` (also `../glossary/project-technical-glossary.md`) |
 
 ## Supporting documents already in the repository
@@ -41,12 +45,15 @@ exists in this repository and was executed on 18 December 2026.
 | API specification (all endpoints, request/response JSON) | `../02-design/api-specification.md` |
 | Workflow and state diagrams | `../02-design/workflows.md` |
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
-| Test plan, 118 backend + 12 frontend + 14 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
-| Presentation slides (17 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
+| Test plan, 124 backend + 12 frontend + 21 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering) | `../04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
+| Presentation slides (19 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |
+| Final project report material | `../06-report/final-project-report.md` |
+| Honest daily work log | `../00-project-management/daily-log.md` |
 | Environment verification report | `../00-project-management/environment-report.md` |
 | Development plan, recovery plan, rubric self-assessment | `../00-project-management/development-plan.md` |
-| Real screenshots captured by the E2E browser test | `../screenshots/01-login.png` … `08-admin-users.png` |
+| Real screenshots captured by the E2E browser test | `../screenshots/01-login.png` … `10-admin-feedback.png` (10 screenshots) |
 | Root README: setup, accounts, tests | `../../README.md` |
 
 ## How to study this package (suggested order for the student)
@@ -55,7 +62,7 @@ exists in this repository and was executed on 18 December 2026.
 2. Run the application and follow `11-progress-demo-script.md` twice with the real UI.
 3. Read `04` and `05`; then open `database/init.sql` side by side.
 4. Read `06`, `07`; open `DocumentProcessingService.java`, `PassageRanker.java`, `FaqMatcher.java`.
-5. Read `08`, `09`; open the files named in each table row.
+5. Read `08`, `09`; open the files named in each table row. Read `07` §11 for the CR-5A/CR-5B walkthrough and the two records in `../04-change-requests/`.
 6. Read `10`; be ready to tell each problem as a mini story (symptom → cause → fix → proof).
 7. Answer `12-question-bank.md` aloud **without** looking at the answers; then check.
 8. Do the exercises in `13-coding-exercises.md` yourself in the IDE before reading the solutions.

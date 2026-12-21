@@ -1,7 +1,9 @@
 # CourseQ — Presentation Slides
 
-**File:** `courseqa-defence-slides.html` — a self-contained 17-slide presentation (HTML + CSS + a
-few lines of JavaScript). No internet, no extra software and no build step are needed.
+**File:** `courseqa-defence-slides.html` — a self-contained **19-slide** presentation (HTML + CSS + a
+few lines of JavaScript), updated on 21 December 2026 to include the mid-term change requests
+**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**. No internet, no extra software
+and no build step are needed.
 
 ## How to open and present
 
@@ -29,11 +31,16 @@ hides the navigation buttons.
 | 1–2 | 0:40 | Title, problem and solution |
 | 3–4 | 0:50 | Roles and scope against Topic 5 requirements |
 | 5–6 | 0:50 | Stack and architecture |
-| 7–8 | 0:50 | Database design and document pipeline |
-| 9–11 | 1:00 | Search formulas, FAQ rules, history, security |
-| 12–13 | 0:40 | Screenshot and test evidence |
-| 14–15 | 0:50 | Real problems fixed, honest status |
-| 16–17 | 0:30 | Next steps → hand over to live demo / Q&A |
+| 7–8 | 0:50 | Database design (9 tables) and document pipeline |
+| 9–10 | 0:50 | Search formulas and history / privacy |
+| 11–12 | 1:00 | **Mid-term change requests: CR-5A Answer Feedback, CR-5B Course-Scoped Filtering** (with screenshots 09/10) |
+| 13 | 0:35 | Security engineering |
+| 14–15 | 0:45 | Screenshot and test evidence (124 / 12 / 21 / 26) |
+| 16–17 | 0:50 | Real problems fixed, honest status |
+| 18–19 | 0:25 | Next steps → hand over to live demo / Q&A |
+
+(≈ 7 minutes in total — within the 5–8 minute defence window. If time is short, slides 11–12 can be
+summarised in one sentence and demonstrated live instead.)
 
 For the **3–5 minute live demo** after the slides, follow
 `docs/07-defence/11-progress-demo-script.md`.
@@ -42,8 +49,9 @@ For the **3–5 minute live demo** after the slides, follow
 
 The deck is plain HTML: each slide is a `<section class="slide">…</section>` block in
 `courseqa-defence-slides.html` (the first one also has class `title-slide`). Edit the text directly,
-keep the classes, save, refresh the browser. The screenshots on slides 12–13 are loaded from
-`../docs/screenshots/` (relative path), so keep the `slides/` folder inside the repository.
+keep the classes, save, refresh the browser. The screenshots on slides 12, 14 and 15 are loaded
+from `../docs/screenshots/` (relative path), so keep the `slides/` folder inside the repository.
 
-**Keep numbers accurate:** test counts shown (118 backend, 12 frontend, 14 E2E, 26 manual) match
-`docs/03-testing/test-plan-and-results.md` as of 21 December 2026 — update both if tests change.
+**Keep numbers accurate:** test counts shown (**124 backend, 12 frontend, 21 E2E, 26 manual**, 9 tables,
+16 foreign keys, 35 commits) match `docs/03-testing/test-plan-and-results.md` as of 21 December 2026 —
+update both if tests change.

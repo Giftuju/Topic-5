@@ -7,6 +7,7 @@ project. Keep this file growing as new terms are met.
 
 * **ACID (Atomicity, Consistency, Isolation, Durability)** — four guarantees of a reliable database transaction: all-or-nothing, valid states only, no interference between concurrent transactions, and committed changes survive crashes. *CourseQ:* lecture content in the sample PDF; MySQL InnoDB provides ACID transactions that protect uploads and history recording.
 * **Annotation (Java)** — metadata written with `@` in front of code (e.g. `@RestController`, `@Transactional`, `@PreAuthorize`). It does not run logic itself; frameworks read it to decide how to treat the class or method. *CourseQ:* used throughout the backend.
+* **Answer Feedback (CR-5A)** — the instructor's mid-term change letting a student rate the answer of one of their own searches as Helpful or Not helpful and leave an optional comment (≤ 500 characters). *CourseQ:* `answer_feedback` table, `PUT /api/history/{id}/feedback`, `HistoryService.submitFeedback`, feedback card on the search page, Feedback column/drawer in history, anonymous feedback statistics on the admin dashboard. Added 21 December 2026.
 * **API (Application Programming Interface)** — a defined way for two software components to communicate. *CourseQ:* the backend exposes a REST API under `/api`; the Vue frontend calls it with Axios.
 * **Authentication** — proving who you are (login). *CourseQ:* username + password → JWT.
 * **Authorization** — deciding what an authenticated user is allowed to do. *CourseQ:* `@PreAuthorize` role checks plus ownership checks in services.
@@ -22,6 +23,7 @@ project. Keep this file growing as new terms are met.
 
 ## C
 
+* **Cascade (ON DELETE CASCADE)** — a database referential action: when a parent row is deleted, its child rows are deleted automatically. *CourseQ:* deleting a document deletes its chunks; deleting a history entry deletes its passage snapshots and its `answer_feedback` rating; deleting a user deletes their history and feedback.
 * **Chunk (knowledge chunk)** — a piece of a document small enough to return as one searchable passage. *CourseQ:* `knowledge_chunks` table; ≈ 1200 characters (≈ 200 words) per chunk.
 * **CI (Continuous Integration)** — practice of automatically building and testing every change. *CourseQ:* not set up as a service; `mvn test` / `npm test` are the local gate.
 * **Context (Spring ApplicationContext)** — the container holding all Spring beans and configuration. *CourseQ:* started by `CourseQaApplication`.
@@ -29,6 +31,8 @@ project. Keep this file growing as new terms are met.
 * **CORS (Cross-Origin Resource Sharing)** — browser rule that restricts requests between different origins (scheme/host/port). *CourseQ:* dev uses the Vite proxy (same origin); `SecurityConfig` also allows `localhost:5173/4173` explicitly because auth uses a header, not cookies.
 * **CRUD (Create, Read, Update, Delete)** — the four basic data operations. *CourseQ:* provided for categories, courses, users, FAQs, documents.
 * **CSRF (Cross-Site Request Forgery)** — an attack where another site makes the browser send an authenticated request automatically. *CourseQ:* disabled because the JWT is sent explicitly in the `Authorization` header, not stored in a cookie the browser sends automatically.
+* **CR (Change Request)** — a formal request (from the instructor or a client) to add or modify requirements during a project. *CourseQ:* the mid-term change requests are CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering), received and implemented on 21 December 2026; each has a record in `docs/04-change-requests/`.
+* **Course-Scoped Filtering (CR-5B)** — the instructor's mid-term change restricting what a student sees to one chosen course. *CourseQ:* `GET /api/history?courseId=` filters the student's own history by the recorded course filter; `GET /api/faqs?courseId=` returns that course's FAQs plus general FAQs; new **Course FAQs** page (`/faqs`); unknown course → `400 INVALID_COURSE_FILTER`. No schema change was needed.
 
 ## D
 
@@ -54,7 +58,7 @@ project. Keep this file growing as new terms are met.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* 24 commits through 19 Dec 2026 pushed to GitHub (author Giftuju); later real work days add more commits.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **35 commits** across 18, 19 and 21 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H
@@ -92,6 +96,7 @@ project. Keep this file growing as new terms are met.
 ## M
 
 * **Maven** — build and dependency-management tool for Java. *CourseQ:* `pom.xml`, `mvn test`, `mvn spring-boot:run`.
+* **Migration (database migration)** — a versioned SQL script that upgrades an existing database to a new schema without losing its data. *CourseQ:* `database/migrations/CR-5A_answer_feedback.sql` adds the `answer_feedback` table with `CREATE TABLE IF NOT EXISTS`; it was applied to a populated database while keeping all 4 existing documents.
 * **MD (Markdown)** — plain-text format with lightweight markup (`#` headings, `-` lists, `**bold**`). *CourseQ:* headings become section titles; inline syntax is stripped for clean text.
 * **MVC (Model–View–Controller)** — pattern separating data, UI and request handling. *CourseQ:* Spring MVC controllers return DTOs; the Vue app is the view.
 * **MVP (Minimum Viable Product)** — smallest working version proving the core workflow. *CourseQ:* instructor upload → chunks → student question → cited passages.
@@ -154,6 +159,7 @@ project. Keep this file growing as new terms are met.
 ## U
 
 * **UI / UX (User Interface / User Experience)** — what the user sees and how smoothly they can use it. *CourseQ:* Element Plus layout, loading/empty/error states.
+* **Upsert (update or insert)** — saving data so that an existing row is updated and a missing row is inserted, without creating duplicates. *CourseQ:* `HistoryService.submitFeedback` looks up the `answer_feedback` row for the history entry: if none exists it creates one, otherwise it updates `helpful` and `comment` on the same row.
 * **UUID (Universally Unique Identifier)** — random 128-bit identifier such as `550e8400-e29b-41d4-a716-446655440000`. *CourseQ:* stored file names.
 * **UTF-8** — Unicode text encoding; CourseQ decodes text files strictly and rejects invalid bytes.
 
@@ -185,6 +191,10 @@ project. Keep this file growing as new terms are met.
 * **`DocumentStorage.resolveSafely`** — validates UUID pattern and ensures paths stay inside the upload directory.
 * **`DocumentProcessingDispatcher`** — decides sync vs async and starts processing after commit.
 * **`TransactionTemplate`** — programmatic transaction helper used by `DocumentProcessingService`.
+* **`AnswerFeedback`** — entity for `answer_feedback` (CR-5A): one optional rating per history entry (`helpful`, `comment`), cascades on delete.
+* **`HistoryService.submitFeedback`** — upsert of the caller's rating on their own history entry (404 unknown, 403 not owner, 400 validation).
+* **`INVALID_COURSE_FILTER`** — error code (HTTP 400) returned by `/api/history?courseId=` and `/api/faqs?courseId=` when the given course does not exist (CR-5B).
+* **`FaqBrowseView.vue`** — student "Course FAQs" page (`/faqs`), filterable by course and keyword (CR-5B).
 
 ---
 
@@ -278,4 +288,4 @@ project. Keep this file growing as new terms are met.
 * **Wireframe** — low-fidelity sketch of a screen before UI implementation (`../02-design/ui-wireframes.md`).
 * **Environment variable** — OS-level named value used to configure the app without code changes.
 * **Debugging** — systematically finding a defect: reproduce → inspect logs/tests → isolate cause → fix → re-test (examples in `10-problems-and-resolutions.md`).
-* **Regression** — a previously working feature that breaks after a change; guarded by re-running the 118-test suite and E2E after every fix.
+* **Regression** — a previously working feature that breaks after a change; guarded by re-running the 124-test suite and E2E after every fix.

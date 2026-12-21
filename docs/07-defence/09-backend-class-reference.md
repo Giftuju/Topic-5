@@ -1,7 +1,8 @@
 # 12 (Backend). Backend Class Reference
 
-All classes live under `backend/src/main/java/com/campus/courseqa/`. 90 Java files exist; every one
-is listed below with its responsibility and the details most likely to be asked about.
+All classes live under `backend/src/main/java/com/campus/courseqa/`. **93 Java files** exist (90
+before CR-5A added `AnswerFeedback`, `AnswerFeedbackRepository` and `FeedbackDtos`); every one is
+listed below with its responsibility and the details most likely to be asked about.
 
 **Annotations you will see everywhere (quick reminder):**
 `@RestController` = class handles HTTP requests and returns JSON; `@RequestMapping("/api/...")` =
@@ -139,30 +140,33 @@ transaction; `@PreAuthorize` = role check before the method runs; `@Entity` = JP
 | `SearchController` | `POST /api/search` | `@Valid @RequestBody SearchRequest` → `SearchResponse` |
 | `QueryHistory` (entity) | `query_history` | constructor with snapshots; `@PrePersist` createdAt; setters for `resultCount` |
 | `QueryResultPassage` (entity) | `query_result_passages` | constructor with all snapshot fields |
-| `QueryHistoryRepository` | History queries | `findByUserIdOrderByCreatedAtDesc`, `findWithDetailsById` (`JOIN FETCH h.user LEFT JOIN FETCH h.course`), `countByResultCountAndFaqMatchCount`, `countByCreatedAtAfter`, `findPopularQueries(Pageable)`, `findUnansweredQueries(Pageable)` (constructor expression `PopularQueryRow`) |
+| `QueryHistoryRepository` | History queries | `findByUserIdOrderByCreatedAtDesc`, **`findByUserIdAndCourseIdOrderByCreatedAtDesc(userId, courseId, pageable)` (CR-5B)**, `findWithDetailsById` (`JOIN FETCH h.user LEFT JOIN FETCH h.course`), `countByResultCountAndFaqMatchCount`, `countByCreatedAtAfter`, `findPopularQueries(Pageable)`, `findUnansweredQueries(Pageable)` (constructor expression `PopularQueryRow`) |
 | `QueryResultPassageRepository` | Passage snapshots | `findByQueryHistoryIdOrderByRankPositionAsc` |
 | `PopularQueryRow` (record) | Analytics row | `(normalizedQuery, sampleQuery, total, noResultCount, lastAskedAt)` |
-| `HistoryDtos` | Records | `HistorySummary`, `TopFaqSnapshot(faqId, question, answer, faqStillExists)`, `HistoryPassage`, `HistoryDetail` |
-| `HistoryService` | Own-history logic | `listMine(page,size)`, `getMine(id)` (ownership 403), `deleteMine(id)`, private `findOwned(id)`, re-highlights saved passages |
-| `HistoryController` | `/api/history` | GET list, GET `/{id}`, DELETE `/{id}` → 204 |
+| `HistoryDtos` | Records | `HistorySummary` (**+ `Boolean feedbackHelpful`**), `TopFaqSnapshot(faqId, question, answer, faqStillExists)`, `HistoryPassage`, `HistoryDetail` (**+ `FeedbackDtos.FeedbackResponse feedback`**) |
+| `HistoryService` | Own-history logic | `listMine(page, size, courseId)` (**CR-5B:** validates course → 400 `INVALID_COURSE_FILTER`; loads feedback flags with `findByQueryHistoryIdIn`), `getMine(id)` (ownership 403; adds `FeedbackResponse` or null), **`submitFeedback(historyId, FeedbackRequest)` (CR-5A, `@Transactional` upsert)**, `deleteMine(id)`, private `findOwned(id)`, private static `trimToNull(value)`, re-highlights saved passages |
+| `HistoryController` | `/api/history` | GET list (`@RequestParam(required = false) Long courseId`), GET `/{id}`, **PUT `/{id}/feedback` (`@Valid FeedbackRequest` → `FeedbackResponse`)**, DELETE `/{id}` → 204 |
+| `AnswerFeedback` (entity — **CR-5A, new**) | `answer_feedback` | LAZY `@ManyToOne(optional = false)` `queryHistory` (`@JoinColumn(name = "query_history_id", nullable = false, unique = true)`) and `user` (`user_id`); `boolean helpful`; `@Column(length = 500) String comment`; `createdAt`/`updatedAt` via `@PrePersist`/`@PreUpdate`; constructor `(QueryHistory, User, boolean, String)`; setters only for `helpful`, `comment` |
+| `AnswerFeedbackRepository` (**new**) | Feedback queries | `findByQueryHistoryId(Long)`, `findByQueryHistoryIdIn(Collection<Long>)`, `countByHelpful(boolean)`, `findTop5ByOrderByUpdatedAtDesc()` |
+| `FeedbackDtos` (**new**) | Records | `FeedbackRequest(@NotNull Boolean helpful, @Size(max = 500) String comment)`, `FeedbackResponse(id, queryHistoryId, helpful, comment, createdAt, updatedAt)` with `from(AnswerFeedback)` |
 
 ## 12.10 FAQ (`faq/`)
 
 | Class | Responsibility | Key details |
 |-------|----------------|-------------|
 | `Faq` (entity) | `faqs` | LAZY ManyToOne course, document, createdBy; fields question, answer, keywords, priority, active, timestamps; `@PrePersist`/`@PreUpdate` |
-| `FaqRepository` | JPA | `findAllWithDetails`, `findActiveWithDetails` (WHERE active = true ORDER BY priority DESC, id ASC), `findWithDetailsById` (all LEFT JOIN FETCH), `countByCourseId`, `countByDocumentId`, `existsByDocumentId`, `countByCreatedById` |
+| `FaqRepository` | JPA | `findAllWithDetails`, `findActiveWithDetails` (WHERE active = true ORDER BY priority DESC, id ASC), `findWithDetailsById` (all LEFT JOIN FETCH), `countByCourseId`, `countByDocumentId`, `countByCreatedById` |
 | `FaqMatcher` | Matching algorithm | `MAX_MATCHES = 3`; `FaqMatch` record `(Faq faq, double score, List<String> matchedTerms)`; `match(QueryAnalysis, Long courseId)`; rules in §07 9.5 |
 | `FaqDtos` | Records | `FaqRequest(question @NotBlank ≤500, answer @NotBlank ≤20000, keywords ≤500, priority @Min(0) @Max(1000), active, courseId, documentId)`, `FaqResponse.from(Faq)` |
-| `FaqService` | FAQ business rules | `listActive(courseId, documentId)`; `listForManagement(courseId, query)`; `create`; `update`; `delete`; `resolveCourse(courseId, principal)` (instructor must own course; general only admin); `resolveDocument(documentId, course)` (must belong to course; doc alone derives course); `requireMaintainerRole`, `canViewInManagement`, `requireManageAccess` |
+| `FaqService` | FAQ business rules | `listActive(courseId, documentId)` (**CR-5B:** unknown `courseId` → 400 `INVALID_COURSE_FILTER`; filter keeps `course_id = :id OR course_id IS NULL`); `listForManagement(courseId, query)`; `create`; `update`; `delete`; `resolveCourse(courseId, principal)` (instructor must own course; general only admin); `resolveDocument(documentId, course)` (must belong to course; doc alone derives course); `requireMaintainerRole`, `canViewInManagement`, `requireManageAccess` |
 | `FaqController` | `/api/faqs` | GET active (any), GET `/manage` (INSTRUCTOR/ADMIN), POST (201), PUT `/{id}`, DELETE `/{id}` (204) |
 
 ## 12.11 Administration (`admin/`)
 
 | Class | Responsibility | Key details |
 |-------|----------------|-------------|
-| `AdminDtos` | Records | `PopularQuery(query, total, noResultCount, lastAskedAt)`, `RecentDocument(id, title, courseCode, uploaderName, status, chunkCount, createdAt)`, `AdminStatsResponse(…)` |
-| `AdminStatsService` | Aggregation | `@Transactional(readOnly = true) getStats()`: role counts via `Role.values()`, status counts via `DocumentStatus.values()`, `sevenDaysAgo`, top 10 queries, top 10 unanswered, top 5 recent documents (`toRecentDocument` reads lazy course/uploader inside transaction), `totalUsers`, `activeUsers` (count over `findAll()` where active) |
+| `AdminDtos` | Records | `PopularQuery(query, total, noResultCount, lastAskedAt)`, `RecentDocument(id, title, courseCode, uploaderName, status, chunkCount, createdAt)`, **`RecentFeedback(queryText, helpful, comment, createdAt)` (CR-5A, no student identity)**, `AdminStatsResponse(… + helpfulFeedbackCount, notHelpfulFeedbackCount, recentFeedback)` |
+| `AdminStatsService` | Aggregation | `@Transactional(readOnly = true) getStats()`: role counts via `Role.values()`, status counts via `DocumentStatus.values()`, `sevenDaysAgo`, top 10 queries, top 10 unanswered, top 5 recent documents (`toRecentDocument` reads lazy course/uploader inside transaction), `totalUsers`, `activeUsers` (count over `findAll()` where active), **CR-5A:** `feedbackRepository.countByHelpful(true/false)` and `findTop5ByOrderByUpdatedAtDesc()` mapped to `RecentFeedback` |
 | `AdminStatsController` | `GET /api/admin/stats` | `@PreAuthorize("hasRole('ADMIN')")` |
 
 ## 12.12 Transactions, exceptions and logging — the rules used consistently

@@ -1,14 +1,15 @@
 # 2. Complete Project Directory Structure
 
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
-The tree below lists **every tracked file** (183 files). Generated folders that are **not** part of
-the repository are shown only for orientation:
+The tree below lists **every tracked file** (215 files after the 21 Dec 2026 CR-5A/CR-5B work; the
+first version of this package listed 183 files). Generated folders that are **not** part of the
+repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 24 commits through 19 Dec 2026, synced with GitHub `origin`)
+* `.git/` — Git internal database (branch `main`, 35 commits: 18, 19 and 21 Dec 2026)
 
 ```
 course-qa/
@@ -18,9 +19,11 @@ course-qa/
 ├── .env.example                      Optional environment overrides (DB_*, JWT_SECRET, APP_* …), no real secrets
 │
 ├── database/
-│   ├── init.sql                      Drops/creates `course_qa`: course_app user, 8 tables, constraints,
+│   ├── init.sql                      Drops/creates `course_qa`: course_app user, 9 tables, constraints,
 │   │                                 FULLTEXT index, seed users/categories/courses/FAQs
-│   └── init-test.sql                 Drops/creates `course_qa_test` with the same 8-table schema for tests
+│   ├── init-test.sql                 Drops/creates `course_qa_test` with the same 9-table schema for tests
+│   └── migrations/
+│       └── CR-5A_answer_feedback.sql  Upgrade script: adds `answer_feedback` to an existing database
 │
 ├── samples/
 │   ├── valid/
@@ -146,21 +149,24 @@ course-qa/
 │       │       │   ├── QueryHistoryRepository.java  Own-history paging, counts, popular/unanswered JPQL
 │       │       │   ├── QueryResultPassageRepository.java  findByQueryHistoryIdOrderByRankPositionAsc
 │       │       │   ├── PopularQueryRow.java      record for aggregated query stats
-│       │       │   ├── HistoryDtos.java          HistorySummary, TopFaqSnapshot, HistoryPassage, HistoryDetail
-│       │       │   ├── HistoryService.java       Own history list/detail/delete with 403 ownership check
-│       │       │   └── HistoryController.java    GET /api/history, GET/DELETE /api/history/{id}
+│       │       │   ├── HistoryDtos.java          HistorySummary (+feedbackHelpful), TopFaqSnapshot, HistoryPassage, HistoryDetail (+feedback)
+│       │       │   ├── HistoryService.java       Own history list (+courseId filter, CR-5B)/detail/delete/feedback, 403 ownership checks
+│       │       │   ├── HistoryController.java    GET /api/history?courseId=, GET/DELETE /api/history/{id}, PUT /api/history/{id}/feedback
+│       │       │   ├── AnswerFeedback.java       Entity → answer_feedback (CR-5A: helpful, comment, queryHistory, user)
+│       │       │   ├── AnswerFeedbackRepository.java  findByQueryHistoryId, findByQueryHistoryIdIn, countByHelpful, Top5 by updatedAt
+│       │       │   └── FeedbackDtos.java         FeedbackRequest (helpful required, comment ≤ 500), FeedbackResponse
 │       │       │
 │       │       ├── faq/
 │       │       │   ├── Faq.java                  Entity → faqs
 │       │       │   ├── FaqRepository.java        Active/details finders + counts
 │       │       │   ├── FaqMatcher.java           Strict 4-rule matching (exact/overlap/single-term/keyword) → ≤3 matches
 │       │       │   ├── FaqDtos.java              FaqRequest, FaqResponse
-│       │       │   ├── FaqService.java           Active list, scoped management, create/update/delete rules
+│       │       │   ├── FaqService.java           Active list (courseId validated, CR-5B), scoped management, create/update/delete rules
 │       │       │   └── FaqController.java        /api/faqs + /api/faqs/manage
 │       │       │
 │       │       └── admin/
-│       │           ├── AdminDtos.java            PopularQuery, RecentDocument, AdminStatsResponse
-│       │           ├── AdminStatsService.java    Counts, role/status maps, top queries, unanswered, recent docs
+│       │           ├── AdminDtos.java            PopularQuery, RecentDocument, RecentFeedback, AdminStatsResponse (+feedback counts)
+│       │           ├── AdminStatsService.java    Counts, role/status maps, top queries, unanswered, recent docs, feedback counts + recent feedback
 │       │           └── AdminStatsController.java GET /api/admin/stats (ADMIN)
 │       │
 │       └── test/
@@ -169,11 +175,12 @@ course-qa/
 │           │   └── db/reset-test-data.sql        DELETE all rows + re-insert seed users/categories/courses/FAQs
 │           └── java/com/campus/courseqa/
 │               ├── support/IntegrationTestSupport.java  @SpringBootTest + @ActiveProfiles("test") + @Sql reset; auth/upload helpers
-│               ├── AuthSecurityIntegrationTest.java      (11 tests) login, JWT, RBAC, password, disabled account
-│               ├── DocumentIntegrationTest.java          (8 tests) upload, ownership, invalid files, FAILED states, delete, reprocess
-│               ├── SearchAndHistoryIntegrationTest.java  (10 tests) FAQ+passages, citations, filters, short terms, privacy, snapshots
-│               ├── FaqIntegrationTest.java               (6 tests) FAQ scope, admin, inactive, linking, validation
-│               ├── AdminManagementIntegrationTest.java   (5 tests) categories, courses, users, filters, stats
+│               ├── AuthSecurityIntegrationTest.java      (12 tests) login, JWT, RBAC, password, disabled account
+│               ├── DocumentIntegrationTest.java          (9 tests) upload, ownership, invalid files, FAILED states, delete, reprocess
+│               ├── SearchAndHistoryIntegrationTest.java  (12 tests) FAQ+passages, citations, filters, short terms, privacy, snapshots, CR-5B history filter
+│               ├── FaqIntegrationTest.java               (8 tests) FAQ scope, admin, inactive, linking, validation, CR-5B course scoping
+│               ├── AdminManagementIntegrationTest.java   (6 tests) categories, courses, users, filters, stats
+│               ├── FeedbackIntegrationTest.java          (4 tests, CR-5A) submit/update, ownership 403/404/400, cascade, admin stats
 │               ├── document/FileValidatorTest.java       (9 tests)
 │               ├── extraction/DocumentChunkerTest.java   (7 tests)
 │               ├── extraction/ExtractorsTest.java        (10 tests)
@@ -211,12 +218,13 @@ course-qa/
 │   │   │   ├── LoginView.vue         Split hero + sign-in card + demo account table ("Use" buttons)
 │   │   │   ├── ProfileView.vue       Account descriptions + change-password form with validation rules
 │   │   │   ├── student/
-│   │   │   │   ├── StudentSearchView.vue  Question textarea, course select, example chips, FAQ cards, passages, no-result tips
-│   │   │   │   ├── HistoryView.vue        Paged table, detail drawer (FAQ snapshot + passages + warnings), run again, delete
+│   │   │   │   ├── StudentSearchView.vue  Question textarea, course select, example chips, FAQ cards, passages, no-result tips, feedback card (CR-5A)
+│   │   │   │   ├── HistoryView.vue        Course filter (CR-5B), paged table with Feedback column, detail drawer (feedback + FAQ snapshot + passages), run again, delete
+│   │   │   │   ├── FaqBrowseView.vue      Course FAQs page: FAQ cards, course filter, keyword filter (CR-5B)
 │   │   │   │   └── CoursesView.vue        Course cards + materials dialog with download
 │   │   │   ├── instructor/InstructorDashboard.vue  Stats, recent documents, my courses, quick actions
 │   │   │   └── admin/
-│   │   │       ├── AdminDashboard.vue     Stat grid, top queries, unanswered queries, recent documents
+│   │   │       ├── AdminDashboard.vue     Stat grid (+ answer feedback), top queries, unanswered queries, recent documents, recent feedback (CR-5A)
 │   │   │       ├── UsersView.vue          User table, filters, create/edit/reset-password dialogs, delete
 │   │   │       ├── CategoriesView.vue     Category table + dialog
 │   │   │       └── AdminCoursesView.vue   Course table + dialog (category & instructor selects)
@@ -228,11 +236,12 @@ course-qa/
 │       ├── highlight.spec.js         (5 tests) segment builder edge cases
 │       ├── HighlightText.spec.js     (3 tests) <mark> rendering + XSS escaping
 │       ├── format.spec.js            (4 tests) formatters & citations
-│       └── e2e/smoke.e2e.mjs         Real-Chrome 14-check workflow test + screenshots (run with npm run test:e2e)
+│       └── e2e/smoke.e2e.mjs         Real-Chrome 21-check workflow test + screenshots incl. CR-5A/CR-5B (run with npm run test:e2e)
 │
 └── docs/
     ├── 00-project-management/
-    │   ├── development-plan.md       Honest status, recovery plan, risk register, rubric self-assessment
+    │   ├── daily-log.md              Honest day-by-day work log (18, 19, 21 Dec; later days appended as work happens)
+    │   ├── development-plan.md       Honest status, deadline plan, risk register, rubric self-assessment
     │   └── environment-report.md     Verified tool versions, network findings, changes made to the Mac
     ├── 01-requirements/
     │   ├── requirements-analysis.md  Official requirements (T5-xx, G-xx) vs engineering decisions (D-01…D-16), FR/NFR
@@ -244,15 +253,21 @@ course-qa/
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format
     ├── 03-testing/
-    │   └── test-plan-and-results.md  Strategy, 118 backend tests, 12 frontend tests, 14 E2E checks, 26 manual checks, limitations
-    ├── 04-change-requests/           (empty — ready for the Day 6 requirement change)
-    ├── 05-peer-testing/              (empty — ready for Day 8)
+    │   └── test-plan-and-results.md  Strategy, 124 backend tests, 12 frontend tests, 21 E2E checks, 26 manual checks, limitations
+    ├── 04-change-requests/
+    │   ├── 00-change-request-template.md     Blank template
+    │   ├── CR-5A-answer-feedback.md          CR-5A record: analysis, impact, migration, results (21 Dec 2026)
+    │   └── CR-5B-course-scoped-filtering.md  CR-5B record: analysis, impact, results (21 Dec 2026)
+    ├── 05-peer-testing/
+    │   ├── 00-peer-testing-plan.md   Day 8 peer-testing plan, scenario sheet and issue trackers
+    │   └── 01-issue-report-template.md  Reproducible GitHub Issue template
     ├── 06-report/
-    │   └── ai-usage-log.md           Honest AI usage log with 8 real issues observed and fixed
+    │   ├── ai-usage-log.md           Honest AI usage log with real issues observed and fixed
+    │   └── final-project-report.md   Final report material (deadline deliverable)
     ├── 07-defence/                   ← THIS PACKAGE (README + 14 files)
     ├── glossary/
     │   └── project-technical-glossary.md  Cumulative glossary
-    └── screenshots/                  01-login.png … 08-admin-users.png (real E2E screenshots)
+    └── screenshots/                  01-login.png … 10-admin-feedback.png (10 real E2E screenshots)
 ```
 
 ## How files communicate (quick map)

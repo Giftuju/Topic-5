@@ -1,10 +1,11 @@
-# 15. Project-Specific Question Bank — 120 Questions with Reference Answers
+# 15. Project-Specific Question Bank — 126 Questions with Reference Answers
 
 **How to use:** cover the answer column, answer aloud in your own words, then compare. Every answer
 refers to the real code/files. Group difficulty: **A** = beginner/foundation (Q1–Q20),
 **B** = database (Q21–Q36), **C** = backend & security (Q37–Q58), **D** = document pipeline
 (Q59–Q74), **E** = retrieval, FAQ & history (Q75–Q96), **F** = frontend & API (Q97–Q108),
-**G** = testing, process & edge cases (Q109–Q120).
+**G** = testing, process & edge cases (Q109–Q120), **H** = mid-term change requests CR-5A /
+CR-5B (Q121–Q126, added 21 December 2026).
 
 ---
 
@@ -769,14 +770,15 @@ sidebar/header structure.
 ## Part G — Testing, process and edge cases (Q109–Q120)
 
 **Q109. How many backend tests are there and how are they divided?**
-**118 tests in 15 test classes, 0 failures** (`cd backend && mvn test`): **73 unit tests** in 10
-classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5, FaqMatcherTest 10,
-TextNormalizerTest 6, DocumentChunkerTest 7, ExtractorsTest 10, JwtServiceTest 6,
-DocumentStorageTest 5, FileValidatorTest 9 — and **45 integration tests** in 5 classes that go
+**124 tests in 16 test classes, 0 failures** (`cd backend && mvn test`, 21 Dec 2026): **73 unit
+tests** in 10 classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5,
+FaqMatcherTest 10, TextNormalizerTest 6, DocumentChunkerTest 7, ExtractorsTest 10, JwtServiceTest 6,
+DocumentStorageTest 5, FileValidatorTest 9 — and **51 integration tests** in 6 classes that go
 through the real HTTP layer and MySQL: AuthSecurityIntegrationTest 12, DocumentIntegrationTest 9,
-SearchAndHistoryIntegrationTest 11, FaqIntegrationTest 7, AdminManagementIntegrationTest 6 (+ 5
-edge-case tests added on 21 Dec 2026).
-In addition: 12 Vitest frontend tests, 14 browser E2E checks and 26 manual API checks.
+SearchAndHistoryIntegrationTest 12, FaqIntegrationTest 8, AdminManagementIntegrationTest 6,
+FeedbackIntegrationTest 4 (9 of the integration tests were added on 21 Dec 2026: 5 edge-case tests
+in the morning, 1 CR-5B history-filter test, 1 CR-5B FAQ-scoping test and 4 CR-5A feedback tests).
+In addition: 12 Vitest frontend tests, 21 browser E2E checks and 26 manual API checks (18 Dec).
 
 **Q110. Why do integration tests use a separate database and commit instead of rolling back?**
 Because MySQL InnoDB only exposes newly inserted rows to its FULLTEXT index after the writing
@@ -788,9 +790,10 @@ before every test; the real `course_qa` database stays untouched.
 **Q111. What does the test reset script do?**
 `backend/src/test/resources/db/reset-test-data.sql` (executed by `@Sql(scripts = "/db/reset-test-data.sql",
 executionPhase = BEFORE_TEST_METHOD)` on `IntegrationTestSupport`): deletes rows from
-`query_result_passages`, `query_history`, `faqs`, `knowledge_chunks`, `course_documents`, `courses`,
-`course_categories`, `users` (children first) and re-inserts the seed users 1–5, categories 1–3,
-courses 1–4 and FAQs 1–5 — identical to `database/init.sql`.
+`answer_feedback` (CR-5A, first because it references `query_history`), `query_result_passages`,
+`query_history`, `faqs`, `knowledge_chunks`, `course_documents`, `courses`, `course_categories`,
+`users` (children first) and re-inserts the seed users 1–5, categories 1–3, courses 1–4 and
+FAQs 1–5 — identical to `database/init.sql`.
 
 **Q112. Which test proves query-history isolation, and how?**
 `SearchAndHistoryIntegrationTest.queryHistoryIsPrivateToItsOwner`: student1 searches and receives a
@@ -827,13 +830,16 @@ return type to `TaskExecutor`; the app then started in ~2.5 s on port 8080.
 
 **Q116. What does the browser E2E test do, and what state does it leave behind?**
 `frontend/tests/e2e/smoke.e2e.mjs` (`npm run test:e2e`) launches the installed Chrome headlessly with
-playwright-core, logs in as instructor1 (uploads PDF + DOCX via the dialog), checks FAQ management,
-logs in as instructor2 (uploads TXT + MD), logs in as student1 (searches natural-language question →
-FAQ + cited passage + 6 highlighted words; example chip → DS310 + "Collision Resolution" section;
-no-result query; history + detail drawer), logs in as admin (dashboard, users), and fails on any
-console error, page error or HTTP 5xx. It requires a freshly initialised `course_qa`; it leaves the
-four READY documents and the student's history entries in the database and saves 8 screenshots in
-`docs/screenshots/`.
+playwright-core and runs **21 checks**: instructor1 uploads PDF + DOCX via the dialog and checks FAQ
+management; instructor2 uploads TXT + MD; student1 searches a natural-language question → FAQ +
+cited passage + 6 highlighted words, **rates the answer Helpful with a comment (CR-5A)**, runs the
+example-chip search with the DS310 course filter → DS310 + "Collision Resolution" section, makes a
+no-result query and **marks it Not helpful (CR-5A)**, opens history (**feedback tags + drawer
+feedback**), **filters history by course (CR-5B)**, **opens Course FAQs and scopes them to CS301
+(CR-5B)**; admin sees the dashboard including **feedback counts and the recent feedback table**,
+then users. It fails on any console error, page error or HTTP 5xx. It requires a freshly initialised
+`course_qa`; it leaves four READY documents, three history entries and two feedback rows in the
+database and saves **10 screenshots** in `docs/screenshots/`.
 
 **Q117. Name five manual edge cases executed against the running backend and their results.**
 From `test-plan-and-results.md` MAN-01…MAN-26: MAN-11 `empty.txt` → 400 `EMPTY_FILE`; MAN-12
@@ -846,13 +852,15 @@ leaves `chunks_for_doc1 = 0`, passage FKs NULL, snapshots intact; MAN-25 `course
 **Q118. What is the honest status of Git and the official milestones?**
 Local repository initialised (`git init -b main`), branch `main`. On 18 December 2026 the student
 supplied the author identity `Giftuju <giftujunwa16@gmail.com>` and **15 logical commits** were
-created that same day in feature order (repository/docs, samples, backend modules, tests, frontend,
-test report, understanding package) with real same-day timestamps — nothing was backdated. Seven
-more commits followed on 19 December (documentation templates, four code-quality fixes, test), and
-further test and slide commits on 21 December; the repository is pushed and in sync with
-`https://github.com/Giftuju/Topic-5` (24 commits through 19 Dec). Real work started 18 December
+created that same day in feature order (plus a remote merge commit → 17 commits on 18 Dec) with real
+same-day timestamps — nothing was backdated. Seven commits followed on 19 December (documentation
+templates, four code-quality fixes), and on 21 December the extra tests, the slides and the CR-5A /
+CR-5B work (database, backend, tests, frontend, E2E, docs) — **35 commits in total**. The remote is
+`https://github.com/Giftuju/Topic-5`; the last confirmed pushed state is `5a8c83d` (27 commits) and
+the newest commits are pushed by the student from their Terminal. Real work started 18 December
 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their official days;
-no Day 6 change request has been announced; Day 8 peer testing has not happened. See
+the Day 6 change requests were implemented on 21 December; Day 8 peer testing with a classmate is
+scheduled for 22 December and has **not** happened yet. See
 `../00-project-management/development-plan.md`.
 
 **Q119. Without writing code yet: if the instructor asks "return 10 passages instead of 5", what would you change?**
@@ -872,3 +880,119 @@ extension group to include `csv`; 3) `extraction/`: add a `TextExtractor` compon
 `DocumentManagement.vue` and `DocumentService` accept string `.csv` in the `el-upload accept`
 attribute/help text; 6) update `FileValidatorTest`/`ExtractorsTest` and README. This shows the
 strategy pattern working.
+
+---
+
+## Part H — Mid-Term Change Requests CR-5A and CR-5B (Q121–Q126, added 21 December 2026)
+
+**Q121. What is CR-5A (Answer Feedback) and how is it implemented end-to-end?**
+After a search, the student sees a "Was this answer helpful?" card on the Ask / Search page. They
+choose **Helpful** or **Not helpful** and may add an optional comment (≤ 500 characters). Frontend:
+`StudentSearchView.vue` calls `historyApi.submitFeedback(result.historyId, { helpful, comment })`
+→ `PUT /api/history/{id}/feedback`; `HistoryView.vue` shows a Feedback column and the same widget
+in the detail drawer; `AdminDashboard.vue` shows an "Answer feedback" stat card and a "Recent answer
+feedback" table. Backend: `HistoryController.submitFeedback` → `HistoryService.submitFeedback`
+(ownership + upsert, `@Transactional`) → `AnswerFeedbackRepository` → entity `AnswerFeedback` →
+table `answer_feedback` (UNIQUE `query_history_id`, two `ON DELETE CASCADE` FKs, indexes on
+`user_id` and `helpful`). Admin stats: `AdminStatsService` adds `helpfulFeedbackCount`,
+`notHelpfulFeedbackCount` and `recentFeedback` (5 latest by `updated_at`, no student identity).
+Tests: `FeedbackIntegrationTest` (4) and 4 browser E2E checks. Full record:
+`../04-change-requests/CR-5A-answer-feedback.md`.
+
+**Q122. Walk through `HistoryService.submitFeedback`. How does the upsert work, and where are ownership and validation enforced?**
+```java
+@Transactional
+public FeedbackResponse submitFeedback(Long historyId, FeedbackRequest request) {
+    QueryHistory history = findOwned(historyId);              // 404 unknown / 403 not the owner
+    String comment = trimToNull(request.comment());           // null, "  " -> null
+    AnswerFeedback feedback = feedbackRepository.findByQueryHistoryId(historyId).orElse(null);
+    if (feedback == null) {
+        feedback = new AnswerFeedback(history, history.getUser(), request.helpful(), comment);
+    } else {
+        feedback.setHelpful(request.helpful());
+        feedback.setComment(comment);
+    }
+    return FeedbackResponse.from(feedbackRepository.save(feedback));
+}
+```
+Validation: `@Valid @RequestBody FeedbackRequest` on the controller — `@NotNull Boolean helpful`
+(missing → `fieldErrors.helpful`) and `@Size(max = 500) String comment` (too long →
+`fieldErrors.comment`), both answered with 400 `VALIDATION_FAILED` by `GlobalExceptionHandler`.
+Ownership: `findOwned` loads the history row with `findWithDetailsById`; if absent → 404
+`NotFoundException`; if `history.user.id ≠ currentUser.id()` → 403 `ForbiddenException` ("You can
+only view your own query history"). Upsert: `findByQueryHistoryId` returns the existing row or
+`null`; a new `AnswerFeedback` is created only once; later calls mutate `helpful`/`comment` on the
+same managed entity, so the `UNIQUE uk_feedback_history` row is updated and `updated_at` changes via
+`@PreUpdate`. Tests assert the row count stays 1 after a second rating.
+
+**Q123. Write the SQL to add the feedback table to an existing database. Why these constraints?**
+```sql
+USE course_qa;
+CREATE TABLE IF NOT EXISTS answer_feedback (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    query_history_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    helpful TINYINT(1) NOT NULL COMMENT '1 = helpful, 0 = not helpful',
+    comment VARCHAR(500) NULL COMMENT 'Optional free-text reason',
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_feedback_history (query_history_id),
+    KEY idx_feedback_user (user_id),
+    KEY idx_feedback_helpful (helpful),
+    CONSTRAINT fk_feedback_history FOREIGN KEY (query_history_id) REFERENCES query_history (id)
+        ON DELETE CASCADE ON UPDATE RESTRICT,
+    CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users (id)
+        ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+This exact script is `database/migrations/CR-5A_answer_feedback.sql`. `UNIQUE (query_history_id)`
+enforces "at most one rating per history entry" at the database level (not only in Java).
+`ON DELETE CASCADE` on both FKs means deleting a history entry (or its user) never leaves orphan
+feedback. `TINYINT(1)` maps to Java `boolean`; `idx_feedback_helpful` serves the
+`countByHelpful` queries; `idx_feedback_user` supports the user cascade. The migration was applied
+to the already-populated development database (4 documents present) with `CREATE TABLE IF NOT
+EXISTS`, which left every existing row untouched.
+
+**Q124. What is CR-5B (Course-Scoped Filtering), and what does `GET /api/history?courseId=` do?**
+CR-5B lets students narrow what they see to one course: (1) the search page already had an optional
+course filter; (2) My History now has a **Filter by course** select that calls
+`GET /api/history?page=&size=&courseId=`; (3) a new **Course FAQs** page calls
+`GET /api/faqs?courseId=`. In `HistoryService.listMine(page, size, courseId)`: if `courseId != null`
+the service checks `courseRepository.existsById(courseId)` and otherwise throws
+`BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist")` → HTTP 400 with
+that code. It then calls `findByUserIdAndCourseIdOrderByCreatedAtDesc(userId, courseId, pageable)`
+instead of `findByUserIdOrderByCreatedAtDesc(...)`, where `userId = currentUser.id()` from the JWT.
+So another student's rows can never be returned (`student2` gets `totalElements 0` in the test),
+and entries asked with "All courses" (`course_id IS NULL`) are not included in a course filter. No
+schema change was needed because `query_history.course_id` already existed and is indexed
+(`idx_history_course`); it is `ON DELETE SET NULL`, so if a course is deleted its old history
+entries survive as unfiltered entries. Test:
+`SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries` (4
+assertions: filtered 1, unfiltered 2, unknown course 400, student2 0) plus E2E check 15.
+
+**Q125. When filtering Course FAQs by course, why do general FAQs stay visible? Show the predicate.**
+`FaqService.listActive(courseId, documentId)` first validates the course (same
+`400 INVALID_COURSE_FILTER` as history), then filters the active FAQs with:
+`courseId == null || faq.getCourse() == null || faq.getCourse().getId().equals(courseId)`.
+A general FAQ has `course_id = NULL` in the database (created by an administrator for questions
+that apply to every course, e.g. seeded FAQ 5 "How do I search the course materials?"). It is
+therefore shown for every course, while another course's FAQ is excluded. Example verified by
+`FaqIntegrationTest.activeFaqsCanBeScopedToACourse`: course 1 (CS301) → FAQs 1, 2 and 5; course 3
+(CS305) → FAQs 4 and 5; unknown course → 400. The search page applies the same rule in
+`FaqMatcher` (course FAQ must match the filter; general FAQ stays eligible), which keeps the search
+results and the FAQ page consistent.
+
+**Q126. What are the honest limitations of CR-5A and CR-5B, and what would you add next?**
+CR-5A: the rating is a boolean with an optional comment — no stars, no categories; a "Not helpful"
+rating is stored and shown to administrators but does **not** automatically change ranking, trigger
+an FAQ suggestion, or hide anything; there is no moderation of comments beyond the 500-character
+limit (they are stored as plain text and rendered escaped by Vue). CR-5B: history filtering matches
+the course filter recorded when the question was asked, so a question asked with "All courses" is
+not attributed to a course even if all its passages came from one course; the filter is
+single-select; an unknown course id is a 400 error rather than an empty list on purpose, to surface
+client mistakes. Also, the instructor's change-request wording was known as the titles "Answer
+Feedback" and "Course-Scoped Filtering"; the interpretation is documented openly in both CR records
+and should be confirmed with the instructor. Next steps if more time existed: an admin
+"feedback review" filter, optional feedback shown next to the FAQ/document so instructors can
+improve weak answers, and validated course-id filters on the instructor management lists too.

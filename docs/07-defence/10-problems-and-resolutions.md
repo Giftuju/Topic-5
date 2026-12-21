@@ -1,7 +1,8 @@
 # 13. Actual Problems Encountered During Implementation and How They Were Resolved
 
 Every problem below was really observed in command output, logs, tests or the browser on
-18 December 2026. Format: **Symptom → Cause → Fix → Proof**.
+18, 19 and 21 December 2026 (problems 14–16 were added on 19 and 21 December). Format:
+**Symptom → Cause → Fix → Proof**.
 
 ---
 
@@ -11,7 +12,7 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** two earlier Homebrew attempts (`brew install --cask temurin@21`, `brew install openjdk@21`) failed after ~9 MB / ~21 MB of ~200 MB.
 * **Cause:** network timeouts/HTTP2 errors on large downloads.
 * **Fix:** checked the official `start.spring.io/metadata/client` endpoint — it offers **Java 27** with Spring Boot 4.2.x. The already-installed Oracle JDK 27 was used. No Java 21 installation, nothing uninstalled.
-* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all 118 tests pass on it.
+* **Proof:** `java -version` → 27+35; Spring Boot 4.2.1 app starts and all **124 tests pass on it** (21 Dec 2026).
 
 ### 2. Maven was not installed
 * **Symptom:** `mvn: command not found`.
@@ -83,13 +84,25 @@ Every problem below was really observed in command output, logs, tests or the br
 ### 13. E2E browser test: text-transform and a missing favicon
 * **Symptom 1:** assertion `faqText.includes('Prioritised standard answer')` failed although the screenshot showed the label. **Cause:** CSS `text-transform: uppercase` — `innerText()` returns the transformed text `"PRIORITISED STANDARD ANSWER"`. **Fix:** compare lower-case.
 * **Symptom 2:** the last E2E check failed with `console: Failed to load resource: … 404` and the run screenshot showed no icon. **Cause:** the browser requested `/favicon.ico`. **Fix:** added a real `frontend/public/favicon.svg` and linked it in `index.html` (and error messages in the E2E script now include the failing URL).
-* **Proof:** final E2E run — 14/14 checks passed, no console errors, 8 screenshots saved.
+* **Proof:** 18 Dec run — 14/14 checks passed, no console errors, 8 screenshots saved. (The extended 21 Dec run passed **21/21** checks with 10 screenshots — see problem 15 for a screenshot-quality issue found during that run.)
 
 ### 14. Minor code clean-ups found during review
 * The 401/403 JSON written by `SecurityConfig` first used a never-set header (`X-Original-Path`) for the `path` field → replaced by `request.getRequestURI()` passed into `writeError`.
 * One integration test sent the same `Authorization` header twice on two identical requests → duplicate removed.
 * Smoke tests had modified the dev database (deleted doc 1, extra FAQs 100/101) → database reset with `init.sql` before the automated test run; all further destructive checks use the test database or are followed by a reset.
 * Long role tag in the admin header could clip → `.cq-header__user` aligned with `inline-flex`, `white-space: nowrap`, `line-height: 1.2`.
+
+### 15. E2E screenshots caught toast messages and a closing dropdown (21 Dec 2026)
+* **Symptom:** the first run of the extended E2E passed all 21 checks, but when the screenshots were inspected, `06-student-history-detail.png` showed two stacked "Thank you — your feedback was saved" toasts over the history table, and `09-student-course-faqs.png` showed the course dropdown still half-visible while fading out.
+* **Cause:** Element Plus toasts stay for about 3 seconds and are not part of the page flow; the test moved on to the next screenshot immediately. The select dropdown has a short close animation after choosing an option.
+* **Fix:** added a `clearToasts(page)` helper (`waitForFunction` until no `.el-message` elements remain) and waited for `.el-select-dropdown:visible` to become hidden before taking screenshots 06 and 09; added `scrollIntoViewIfNeeded()` for the new admin feedback table screenshot.
+* **Proof:** re-ran the E2E on a freshly initialised 9-table database and a restarted backend — 21/21 checks passed again and the inspected screenshots (05, 06, 09, 10) are clean.
+
+### 16. Unknown course id was silently accepted on the FAQ listing (21 Dec 2026)
+* **Symptom:** while reviewing CR-5B, `GET /api/history?courseId=999999` correctly returned `400 INVALID_COURSE_FILTER`, but `GET /api/faqs?courseId=999999` returned `200` with only the general FAQs — the same filter parameter behaved differently on two endpoints.
+* **Cause:** `FaqService.listActive` filtered the already-loaded active FAQs in Java and never checked that the course existed.
+* **Fix:** `listActive` now calls `courseRepository.existsById(courseId)` when a `courseId` is supplied and throws `BadRequestException("INVALID_COURSE_FILTER", "Selected course does not exist")`; the integration test `FaqIntegrationTest.activeFaqsCanBeScopedToACourse` gained the 400 assertion; committed as `fix(backend): reject unknown course filter on active FAQ listing (CR-5B)`.
+* **Proof:** full suite re-run — 124 tests, 0 failures; E2E 21/21 on the fresh database.
 
 ---
 
