@@ -87,7 +87,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A[Query terms Q] --> B[For each active FAQ in scope\n(global or same course)]
+    A[Query terms Q] --> B[For each active FAQ in scope:\nfilter active → only course_id = filter;\nno filter → all active incl. general]
     B --> C[FAQ question content terms F\nstopwords removed]
     C --> D[M = Q ∩ F; precision = |M|/|Q|; recall = |M|/|F|; F1]
     D --> E{Exact: same term set?}
@@ -141,7 +141,7 @@ flowchart LR
     H -. ON DELETE CASCADE .-> AF[answer_feedback row deleted\nwith its history entry]
 ```
 
-**Answer feedback (CR-5A, added 21 December 2026):**
+**Answer feedback — student + admin part (CR-5A, 21 December 2026):**
 1. `PUT /api/history/{id}/feedback` → load the history entry by id → `404` if unknown → `403` if its `user_id` is not the caller.
 2. Look up an existing `answer_feedback` row for the entry.
    * none → insert (`helpful`, trimmed comment or `NULL`);
@@ -149,10 +149,36 @@ flowchart LR
 3. The history list reads all feedback flags for the page's entries in one query (`findByQueryHistoryIdIn`); the detail endpoint returns the feedback object; the admin dashboard shows counts plus the 5 latest items without any student identity.
 4. Deleting the history entry cascades to its feedback row.
 
-**Course-scoped filtering (CR-5B, added 21 December 2026):**
+**Low-Satisfaction Questions → Convert to official FAQ — instructor part (CR-5A, official document, added 22 December 2026):**
+
+```mermaid
+flowchart TD
+    NF[answer_feedback rows with helpful = 0] --> Q[LowSatisfactionService.list courseId?]
+    Q --> R{Caller role}
+    R -- STUDENT --> F403[403 Forbidden]
+    R -- INSTRUCTOR --> OW[Only entries whose query_history.course_id is one of my courses\ncourseId of another instructor → 403\nunknown course → 400 INVALID_COURSE_FILTER]
+    R -- ADMIN --> AD[All courses + entries asked with All courses]
+    OW --> G[Group by course + normalized_query\nkeep groups with ≥ 1 Not-helpful rating]
+    AD --> G
+    G --> ST[Statistics: notHelpfulCount, helpfulCount, lastFeedbackAt,\nlatestComment, suggestedKeywords, faqExists / faqId via normalised question]
+    ST --> UI[GET /api/instructor/low-satisfaction → LowSatisfactionView]
+    UI --> BTN[Instructor clicks Convert to FAQ]
+    BTN --> PF[Prefilled dialog: question, keywords, course, priority 10, active\nanswer left empty → instructor writes + reviews the official answer]
+    PF --> SAVE[POST /api/faqs → ownership + validation + duplicate check]
+    SAVE --> OK[201: FAQ row inserted, faqExists becomes true, FAQ #id shown\nnew FAQ is matched by FaqMatcher for that course]
+    SAVE --> DUP[409 CONFLICT: same normalised question in the same scope\nmessage names the existing FAQ]
+```
+
+1. `AnswerFeedbackRepository.findAllWithHistoryAndCourse()` fetches all feedback rows with their Q&A record and course, newest feedback first (one query, JOIN FETCH).
+2. For an INSTRUCTOR the service keeps only rows whose `query_history.course_id` belongs to the instructor's courses; an explicit `courseId` of another instructor → 403; unknown course → 400 `INVALID_COURSE_FILTER`. For an ADMIN all rows are eligible, including questions asked with "All courses" (`course_id IS NULL`). STUDENT → 403 (controller `@PreAuthorize` plus the service check).
+3. Rows are grouped by (course, `normalized_query`); groups without a Not-helpful rating are dropped. Each group yields: representative `queryText` (latest feedback's question), `notHelpfulCount`, `helpfulCount`, `lastFeedbackAt`, latest non-blank Not-helpful comment, `suggestedKeywords` (normalised content terms), and `faqExists`/`faqId`/`faqQuestion`/`faqActive` when an FAQ with the same normalised question already exists in the same scope. No student identity is returned.
+4. The page opens the **Convert to FAQ** dialog prefilled with the question, keywords, course, priority 10 and active=true. The official answer is **not** prefilled — the instructor writes and reviews it. "Save official FAQ" calls `POST /api/faqs`; `FaqService` applies the normal rules (instructor owns the course; only admins may create general FAQs; question/answer required, sizes) **and** the duplicate rule: a normalised question that already exists in the same scope → 409 `CONFLICT` naming the existing FAQ. Saving inserts the row into `faqs`; the list reloads showing `FAQ #id`; the new active FAQ is matched by `FaqMatcher` like any other FAQ.
+
+**Course-scoped filtering (CR-5B — official document; added 21 December 2026, made strict 22 December 2026):**
+* **Search (`POST /api/search { query, courseId }`)** → validate the course (`400 INVALID_COURSE_FILTER`) → `PassageRetriever` uses the candidate SQL with `AND d.course_id = :courseId` (FULLTEXT and LIKE variants, READY documents only) → `FaqMatcher.match(analysis, courseId)` skips every FAQ whose `course` is null or is not the selected course. **General FAQs are not recalled under a course filter.** Without `courseId` all READY documents and all active FAQs (including general ones) are searched.
+* `GET /api/faqs?courseId={id}` → validate the course → active FAQs where `course_id = {id}` only. Without `courseId` all active FAQs (including general) are listed. Unknown course → `400 INVALID_COURSE_FILTER`.
 * `GET /api/history?courseId={id}` → validate the course exists (else `400 INVALID_COURSE_FILTER`) → `findByUserIdAndCourseIdOrderByCreatedAtDesc(callerId, courseId, pageable)`. Without `courseId` the normal per-user page is used. Another student's rows can never be returned because the caller id comes from the JWT, not from a request parameter.
-* `GET /api/faqs?courseId={id}` → validate the course → active FAQs where `course_id = {id}` **OR** `course_id IS NULL` (general FAQs stay visible). Unknown course → `400 INVALID_COURSE_FILTER`.
-* The student "Course FAQs" page and the "Filter by course" select in My History call these endpoints.
+* The Ask / Search course dropdown (courses grouped by document category), the student "Course FAQs" page and the "Filter by course" select in My History call these endpoints.
 
 ## 7. Role Permission Matrix (enforced on the backend)
 
@@ -170,7 +196,9 @@ flowchart LR
 | Browse Course FAQs page filtered by course (CR-5B) | ✅ | ✅ | ✅ |
 | View another user's history or feedback identity | ❌ | ❌ | ❌ (anonymous aggregates only) |
 | Rate another user's history entry (CR-5A) | ❌ (403) | ❌ (403) | ❌ (403 — own entries only) |
-| Create/edit/delete FAQ | ❌ | own courses / own FAQs | ✅ incl. general |
+| View Low-Satisfaction Questions (CR-5A, `/api/instructor/low-satisfaction`) | ❌ (403) | own courses' questions only (other course → 403; "All courses" questions not shown) | all courses + unfiltered questions |
+| Convert a Low-Satisfaction Question into an official FAQ (CR-5A) | ❌ | own courses only (via FAQ create rules) | any course or general |
+| Create/edit/delete FAQ | ❌ | own courses / own FAQs; duplicate normalised question in same scope → 409 | ✅ incl. general; duplicate → 409 |
 | Manage users | ❌ | ❌ | ✅ |
 | Admin dashboard statistics | ❌ | ❌ | ✅ |
 

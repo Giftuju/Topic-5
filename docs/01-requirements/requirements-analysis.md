@@ -137,20 +137,47 @@ may be changed by a Day 6 requirement update.
 * FR-7.1 Counts: users (total/active/by role), categories, courses, documents, documents by status, chunks, FAQs, total queries, no-result queries, queries last 7 days.
 * FR-7.2 Lists: top 10 queries, top 10 unanswered queries, 5 most recent documents.
 
-### FR-8 Mid-Term Change Requests (instructor, 21 December 2026)
+### FR-8 Mid-Term Change Requests (official instructor document, verified 22 December 2026)
 
-**CR-5A — Answer Feedback** — see `docs/04-change-requests/CR-5A-answer-feedback.md`
+**Source:** instructor **Mid-Term Change document** (`Mid-Term Change.docx`, 《软件项目实训》中途需求变更),
+Topic 5 row — read **verbatim** on 22 December 2026 (it was received earlier only as the titles
+"Answer Feedback" and "Course-Scoped Filtering"; see the correction history below).
+
+**Official text, Topic 5**
+
+> **CR-5A** — EN: Add "Answer Feedback (Helpful / Not Helpful)": students can rate each Q&A result;
+> instructors can view a list of "Low-Satisfaction Questions" in the backend and convert any of them
+> into an official FAQ entry with one click.
+> 中文：增加“回答有用/无用评价”——学生可对问答结果点踩/点赞；教师后台查看“低满意度问题”列表，并支持一键转为官方 FAQ。
+> 验收点：问答记录表加反馈字段；后台统计过滤；一键转 FAQ 表单预填并入库。
+>
+> **CR-5B** — EN: "Course-Scoped Filtering": students can restrict search/Q&A to a specific course
+> or document category instead of searching the entire repository.
+> 中文：增加“按课程范围限定检索”——学生提问时可下拉选择指定课程，仅在该课程对应文档片段与 FAQ 中召回。
+> 验收点：检索/召回 SQL 或向量过滤增加 course_id 条件；防止跨课程数据泄漏。
+
+**CR-5A — Answer Feedback** — records: `docs/04-change-requests/CR-5A-answer-feedback.md`
 * CR-5A-01 A signed-in student can rate the answer of one of their own searches as **Helpful** or **Not helpful**, with an optional comment of at most 500 characters (`PUT /api/history/{id}/feedback`).
-* CR-5A-02 One rating per history entry: rating the same entry again updates the stored rating and comment instead of creating a duplicate.
+* CR-5A-02 One rating per history entry: rating the same entry again updates the stored rating and comment instead of creating a duplicate (feedback is tied 1:1 to the Q&A record through `answer_feedback.query_history_id UNIQUE FK` — the normalised form of "问答记录表加反馈字段").
 * CR-5A-03 Ownership: another student's history entry returns 403, an unknown entry returns 404, a missing `helpful` value or comment longer than 500 characters returns 400 validation errors.
 * CR-5A-04 The student's history list shows the feedback flag (`feedbackHelpful`) and the history detail returns the full stored feedback (`feedback`); deleting a history entry also deletes its feedback.
 * CR-5A-05 The admin dashboard shows anonymous feedback statistics (`helpfulFeedbackCount`, `notHelpfulFeedbackCount`) and the 5 most recent feedback items (`recentFeedback`, without student names or ids).
+* **CR-5A-06 (official, added 22 Dec)** Instructors (and administrators) have a backend **Low-Satisfaction Questions** page/API (`GET /api/instructor/low-satisfaction?courseId=`): every student question whose answer received at least one **Not helpful** rating, aggregated by course + normalised query, with statistics (`notHelpfulCount`, `helpfulCount`, totals, `lastFeedbackAt`, `latestComment`), prefilled keywords and FAQ conversion status — no student identity.
+* **CR-5A-07 (official, added 22 Dec)** Scope and ownership: an INSTRUCTOR sees only questions recorded with one of their own courses (another course → 403, unknown course → 400 `INVALID_COURSE_FILTER`, questions asked with "All courses" are admin-only); ADMIN sees all courses and unfiltered questions; STUDENT → 403.
+* **CR-5A-08 (official, added 22 Dec)** Convert to official FAQ: each listed question has a **Convert to FAQ** button that opens a prefilled FAQ form (question, keywords, course, priority 10, active; the official answer is written and reviewed by the instructor) and saves the FAQ through `POST /api/faqs` (`faqs` table); the list then marks the question as converted (`faqExists`, `faqId`) and the new FAQ is matched by search for that course.
+* **CR-5A-09 (official, added 22 Dec)** Duplicate handling and validation: normalised question equality (case/punctuation/spacing ignored, `FaqQuestionNormalizer`) within the same scope is rejected with 409 `CONFLICT` naming the existing FAQ on create **and** update; the same question in another course is allowed; an FAQ may keep its own question when edited; Bean Validation and FAQ ownership rules apply to the conversion.
 
-**CR-5B — Course-Scoped Filtering** — see `docs/04-change-requests/CR-5B-course-scoped-filtering.md`
-* CR-5B-01 Query history can be filtered by course: `GET /api/history?courseId={id}` returns only the caller's own entries recorded with that course filter; without the parameter the full history is returned.
-* CR-5B-02 A course id that does not exist is rejected on `GET /api/history` and `GET /api/faqs` with `400 INVALID_COURSE_FILTER`.
-* CR-5B-03 Students have a dedicated read-only **Course FAQs** page (`/faqs`) that lists active standard answers and can be filtered by course (`GET /api/faqs?courseId={id}`); general FAQs with no course stay visible for every course.
-* CR-5B-04 The existing search course filter (FAQ answers and passages limited to one course) continues to work unchanged.
+**CR-5B — Course-Scoped Filtering** — record: `docs/04-change-requests/CR-5B-course-scoped-filtering.md`
+* CR-5B-01 The search course dropdown limits **search/Q&A** to one course: only READY document passages with `d.course_id = :courseId` and only active FAQs with `faq.course.id == courseId` are recalled.
+* CR-5B-02 **Strict FAQ scoping (corrected 22 Dec):** when a course filter is active, general (course-less) FAQs and other courses' FAQs are **not** recalled (`FaqMatcher`, `FaqService.listActive`); general FAQs are returned only when no course filter is used. This matches "仅在该课程对应文档片段与 FAQ 中召回".
+* CR-5B-03 The retrieval SQL contains the `course_id` condition (FULLTEXT and LIKE candidate queries) and the FAQ scope predicate; a `courseId` that does not exist is rejected with `400 INVALID_COURSE_FILTER` on search, FAQ listing, history filter and the low-satisfaction list.
+* CR-5B-04 No cross-course leakage (tests prove other courses' passages/FAQs and general FAQs are absent under a filter) and no cross-student leakage (history/feedback always scoped to the JWT caller).
+* CR-5B-05 Course-scoped surfaces beyond the minimum: the student's own query history can be filtered by course (`GET /api/history?courseId=`, 21 Dec) and a read-only **Course FAQs** page (`/faqs`) lists active FAQs and scopes strictly to the selected course (21 Dec, corrected 22 Dec). The course dropdown groups courses under their **document category** heading; the SQL condition is `course_id` as specified by the official acceptance point (see the wording review in the CR-5B record).
+
+**Correction history (honest):** on 21 December, working from the titles only, CR-5A lacked the
+instructor Low-Satisfaction/convert flow and CR-5B kept general FAQs visible under course filters.
+The official document was read verbatim on 22 December; both gaps were fixed, tested and
+documented the same day. Verification tables: CR-5A record §8, CR-5B record §8.
 
 ---
 
@@ -162,7 +189,7 @@ may be changed by a Day 6 requirement update.
 | NFR-2 Data integrity | Consistent DB state during upload/delete/update. | Transactions, FKs with RESTRICT/CASCADE/SET NULL, CHECK constraints, two-phase processing |
 | NFR-3 Usability | Clear loading, empty, error states; consistent academic UI. | Element Plus components, skeleton loaders, empty states, inline errors, sidebar layout |
 | NFR-4 Maintainability | Clear layered architecture, meaningful names, documented responsibilities. | Packages by domain; controllers → services → repositories; DTO records |
-| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 124 backend tests, 12 frontend tests, 21-step browser E2E |
+| NFR-5 Testability | Automated verification of logic and HTTP behaviour. | 134 backend tests, 15 frontend tests, 28-step browser E2E |
 | NFR-6 Reproducibility | Setup from scratch with documented commands. | README, `init.sql`, `init-test.sql`, seeded accounts, sample generator |
 | NFR-7 Explainability | Retrieval decisions must be explainable during defence. | Weighted score breakdown, transparent FAQ rules, documented thresholds |
 | NFR-8 Performance (course scale) | Sub-second search on thousands of chunks. | FULLTEXT index + candidate cap 50 + top-5 re-rank; observed 3–84 ms in smoke tests |
@@ -172,8 +199,9 @@ may be changed by a Day 6 requirement update.
 ## 5. Scope Boundaries
 
 **In scope (completed):** all mandatory Topic 5 features, admin dashboard statistics, chunk preview,
-reprocess, download, change password, sample documents and edge-case test files; mid-term change
-requests CR-5A (answer feedback) and CR-5B (course-scoped filtering) with their database migration.
+reprocess, download, change password, sample documents and edge-case test files; official mid-term
+change requests CR-5A (answer feedback incl. instructor Low-Satisfaction Questions and one-click
+Convert to FAQ) and CR-5B (strict course-scoped filtering) with their database migration.
 
 **Out of scope (not required):** OCR for scanned PDFs; course enrolment; LLM-generated answers;
 vector databases/Elasticsearch/SQLite FTS; rich document preview; real-time notifications;

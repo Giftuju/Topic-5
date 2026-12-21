@@ -5,7 +5,7 @@
 **Student:** Gift Ujunwa (GitHub: Giftuju; email: giftujunwa16@gmail.com)
 **Course:** 10-Day Intensive Individual Software Project Training
 **Repository:** https://github.com/Giftuju/Topic-5 (local branch `main`)
-**Report material prepared:** 21 December 2026 · **Final deadline:** Wednesday 23 December 2026
+**Report material prepared:** 21 December 2026 · **updated 22 December 2026** after reading the official Mid-Term Change document verbatim · **Final deadline:** Wednesday 23 December 2026
 
 > **How to use this document.** It is the single source for compiling the final written report and
 > the final completion report. Every number and claim below was produced by real command runs or
@@ -27,13 +27,17 @@ retrieves candidate passages with MySQL FULLTEXT BOOLEAN MODE, re-ranks them wit
 weighted formula, highlights the matched terms safely, and shows real citations (document title,
 course, PDF page, section heading, chunk number). Every search is stored in a private personal
 history with snapshots that stay readable after documents or FAQs are deleted; administrators see
-anonymous usage statistics. The system implements all mandatory Topic 5 requirements, and two
-mid-term change requests were added on 21 December 2026: **CR-5A — Answer Feedback** (students
-rate answers Helpful or Not helpful with an optional comment; administrators see anonymous
-counts) and **CR-5B — Course-Scoped Filtering** (history filter by course, plus a student
-"Course FAQs" page). The project is verified by 124 backend tests (73 unit, 51 integration against
-real MySQL), 12 frontend tests, 21 real-browser end-to-end checks with 10 screenshots, and 26
-recorded manual API edge-case checks.
+anonymous usage statistics. The system implements all mandatory Topic 5 requirements and the
+instructor's official mid-term change requests (implemented 21 December 2026, verified against
+the official document on 22 December 2026): **CR-5A — Answer Feedback** (students rate answers
+Helpful / Not helpful with an optional comment; instructors view a **Low-Satisfaction Questions**
+list for their own courses and convert any question into an official FAQ through a prefilled,
+reviewed form with duplicate protection; administrators see anonymous feedback statistics) and
+**CR-5B — Course-Scoped Filtering** (search/Q&A limited strictly to one chosen course — only that
+course's document passages and FAQs are recalled, general FAQs excluded under a filter; history
+filter by course; a student "Course FAQs" page). The project is verified by 134 backend tests
+(77 unit, 57 integration against real MySQL), 15 frontend tests, 28 real-browser end-to-end checks
+with 14 screenshots, and 26 recorded manual API edge-case checks.
 
 **Keywords:** knowledge retrieval; full-text search; question answering; MySQL FULLTEXT; Spring
 Boot; Vue 3; JWT (JSON Web Token); RBAC (Role-Based Access Control); document processing; change
@@ -86,8 +90,8 @@ cited answers.
 
 FR-1 authentication and roles; FR-2 course organisation; FR-3 document upload and processing;
 FR-4 knowledge retrieval and Q&A; FR-5 FAQ management; FR-6 query history; FR-7 administration
-dashboard; **FR-8 mid-term change requests** (CR-5A-01…05 and CR-5B-01…04). Full text:
-`docs/01-requirements/requirements-analysis.md`.
+dashboard; **FR-8 official mid-term change requests** (CR-5A-01…09 and CR-5B-01…05, written
+against the verbatim official document). Full text: `docs/01-requirements/requirements-analysis.md`.
 
 ### 3.3 Non-functional requirements
 
@@ -95,21 +99,43 @@ Security, data integrity, usability, maintainability, testability, reproducibili
 explainability and course-scale performance (sub-second search: observed 3–84 ms on the sample
 corpus), each mapped to its implementation in `requirements-analysis.md` §4.
 
-### 3.4 Mid-term change requests (instructor, relayed 21 December 2026)
+### 3.4 Official mid-term change requests (verbatim from the instructor's Mid-Term Change document)
 
-* **CR-5A — Answer Feedback.** A student can rate the answer of one of their own searches as
-  Helpful or Not helpful with an optional comment (≤ 500 characters); one rating per history
-  entry, changeable; visible in the student's history; summarised anonymously for administrators.
-* **CR-5B — Course-Scoped Filtering.** A student can filter their own query history by course;
-  a new "Course FAQs" page lists active FAQs scoped to a chosen course (general FAQs stay
-  visible); an unknown course id is rejected with `400 INVALID_COURSE_FILTER` on both filters; the
-  existing search course filter continues to work unchanged.
+The official document (`Mid-Term Change.docx`, 《软件项目实训》中途需求变更) was read **verbatim** on
+22 December 2026. Topic 5 row:
 
-> **Honest note on the change-request wording.** The exact wording of the instructor's
-> announcement was available only as the titles "Answer Feedback" and "Course-Scoped Filtering".
-> The interpretation above is recorded openly in `docs/04-change-requests/CR-5A-answer-feedback.md`
-> and `CR-5B-course-scoped-filtering.md` and should be confirmed with the instructor; if the
-> intended screens differ, the same validated patterns can be applied there.
+> **CR-5A** — EN: Add "Answer Feedback (Helpful / Not Helpful)": students can rate each Q&A result;
+> instructors can view a list of "Low-Satisfaction Questions" in the backend and convert any of them
+> into an official FAQ entry with one click.
+> 中文：增加“回答有用/无用评价”——学生可对问答结果点踩/点赞；教师后台查看“低满意度问题”列表，并支持一键转为官方 FAQ。
+> 验收点：问答记录表加反馈字段；后台统计过滤；一键转 FAQ 表单预填并入库。
+>
+> **CR-5B** — EN: Add "Course-Scoped Filtering": students can restrict search/Q&A to a specific
+> course or document category instead of searching the entire repository.
+> 中文：增加“按课程范围限定检索”——学生提问时可下拉选择指定课程，仅在该课程对应文档片段与 FAQ 中召回。
+> 验收点：检索/召回 SQL 或向量过滤增加 course_id 条件；防止跨课程数据泄漏。
+
+**What was built for CR-5A:** student rating (Helpful / Not helpful + optional comment) tied 1:1
+to the Q&A record (`answer_feedback.query_history_id UNIQUE FK`); administrator anonymous feedback
+statistics; **instructor Low-Satisfaction Questions page/API** (aggregated Not-helpful questions of
+the instructor's own courses with counts, latest comment, suggested keywords and FAQ status); and
+**one-click Convert to FAQ** opening a prefilled FAQ form (question, keywords, course, priority; the
+instructor writes and reviews the official answer) saved through `POST /api/faqs`, with
+normalised-question duplicate rejection (409) within the same scope.
+
+**What was built for CR-5B:** the search course dropdown (grouped under the course's **document
+category**) restricts retrieval to that course: candidate SQL adds `AND d.course_id = :courseId`
+and FAQs are matched only when `faq.course.id == courseId`. General (course-less) FAQs are **not**
+recalled under a course filter (corrected 22 December; see the correction note below). Unknown
+course → `400 INVALID_COURSE_FILTER`. Additional course-scoped surfaces: history filter by course
+and the strict Course FAQs page.
+
+> **Correction history (honest).** On 21 December the change requests were known only by their
+> titles. The first implementation lacked the CR-5A instructor Low-Satisfaction/convert flow and
+> kept general FAQs visible under CR-5B course filters. An independent review on 22 December
+> flagged the mismatch; the official document was read verbatim and both gaps were fixed, tested
+> and documented the same day. Per-clause verification tables are in the CR records (§8):
+> `docs/04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md`.
 
 ---
 
@@ -156,7 +182,9 @@ services; file validation by extension, magic bytes, ZIP entries and strict UTF-
 limit; generated UUID storage with a path-traversal guard; JPA parameter binding and
 alphanumeric-only tokens in the FULLTEXT boolean query; offset-based highlighting rendered by Vue
 text interpolation (no `v-html`); least-privilege MySQL user `course_app` (DML only); uniform JSON
-error format. CR-5A adds ownership-checked feedback (403/404) and anonymous admin statistics.
+error format. CR-5A adds ownership-checked feedback (403/404), anonymous admin statistics, the
+instructor Low-Satisfaction Questions endpoint (`GET /api/instructor/low-satisfaction`, own courses
+only) and duplicate-safe FAQ creation. CR-5B adds strict course scoping on passages and FAQs.
 
 ### 4.4 User interface
 
@@ -169,7 +197,7 @@ Categories, Courses, Document Repository, FAQ Management. Wireframes:
 
 ## 5. Implementation
 
-### 5.1 Backend (93 Java files, Spring Boot 4.2.1 / Java 27)
+### 5.1 Backend (97 Java files, Spring Boot 4.2.1 / Java 27)
 
 Packages: `config`, `common`, `security`, `auth`, `user`, `course`, `document`, `storage`,
 `extraction`, `knowledge`, `faq`, `admin`. Key algorithms:
@@ -188,24 +216,39 @@ Packages: `config`, `common`, `security`, `auth`, `user`, `course`, `document`, 
   reason).
 * **History snapshots** — `query_history` + `query_result_passages` stored in the same
   transaction as the search.
-* **CR-5A** — `AnswerFeedback` entity, `AnswerFeedbackRepository`, `FeedbackDtos`,
+* **CR-5A (student + admin)** — `AnswerFeedback` entity, `AnswerFeedbackRepository`, `FeedbackDtos`,
   `HistoryService.submitFeedback` (ownership via `findOwned`, upsert on one row),
   `PUT /api/history/{id}/feedback`, `HistorySummary.feedbackHelpful`, `HistoryDetail.feedback`,
   and admin statistics `helpfulFeedbackCount`, `notHelpfulFeedbackCount`, `recentFeedback`.
-* **CR-5B** — `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc`,
-  `HistoryService.listMine(page, size, courseId)` and `FaqService.listActive` both validating the
-  course (`400 INVALID_COURSE_FILTER`); general FAQs (`course_id IS NULL`) stay visible.
+* **CR-5A (instructor — official document)** — `LowSatisfactionDtos/Service/Controller`
+  (`GET /api/instructor/low-satisfaction?courseId=`): aggregated questions with ≥ 1 Not-helpful
+  rating for the instructor's own courses (admin: all courses + unfiltered questions; student 403;
+  other course 403; unknown course 400); `FaqQuestionNormalizer` and `FaqService.requireUniqueQuestion`
+  (409 `CONFLICT` on duplicate normalised question in the same scope, on create and update). The
+  conversion reuses `POST /api/faqs` so ownership and validation rules apply.
+* **CR-5B** — candidate SQL adds `AND d.course_id = :courseId` (FULLTEXT and LIKE);
+  `FaqMatcher.match(analysis, courseId)` and `FaqService.listActive(courseId, …)` are **strict**
+  (only that course's active FAQs; general FAQs excluded while a filter is active);
+  `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc` and
+  `HistoryService.listMine(page, size, courseId)`; all course filters validate the course
+  (`400 INVALID_COURSE_FILTER`).
 
-### 5.2 Frontend (27 source files, Vue 3 + Element Plus)
+### 5.2 Frontend (29 source files, Vue 3 + Element Plus)
 
 `api/` (Axios instance + endpoint modules), `stores/auth.js`, `router/` (lazy routes +
 `meta.roles` guard), `layouts/MainLayout.vue`, components (`HighlightText`, `PassageCard`,
 `FaqAnswerCard`, `StatusTag`, `DocumentManagement`, `FaqManagement`), views (login, profile,
 student search/history/courses/**Course FAQs**, instructor dashboard, admin dashboard/users/
 categories/courses). CR-5A UI: feedback card on the search page, Feedback column and drawer block
-in history, "Answer feedback" stat card and "Recent answer feedback" table on the admin
-dashboard. CR-5B UI: "Filter by course" select in history, new `FaqBrowseView.vue` at `/faqs`
-with course and keyword filters, student menu item "Course FAQs".
+in history, "Answer feedback" stat card and "Recent answer feedback" table on the admin dashboard,
+and the **Low-Satisfaction Questions page** (`views/instructor/LowSatisfactionView.vue`,
+`/low-satisfaction`, menu "Low Satisfaction" for instructors and administrators) with stat cards,
+course filter and the **Convert to FAQ** dialog prefilled via `utils/faqPrefill.js` (question,
+keywords, course, priority 10, active; official answer required; 409 duplicates shown inline).
+CR-5B UI: "Filter by course" select in history; new `FaqBrowseView.vue` at `/faqs` with course and
+keyword filters (strict: a chosen course shows only its FAQs); student menu item "Course FAQs";
+the Ask / Search course dropdown now groups courses under their **document category** and explains
+the strict filter.
 
 ### 5.3 Database migration and seed data
 
@@ -219,23 +262,24 @@ foreign-key count became 16, and the 4 previously uploaded documents were still 
 
 ## 6. Testing and Verification
 
-**Last full runs: 21 December 2026.**
+**Last full runs: 22 December 2026.**
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Backend unit tests (JUnit 5 + Mockito) | `cd backend && mvn test` | **73 tests, 0 failures** (10 classes) |
-| Backend integration tests (MockMvc + real MySQL `course_qa_test`) | same | **51 tests, 0 failures** (6 classes) |
-| **Backend total** | | **124 tests, 0 failures, 0 errors, 0 skipped** (16 classes) |
-| Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **12 tests, 0 failures** (3 files) |
+| Backend unit tests (JUnit 5 + Mockito) | `cd backend && mvn test` | **77 tests, 0 failures** (11 classes) |
+| Backend integration tests (MockMvc + real MySQL `course_qa_test`) | same | **57 tests, 0 failures** (7 classes) |
+| **Backend total** | | **134 tests, 0 failures, 0 errors, 0 skipped** (18 classes) |
+| Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **15 tests, 0 failures** (4 files) |
 | Production build | `cd frontend && npm run build` | success |
-| Browser end-to-end (real Chrome via playwright-core) | `cd frontend && npm run test:e2e` | **21 checks passed**, 10 screenshots |
+| Browser end-to-end (real Chrome via playwright-core) | `cd frontend && npm run test:e2e` | **28 checks passed**, 14 screenshots |
 | Manual API edge cases (curl + mysql CLI, 18 Dec) | see `docs/03-testing/test-plan-and-results.md` | MAN-01…MAN-26 executed and recorded |
 
 Integration test classes: `AuthSecurityIntegrationTest` (12), `DocumentIntegrationTest` (9),
-`SearchAndHistoryIntegrationTest` (12), `FaqIntegrationTest` (8),
-`AdminManagementIntegrationTest` (6), `FeedbackIntegrationTest` (4). The E2E run was executed on
-a freshly initialised 9-table database and left 4 READY documents, 3 history entries and 2
-feedback rows, verified directly in MySQL afterwards.
+`SearchAndHistoryIntegrationTest` (13), `FaqIntegrationTest` (8),
+`AdminManagementIntegrationTest` (6), `FeedbackIntegrationTest` (4),
+`LowSatisfactionIntegrationTest` (5 — added 22 Dec). The E2E run was executed on a freshly
+initialised 9-table database and left 4 READY documents, 4 history entries, 2 feedback rows and
+the converted FAQ #100 (course 4, DS310), all verified directly in MySQL afterwards.
 
 **Real defects found by tests during development (all fixed):** Spring Boot `4.2.0.RELEASE` 404 →
 used 4.2.1; `TaskExecutor` bean type startup failure; FAQ single-term threshold too strict; InnoDB
@@ -243,29 +287,33 @@ FULLTEXT rows invisible until commit (led to committed `course_qa_test` strategy
 `TransientPropertyValueException` on document delete; `Set.copyOf` losing matched-term order;
 several wrong test expectations corrected after inspecting real output; CSS uppercase assertion
 and missing favicon in E2E; E2E screenshots with lingering toasts/dropdown (21 Dec); FAQ course
-filter silently accepting unknown course ids (21 Dec). Details:
+filter silently accepting unknown course ids (21 Dec); **the CR interpretation gap found by review
+on 22 Dec** (missing instructor flow; general-FAQ leakage) and wrong expectations in the first
+`LowSatisfactionIntegrationTest` draft. Details:
 `docs/07-defence/10-problems-and-resolutions.md` and `docs/06-report/ai-usage-log.md`.
 
 ---
 
-## 7. Mid-Term Change Requests — Implementation Summary
+## 7. Official Mid-Term Change Requests — Implementation Summary (verified 22 December 2026)
 
 | Item | CR-5A — Answer Feedback | CR-5B — Course-Scoped Filtering |
 |------|-------------------------|--------------------------------|
-| Record | `docs/04-change-requests/CR-5A-answer-feedback.md` | `docs/04-change-requests/CR-5B-course-scoped-filtering.md` |
-| Database | New table `answer_feedback`, 2 FKs (CASCADE), 3 indexes → 9 tables / 16 FKs; migration applied to populated DB | No schema change (reuses indexed `query_history.course_id`, `faqs.course_id`) |
-| Backend | Entity + repository + DTOs; `PUT /api/history/{id}/feedback`; `HistoryService.submitFeedback`; history list/detail fields; admin stats counts + recent 5 anonymous comments | `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc`; `HistoryService.listMine(page, size, courseId)`; `FaqService.listActive` validation; `400 INVALID_COURSE_FILTER` |
-| Frontend | Feedback card (search), Feedback column + drawer widget (history), Answer feedback card + Recent answer feedback table (admin) | History "Filter by course" select; new Course FAQs page (`/faqs`) + menu item; keyword filter |
-| Tests | `FeedbackIntegrationTest` (4); 4 E2E checks; refreshed screenshots 05, 06, 07 + new 10 | 2 integration tests; 3 E2E checks; new screenshot 09 |
-| Commits | `3f0c568` (db) · `4da83e1` (backend) · `56d7398` (tests) · `0005714` (frontend) · `13a9533` (e2e) · docs commits | `4da83e1` · `55c483c` (fix) · `56d7398` · `0005714` · `13a9533` · docs commits |
-| Regression | All previous tests unchanged and passing; full E2E 21/21 on fresh DB | Same |
+| Official text | Students rate each Q&A result Helpful / Not helpful; instructors view "Low-Satisfaction Questions" and convert any into an official FAQ with one click; acceptance: feedback field tied to Q&A records, backend statistics filtering, prefilled convert-to-FAQ form saved to DB | Restrict search/Q&A to a specific course (or document category); only that course's document passages and FAQs are recalled; acceptance: `course_id` condition in retrieval SQL, prevent cross-course leakage |
+| Record | `docs/04-change-requests/CR-5A-answer-feedback.md` (verification table §8) | `docs/04-change-requests/CR-5B-course-scoped-filtering.md` (verification table §8 + wording review §2) |
+| Database | New table `answer_feedback` (`UNIQUE query_history_id` → feedback tied 1:1 to the Q&A record), 2 FKs (CASCADE), 3 indexes → 9 tables / 16 FKs; migration applied to populated DB; **no further schema change needed for the instructor view** | No schema change (reuses indexed `query_history.course_id`, `faqs.course_id`, `courses.category_id`) |
+| Backend | Entity + repository + DTOs; `PUT /api/history/{id}/feedback`; `HistoryService.submitFeedback`; history list/detail fields; admin stats counts + recent 5 anonymous comments; **`GET /api/instructor/low-satisfaction` + `LowSatisfactionService` (own courses only, statistics, suggested keywords, FAQ status); `FaqQuestionNormalizer` + `FaqService.requireUniqueQuestion` (409 duplicates)** | `AND d.course_id = :courseId` in FULLTEXT/LIKE candidate SQL; **strict `FaqMatcher.match` (general FAQs excluded under a filter)**; **strict `FaqService.listActive`**; `HistoryService.listMine(page, size, courseId)`; `400 INVALID_COURSE_FILTER` everywhere |
+| Frontend | Feedback card (search), Feedback column + drawer widget (history), admin feedback card + table, **Low-Satisfaction Questions page (`/low-satisfaction`, instructor + admin menu) with prefilled Convert-to-FAQ dialog and conversion status** | History "Filter by course"; Course FAQs page (`/faqs`, strict); **category-grouped search course dropdown with strict-filter hint** |
+| Tests | `FeedbackIntegrationTest` (4), **`LowSatisfactionIntegrationTest` (5)**, **`FaqQuestionNormalizerTest` (4)**, **`faqPrefill.spec.js` (3)**; **11 E2E checks**; SHOT 05, 06, 10, **11–14** | `SearchAndHistoryIntegrationTest` (incl. **`courseFilterDoesNotRecallGeneralFaqs`**), `FaqIntegrationTest` (strict expectations), `FaqMatcherTest` (strict), `LowSatisfactionIntegrationTest` scope assertion; **5 E2E checks**; SHOT 09, 14 |
+| Commits (21 Dec) | `3f0c568` (db) · `4da83e1` (backend) · `56d7398` (tests) · `0005714` (frontend) · `13a9533` (e2e) · docs commits | `4da83e1` · `55c483c` (fix) · `56d7398` · `0005714` · `13a9533` · docs commits |
+| Commits (22 Dec — official verification) | `11816aa` (backend incl. strict CR-5B) · `be7f35a` (backend tests) · `bbe5571` (frontend) · `556295c` (e2e) · docs commits | `11816aa` · `be7f35a` · `bbe5571` · `556295c` · docs commits |
+| Regression | All earlier tests unchanged and passing; full E2E 28/28 on a fresh DB (run twice on 22 Dec) | Same |
 
 ---
 
 ## 8. Peer Testing (Day 8) — GENUINE EVIDENCE STATUS
 
-**Status as of 21 December 2026: PENDING — requires the student and a classmate.** Nothing is
-claimed until the session actually happens.
+**Status as of 22 December 2026 (report update): PENDING — requires the student and a classmate.**
+Nothing is claimed until the session actually happens.
 
 * Plan and templates: `docs/05-peer-testing/00-peer-testing-plan.md` and `01-issue-report-template.md`.
 * Scheduled: **Tuesday 22 December 2026** — test the classmate's system using the plan, file 3–5
@@ -284,19 +332,20 @@ claimed until the session actually happens.
 * **Honest timeline:** real work started on **18 December 2026** (before that only the two
   instructor documents existed). Day 2 design and Day 5 MVP artefacts were therefore produced
   late; this is recorded in `docs/00-project-management/development-plan.md` and `daily-log.md`.
-* **Real work days and commits (35 commits in total):**
+* **Real work days and commits (42 commits in total):**
 
 | Date | Commits | Content |
 |------|--------:|---------|
 | 18 Dec 2026 | 17 (15 logical + merge) | Repository, docs, samples, database, backend modules, tests, frontend, test report, understanding package; first push |
 | 19 Dec 2026 | 7 | Daily log, change-request template, peer-testing kit; four code-quality fixes (`HighlightService` order, security auto-config, repository cleanup, env-configurable search limits) |
-| 21 Dec 2026 | 11 | Five extra edge-case tests; 17-slide deck; **CR-5A + CR-5B** (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates; the 17-slide deck was extended to 19 slides |
-| 22–23 Dec 2026 | *to be added* | Genuine peer testing evidence, fixes with regression tests, final report and archive |
+| 21 Dec 2026 | 12 | Five extra edge-case tests; 17-slide deck; CR-5A + CR-5B first implementation (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates (deck extended to 19 slides); GitHub sync record |
+| 22 Dec 2026 | 6 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates |
+| 23 Dec 2026 | *to be added* | Genuine peer-testing fixes with regression tests, final regression, final archive and report |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
-  https://github.com/Giftuju/Topic-5. After the 21 Dec work the push succeeded and `git status -sb`
-  confirmed `main` in sync with `origin/main` at `8dc5bd7` (35 commits, including CR-5A/CR-5B and
-  all documentation). Later commits (22–23 Dec) are pushed the same way after each session.
+  https://github.com/Giftuju/Topic-5 — pushed and confirmed in sync with `origin/main` after each
+  work session (21 Dec: `8dc5bd7`, 35 commits; 22 Dec: after the official-document corrections
+  and documentation updates).
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
@@ -306,22 +355,30 @@ claimed until the session actually happens.
 
 ## 10. Honest Limitations and Unverified Items
 
-1. **Peer testing** (Day 8) had not been performed by 21 December; it depends on a classmate and
-   is scheduled for 22 December.
-2. **Change-request wording:** CR-5A and CR-5B were implemented from their titles; the
-   interpretation is documented and should be confirmed with the instructor.
+1. **Peer testing** (Day 8) had not been performed by the time of this 22 December update; it
+   depends on a classmate and is scheduled for 22 December (fixes 23 December).
+2. **Change requests:** the official Mid-Term Change document was read verbatim on 22 December
+   and both CRs were corrected and verified clause-by-clause (CR records §8). The English CR-5B
+   wording mentions "a specific course or document category"; the Chinese text and the acceptance
+   point specify the course (`course_id`), so the implemented filter is course-level with the
+   dropdown grouped by document category; no separate category-level filter parameter exists.
 3. **Optional extensions not implemented:** LLM (Large Language Model) answer synthesis/RAG
    (Retrieval-Augmented Generation), vector database, Elasticsearch, SQLite FTS.
 4. **No OCR:** scanned/image-only PDFs end in `FAILED` with a clear message.
 5. **No stemming:** MySQL InnoDB FULLTEXT has no English stemmer; prefix wildcards and FAQ
    keywords compensate.
-6. **Feedback (CR-5A)** is a boolean rating with an optional comment; it does not change ranking,
-   trigger FAQ suggestions, and has no comment moderation beyond the 500-character limit.
-7. **History course filter (CR-5B)** matches the course filter recorded at question time; entries
-   asked with "All courses" are not attributed to a course; the filter is single-select.
+6. **Feedback / Low-Satisfaction Questions (CR-5A)** is a boolean rating with an optional comment;
+   it does not change ranking automatically; the instructor converts a question deliberately by
+   writing the official answer in the prefilled form (nothing is auto-generated); comments have no
+   moderation beyond the 500-character limit; the list groups by normalised query text (paraphrases
+   appear separately) and questions asked with "All courses" are visible to administrators only.
+7. **Course-scoped filter (CR-5B)** applies to search (passages + FAQs, strict), the Course FAQs
+   page (strict), the history filter (matches the course filter recorded at question time;
+   "All courses" entries are never attributed to a course) and the Low-Satisfaction list; it is
+   single-select.
 8. **Manual API checks (MAN-01…26)** were executed on 18 December against the 8-table schema;
    after CR-5A the schema was re-checked (9 tables, 16 FKs) and all behaviour is covered by the
-   124 automated tests and the 21-check E2E on the 9-table schema, but MAN-01…25 were not re-run
+   134 automated tests and the 28-check E2E on the 9-table schema, but MAN-01…25 were not re-run
    by curl.
 9. **A > 20 MB upload over HTTP** was not executed live; the limit is covered by a unit test
    with a lowered threshold and by configuration.
@@ -329,8 +386,6 @@ claimed until the session actually happens.
     3–84 ms searches; no mobile-device testing.
 11. **Milestones:** official Day 2/Day 5/Day 6 dates were not met in real time; the work was
     completed on 18–23 December with honest timestamps.
-
----
 
 ## 11. Future Work
 
@@ -344,12 +399,14 @@ testing; deployment guide for a campus server.
 ## 12. Conclusion
 
 CourseQ fulfils the Topic 5 requirements with a tested, secure, explainable full-stack
-implementation. The two mid-term changes were delivered across the database (with a migration for
-existing data), backend, frontend, tests and documentation on the day they were received. The
-project's evidence — 124 backend tests, 12 frontend tests, 21 browser checks, 10 screenshots,
-26 manual checks, recorded defects and honest limitations — is real and reproducible. The
-remaining obligations are the genuine peer-testing session (22–23 December), the final archive
-and the student's own defence preparation.
+implementation. The official mid-term changes were implemented across the database (with a
+migration for existing data), backend, frontend, tests and documentation, and — after reading the
+instructor's Mid-Term Change document verbatim on 22 December — the CR-5A instructor
+Low-Satisfaction/Convert-to-FAQ flow was completed and CR-5B course scoping was tightened to recall
+only the selected course's passages and FAQs. The project's evidence — 134 backend tests,
+15 frontend tests, 28 browser checks, 14 screenshots, 26 manual checks, recorded defects and
+honest limitations — is real and reproducible. The remaining obligations are the genuine
+peer-testing session (22–23 December), the final archive and the student's own defence preparation.
 
 ---
 
@@ -369,11 +426,11 @@ and the student's own defence preparation.
 brew services start mysql@8.4
 mysql -u root < database/init.sql          # 9 tables, 16 FKs, seed data
 mysql -u root < database/init-test.sql     # test database schema
-cd backend && mvn test                     # 124 tests, 0 failures
+cd backend && mvn test                     # 134 tests, 0 failures
 mvn spring-boot:run                        # http://localhost:8080
-cd ../frontend && npm install && npm test  # 12 tests
+cd ../frontend && npm install && npm test  # 15 tests
 npm run dev                                # http://localhost:5173
-npm run test:e2e                           # 21 checks (fresh course_qa + both servers running)
+npm run test:e2e                           # 28 checks (fresh course_qa + both servers running)
 ```
 
 Upgrade an existing database instead of recreating it:
@@ -389,7 +446,7 @@ Upgrade an existing database instead of recreating it:
 | Change request records | `docs/04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
 | Peer-testing plan and trackers | `docs/05-peer-testing/` |
 | AI usage log and this report material | `docs/06-report/ai-usage-log.md`, `final-project-report.md` |
-| Defence package (overview, code reference, 126 Q&A, 22 exercises, demo script, glossary) | `docs/07-defence/` (15 files) |
+| Defence package (overview, code reference, 130 Q&A, 24 exercises, demo script, glossary) | `docs/07-defence/` (15 files) |
 | Presentation slides (19 slides) and guide | `slides/courseqa-defence-slides.html`, `slides/README.md` |
 | Real screenshots (10) | `docs/screenshots/` |
 | Daily log and plan | `docs/00-project-management/daily-log.md`, `development-plan.md` |

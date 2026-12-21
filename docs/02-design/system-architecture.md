@@ -132,7 +132,7 @@ src/
 │   ├── LoginView.vue
 │   ├── ProfileView.vue
 │   ├── student/          StudentSearchView, HistoryView, CoursesView, FaqBrowseView (CR-5B)
-│   ├── instructor/       InstructorDashboard
+│   ├── instructor/       InstructorDashboard, LowSatisfactionView (CR-5A official flow)
 │   └── admin/            AdminDashboard, UsersView, CategoriesView, AdminCoursesView
 ├── utils/                highlight.js (segment builder), format.js (dates, sizes, citations, status meta, errors)
 └── styles/main.css       design tokens, layout, cards, highlights, responsive login
@@ -144,9 +144,12 @@ src/
 * Loading states (skeleton/table `v-loading`), empty states (`el-empty`), inline dialog errors and
   confirmation dialogs are used consistently.
 * **CR-5A frontend touch points:** the feedback card in `StudentSearchView`, the Feedback column and
-  drawer block in `HistoryView`, and the feedback statistics card + "Recent answer feedback" table
-  in `AdminDashboard`. **CR-5B touch points:** the "Filter by course" select in `HistoryView` and
-  the new `FaqBrowseView` page (route `/faqs`, student menu item "Course FAQs").
+  drawer block in `HistoryView`, the feedback statistics card + "Recent answer feedback" table in
+  `AdminDashboard`, and (official instructor flow, 22 Dec) **`LowSatisfactionView`** (route
+  `/low-satisfaction`, menu "Low Satisfaction" for INSTRUCTOR + ADMIN) with the prefilled
+  **Convert to FAQ** dialog (`utils/faqPrefill.js`). **CR-5B touch points:** the "Filter by course"
+  select in `HistoryView`, the strict `FaqBrowseView` page (route `/faqs`, student menu item
+  "Course FAQs"), and the Ask / Search course dropdown grouped by document category.
 
 ## 7. Key Design Trade-offs (talking points for defence)
 
@@ -158,15 +161,18 @@ src/
 | JWT re-validated against DB each request | Trust token claims until expiry | Disabled users/role changes take effect instantly |
 | Snapshots in history | Live joins to chunks/FAQs | History stays truthful after deletions/edits |
 | LIKE fallback for 2-char tokens | Change server `innodb_ft_min_token_size` | Works on default MySQL settings everywhere; dataset is campus-scale |
-| Separate `answer_feedback` table (CR-5A) | Two columns on `query_history` | Feedback is optional and 1:1; its own `updated_at`, `UNIQUE` constraint and `CASCADE` keep `query_history` focused on the search snapshot and remove ratings automatically with the entry |
+| Separate `answer_feedback` table (CR-5A) | Two columns on `query_history` | Feedback is optional and 1:1 (`UNIQUE query_history_id` — the feedback of the Q&A record); its own `updated_at` and `CASCADE` keep `query_history` focused on the search snapshot and remove ratings automatically with the entry |
+| Low-Satisfaction aggregation in the service after one JOIN FETCH query (CR-5A) | Native `GROUP BY` SQL with window functions | Small campus dataset; the same Java code computes the `faqExists` flag (via `FaqQuestionNormalizer`), the latest comment and the scope rules in one place, and is covered by integration tests; the equivalent SQL is documented in the CR-5A record |
+| Duplicate FAQ rule in `FaqService` (CR-5A) | Unique DB index on the question text | Normalisation (case/punctuation/whitespace) is done in Java; the service check covers create, update and course moves and gives a message naming the existing FAQ |
+| Strict FAQ scope under a course filter (CR-5B, 22 Dec) | Keep general FAQs visible for every course | Official wording: "仅在该课程对应文档片段与 FAQ 中召回" — general FAQs are not tied to the selected course, so they are excluded while a filter is active (and returned when no filter is used) |
 | Filtering by the stored `query_history.course_id` (CR-5B) | Joining results back to chunks per history row | The stored filter is exactly what the student chose, is indexed, needs no extra table, and survives deletion of documents |
 
-## 8. Where the Mid-Term Changes Live (CR-5A / CR-5B, 21 December 2026)
+## 8. Where the Mid-Term Changes Live (CR-5A / CR-5B — verified against the official document 22 December 2026)
 
-| Layer | CR-5A — Answer Feedback | CR-5B — Course-Scoped Filtering |
-|-------|-------------------------|--------------------------------|
-| Database | new table `answer_feedback` (+2 FKs → 9 tables, 16 FKs); migration `CR-5A_answer_feedback.sql` | none (existing indexed `query_history.course_id`, `faqs.course_id`) |
-| Backend | `AnswerFeedback`, `AnswerFeedbackRepository`, `FeedbackDtos`, `HistoryService.submitFeedback`, `HistoryController` (`PUT /api/history/{id}/feedback`), `AdminStatsService` + `AdminDtos.RecentFeedback` | `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc`, `HistoryService.listMine(page, size, courseId)`, `HistoryController` `courseId` param, `FaqService.listActive` validation |
-| Frontend | `StudentSearchView`, `HistoryView`, `AdminDashboard`, `historyApi.submitFeedback` | `HistoryView` course select, `FaqBrowseView`, router `/faqs`, student menu "Course FAQs" |
-| Tests | `FeedbackIntegrationTest` (4), 4 E2E checks, refreshed screenshots 05/06/07 + new 10 | 2 integration tests, 3 E2E checks, new screenshot 09 |
-| Docs | `CR-5A-answer-feedback.md`, requirements, API spec, DB design, workflows, test plan, defence package, slides | `CR-5B-course-scoped-filtering.md`, requirements, API spec, workflows, test plan, defence package, slides |
+| Layer | CR-5A — Answer Feedback (official) | CR-5B — Course-Scoped Filtering (official, strict) |
+|-------|-------------------------------------|-----------------------------------------------------|
+| Database | new table `answer_feedback` (+2 FKs → 9 tables, 16 FKs); migration `CR-5A_answer_feedback.sql`; no further schema change for the instructor view | none (existing indexed `query_history.course_id`, `faqs.course_id`, `courses.category_id`) |
+| Backend | `AnswerFeedback`, `AnswerFeedbackRepository` (+ `findAllWithHistoryAndCourse`), `FeedbackDtos`, `HistoryService.submitFeedback`, `HistoryController` (`PUT /api/history/{id}/feedback`), `AdminStatsService` + `AdminDtos.RecentFeedback`; **`LowSatisfactionDtos/Service/Controller` (`GET /api/instructor/low-satisfaction`), `FaqQuestionNormalizer`, `FaqService.requireUniqueQuestion` (409 duplicates)** | `KnowledgeChunkRepository` (`AND d.course_id = :courseId`), **`FaqMatcher.match` + `FaqService.listActive` (strict scope, general FAQs excluded under a filter)**, `QueryHistoryRepository.findByUserIdAndCourseIdOrderByCreatedAtDesc`, `HistoryService.listMine(page, size, courseId)`, `HistoryController` `courseId` param |
+| Frontend | `StudentSearchView`, `HistoryView`, `AdminDashboard`, `historyApi.submitFeedback`; **`LowSatisfactionView` (`/low-satisfaction`), `utils/faqPrefill.js`, `lowSatisfactionApi.list`, menu "Low Satisfaction"** | `HistoryView` course select, strict `FaqBrowseView`, router `/faqs`, student menu "Course FAQs"; **Ask / Search course dropdown grouped by document category with strict-filter hint** |
+| Tests | `FeedbackIntegrationTest` (4), **`LowSatisfactionIntegrationTest` (5), `FaqQuestionNormalizerTest` (4), `faqPrefill.spec.js` (3)**; 11 E2E checks; SHOT 05, 06, 10, 11–14 | `SearchAndHistoryIntegrationTest` (incl. **`courseFilterDoesNotRecallGeneralFaqs`**), `FaqIntegrationTest` (strict), `FaqMatcherTest` (strict); 5 E2E checks; SHOT 09, 14 |
+| Docs | `CR-5A-answer-feedback.md` §8 verification table, requirements, API spec, DB design, workflows, test plan, defence package, slides | `CR-5B-course-scoped-filtering.md` §2 wording review + §8 verification table, requirements, API spec, workflows, test plan, defence package, slides |

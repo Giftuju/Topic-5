@@ -160,20 +160,33 @@ Response `200`:
 ```
 * `answerMode` ∈ `FAQ_AND_PASSAGES | FAQ_ONLY | PASSAGES_ONLY | NO_RESULTS`.
 * `highlights` are character ranges `[start, end)` into `content`; the frontend wraps them in `<mark>`.
+* **CR-5B (official, strict course scoping):** when `courseId` is set, only passages from READY
+  documents of that course (`AND d.course_id = :courseId` in the FULLTEXT and LIKE candidate SQL)
+  and only active FAQs whose `course.id` equals `courseId` are recalled. **General (course-less)
+  FAQs and other courses' FAQs are not returned under a course filter.** With `courseId` omitted
+  all READY documents and all active FAQs (including general ones) are searched. The course
+  dropdown in the UI groups courses by their document category.
 * Errors: `400 VALIDATION_FAILED` (blank/too long), `400 NO_SEARCHABLE_TERMS`, `400 INVALID_COURSE_FILTER`, `401`.
 
 ## 6. FAQs
 
 | Method & path | Access | Body / result |
 |---------------|--------|---------------|
-| `GET /api/faqs?courseId=&documentId=` | any | `200 [FaqResponse]` active only; **CR-5B:** with `courseId` returns that course's FAQs **plus general FAQs** (`course_id IS NULL`); `400 INVALID_COURSE_FILTER` if the course does not exist |
+| `GET /api/faqs?courseId=&documentId=` | any | `200 [FaqResponse]` active only; **CR-5B (strict):** with `courseId` returns **only that course's active FAQs** (general `course_id IS NULL` FAQs are returned only when no `courseId` is given); `400 INVALID_COURSE_FILTER` if the course does not exist |
 | `GET /api/faqs/manage?courseId=&q=` | INSTRUCTOR (own courses / created by them), ADMIN (all) | `200 [FaqResponse]` |
-| `POST /api/faqs` | INSTRUCTOR (own course required), ADMIN | `201 FaqResponse`; 403 outside scope; 400 document not in course / unknown ids |
-| `PUT /api/faqs/{id}` | same scope rules | `200 FaqResponse`; 403; 404 |
+| `POST /api/faqs` | INSTRUCTOR (own course required), ADMIN | `201 FaqResponse`; 403 outside scope; 400 document not in course / unknown ids / validation; **409 `CONFLICT`** if an FAQ with the same normalised question already exists in the same scope (message names the existing `FAQ #id`) |
+| `PUT /api/faqs/{id}` | same scope rules | `200 FaqResponse`; 403; 404; **409 `CONFLICT`** on a duplicate question in the target scope (the FAQ itself is excluded from the check) |
 | `DELETE /api/faqs/{id}` | same scope rules | `204`; history keeps snapshot |
 
 `FaqRequest`: `{ question (required ≤500), answer (required ≤20000), keywords? ≤500, priority? 0–1000 (default 0), active? (default true), courseId?, documentId? }`
 `FaqResponse`: `{ id, courseId, courseName, documentId, documentTitle, question, answer, keywords, priority, active, createdById, createdByName, createdAt, updatedAt }`
+
+**Duplicate rule (CR-5A, 22 Dec 2026):** questions are compared with `FaqQuestionNormalizer`
+(NFKC, lower-case, punctuation and repeated spaces collapsed — `"What is a composite key?"` equals
+`"  what is a COMPOSITE   key "`). Scope = the FAQ's course, or general when `courseId` is omitted.
+The same question in another course is allowed; an inactive FAQ still blocks a duplicate (it can
+be re-activated by editing). The 409 message looks like: `An FAQ with this question already exists
+for this course (FAQ #1)`.
 
 ## 7. Query History (always the caller's own rows)
 
@@ -208,7 +221,48 @@ Content-Type: application/json
 }
 ```
 
-## 8. Administration
+## 8. Instructor — Low-Satisfaction Questions (CR-5A, official Mid-Term Change)
+
+| Method & path | Access | Result |
+|---------------|--------|--------|
+| `GET /api/instructor/low-satisfaction?courseId=` | INSTRUCTOR (own courses only), ADMIN (all courses + unfiltered questions); STUDENT → 403 | `200 LowSatisfactionReport` (below); another instructor's `courseId` → 403 `FORBIDDEN`; unknown course → 400 `INVALID_COURSE_FILTER` |
+
+Returns the **Low-Satisfaction Questions** — every student question whose answer received at least
+one **Not helpful** rating — aggregated by (course, normalised query), with backend statistics and
+filtering. No student identity is exposed. The conversion to an official FAQ is **not** a separate
+endpoint: the instructor page opens a prefilled FAQ form and saves it through `POST /api/faqs`
+(ownership, validation and duplicate rules above apply).
+
+```json
+{
+  "totalQuestions": 1, "totalNotHelpful": 1, "totalHelpful": 0,
+  "items": [
+    {
+      "courseId": 4, "courseCode": "DS310", "courseName": "Introduction to Data Science",
+      "queryText": "What is the capital of France?", "normalizedQuery": "capital france",
+      "suggestedKeywords": "capital, france",
+      "notHelpfulCount": 1, "helpfulCount": 0,
+      "lastFeedbackAt": "2026-12-22T00:25:10.123Z",
+      "latestComment": "No matching material yet",
+      "faqExists": false, "faqId": null, "faqQuestion": null, "faqActive": false
+    }
+  ]
+}
+```
+
+* `items` contains only questions with `notHelpfulCount ≥ 1`, ordered by most Not-helpful ratings
+  first, then most recent feedback, then question text.
+* `suggestedKeywords` = the normalised content terms joined by commas (prefilled keywords of the
+  Convert-to-FAQ form); `latestComment` = latest non-blank comment on a Not-helpful rating, or null.
+* `faqExists` / `faqId` / `faqQuestion` / `faqActive` report whether an official FAQ with the same
+  normalised question already exists in the same scope (the item's course, or general for an
+  administrator's unfiltered question).
+* **Scope rules:** INSTRUCTOR sees only questions whose recorded `query_history.course_id` is one
+  of their own courses (`courseRepository.findByInstructorIdWithDetails`); questions asked with
+  "All courses" (`courseId == null`) are visible to ADMIN only. ADMIN sees every course and the
+  unfiltered questions; the optional `courseId` filter is validated for both roles.
+
+## 9. Administration
 
 | Method & path | Result |
 |---------------|--------|

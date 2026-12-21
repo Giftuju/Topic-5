@@ -7,6 +7,7 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 |------|---------|---------|
 | 2026-12-18 | Environment setup, database, full backend + frontend implementation, samples, tests, documentation, technical understanding package, first GitHub push | 15 logical commits + merge (`ce197e2`) |
 | 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
+| 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + docs commits |
 | 2026-12-21 | Morning: five missing edge-case integration tests → **118 backend tests**; 17-slide presentation deck and presenting guide; docs updated. Later: **instructor mid-term change requests CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering) implemented end-to-end** — new `answer_feedback` table (9 tables / 16 FKs) + migration, backend endpoints, frontend screens, new tests → **124 backend tests**, 12 Vitest tests, **21 browser E2E checks**, 10 screenshots; CR records, requirements, design, test report, defence package and 19-slide deck updated | `test(backend): …` + `docs(slides): …` + `docs: …` + `feat(db): add answer_feedback table…` (`3f0c568`) + `feat(backend): CR-5A … and CR-5B …` (`4da83e1`) + `test(backend): add FeedbackIntegrationTest…` (`56d7398`) + `fix(backend): reject unknown course filter…` (`55c483c`) + `feat(frontend): CR-5A … CR-5B …` (`0005714`) + `test(frontend): extend browser E2E to 21 checks…` (`13a9533`) + docs commits |
 
 ---
@@ -136,7 +137,8 @@ openly in `docs/04-change-requests/` and in the final report (see "Honest notes"
    `HistoryService.listMine(page, size, courseId)` validates the course
    (`400 INVALID_COURSE_FILTER`) and filters only the caller's entries; `HistoryController` accepts
    `courseId`; `FaqService.listActive` validates `courseId` with the same error and keeps general
-   (course-less) FAQs visible.
+   (course-less) FAQs visible. *(Superseded on 22 Dec: reading the official document verbatim showed that
+   only the selected course's FAQs may be recalled — corrected to strict scoping, see the 22 Dec entry.)*
 4. **Backend tests** — new `FeedbackIntegrationTest` (4 tests: submit/update same row + list flag +
    detail object; ownership 403, unknown 404, validation 400; cascade delete with history; admin
    counts + recent comments + privacy); `SearchAndHistoryIntegrationTest.courseScopedHistoryFilteringReturnsOnlyMatchingEntries`;
@@ -172,6 +174,97 @@ pushed to GitHub after the work and `git status -sb` confirmed `main` in sync wi
 and file issues; 23 Dec — fix received issues with regression tests, final full regression
 (backend, frontend, E2E), final report material, rebuild the technical package ZIP, push, and
 produce the final completion report.
+
+---
+
+## 2026-12-22 — fourth day of actual work
+
+**Trigger.** An independent review of the source-code study archive reported a mismatch between the
+implementation and the instructor's official Mid-Term Change document: CR-5A was incomplete and the
+CR-5B FAQ scope needed checking. The document was located (`~/Downloads/Mid-Term Change.docx`,
+《软件项目实训》中途需求变更, Topic 5 row) and read **verbatim** before any code changed. It states:
+
+* **CR-5A:** students rate each Q&A result; **instructors can view a list of "Low-Satisfaction
+  Questions" in the backend and convert any of them into an official FAQ entry with one click**;
+  acceptance: feedback field tied to the Q&A record table, backend statistics filtering, one-click
+  convert-to-FAQ prefilled form saved to the database.
+* **CR-5B:** students restrict search/Q&A to a specific course (or document category); **only that
+  course's document passages and FAQs are recalled** (仅在该课程对应文档片段与 FAQ 中召回); acceptance:
+  `course_id` condition in the retrieval SQL or vector filter, and prevent cross-course leakage.
+
+**Work done (real corrections)**
+
+1. **CR-5A — instructor functionality added (the missing official part):**
+   - Backend: `knowledge/LowSatisfactionDtos.java`, `LowSatisfactionService.java`,
+     `LowSatisfactionController.java` → `GET /api/instructor/low-satisfaction?courseId=`
+     (`@PreAuthorize` INSTRUCTOR/ADMIN). `LowSatisfactionService` loads all feedback with its
+     history entry and course (`AnswerFeedbackRepository.findAllWithHistoryAndCourse`), enforces
+     ownership (instructor: only entries recorded with one of their own courses; another course →
+     403; unknown course → 400 `INVALID_COURSE_FILTER`; "All courses" questions are admin-only;
+     student → 403), groups by (course, normalised query), keeps groups with ≥ 1 Not-helpful
+     rating and returns statistics (notHelpfulCount, helpfulCount, totals, lastFeedbackAt,
+     latestComment), suggested keywords and FAQ conversion status (`faqExists`, `faqId`,
+     `faqQuestion`, `faqActive`) — no student identity.
+   - Duplicate handling: new `faq/FaqQuestionNormalizer` (NFKC, lower-case, punctuation/whitespace
+     collapsed) and `FaqService.requireUniqueQuestion` in `create` and `update`: same normalised
+     question in the same scope (course, or general for admins) → 409 `CONFLICT` naming the
+     existing FAQ; another course allowed; self-edit allowed.
+   - Frontend: new `views/instructor/LowSatisfactionView.vue` (`/low-satisfaction`, route roles
+     INSTRUCTOR/ADMIN, menu item "Low Satisfaction" for both), stat cards, course filter, table and
+     the **Convert to FAQ** dialog prefilled via new `utils/faqPrefill.js` (question, keywords,
+     course, priority 10, active; official answer left empty and required; 409 shown inline);
+     after saving the row shows `FAQ #id` + "Open FAQ Management". `lowSatisfactionApi.list` added.
+   - Tests: new `LowSatisfactionIntegrationTest` (5 tests: statistics/scope/privacy; access rules;
+     convert → faqExists + recalled in search for that course only; duplicate creates; duplicate
+     updates/moves); new `FaqQuestionNormalizerTest` (4 unit tests); new `faqPrefill.spec.js`
+     (3 Vitest tests). Two wrong expectations in the first draft of the new integration test were
+     corrected after inspecting real API output (the picked question was already seeded FAQ 1;
+     "explain" is a stopword; the move-duplicate test needed the same question).
+2. **CR-5B — strict FAQ scoping correction:** `FaqMatcher.match(analysis, courseId)` now skips
+   general (course-less) FAQs as well as other courses' FAQs when `courseId != null`;
+   `FaqService.listActive(courseId, …)` returns only that course's active FAQs; general FAQs are
+   returned only when no course filter is used. Updated `FaqMatcherTest`,
+   `FaqIntegrationTest.activeFaqsCanBeScopedToACourse` (CS301 → FAQs 1, 2 only; unfiltered → all 5)
+   and added `SearchAndHistoryIntegrationTest.courseFilterDoesNotRecallGeneralFaqs`. Wording review
+   of "a specific course or document category": the Chinese official text and the acceptance point
+   specify the course (`course_id` condition); the Ask / Search course dropdown now groups courses
+   by their document category and explains the strict filter. Decision documented in the CR-5B
+   record §2.
+3. **Browser E2E extended from 21 to 28 checks:** new checks for the instructor Low-Satisfaction
+   row, prefilled Convert-to-FAQ dialog, required answer validation, saved + marked question,
+   ownership isolation (instructor1 does not see instructor2's question), converted FAQ recalled in
+   student course-scoped search, admin Low-Satisfaction page; strict Course FAQs expectation
+   (CS301 → 2 only). Run twice on freshly initialised databases (first attempt hit a test selector
+   issue because Element Plus puts `data-testid` on the inner input, and screenshots 11/12 needed a
+   settle wait): **28/28 passed**, no console errors; 4 new screenshots (11–14) → 14 screenshots.
+4. **Regression:** backend `mvn test` → **134 tests, 0 failures** (77 unit + 57 integration,
+   18 classes; all 124 earlier tests still pass); frontend `npm test` → **15 tests, 0 failures**;
+   `npm run build` OK; `init.sql` / `init-test.sql` executed from scratch (9 tables, 16 FKs — no
+   schema change was needed for the correction). Database inspected after E2E: FAQ #100 created
+   (`course_id = 4`, "What is the capital of France?", priority 10, active 1); follow-up search
+   recorded `faq_match_count = 1`.
+5. **Documentation:** CR-5A and CR-5B records rewritten with the **verbatim official text**, wording
+   review and per-clause verification tables (§8); requirements FR-8 (CR-5A-01…09, CR-5B-01…05);
+   traceability matrix; API specification (low-satisfaction endpoint, strict FAQ scope, 409
+   duplicate rule); workflows, database design, architecture, wireframes; test plan and results;
+   final project report; README; AI usage log; defence package (01, 02, 04, 07, 08, 09, 10, 11, 12,
+   13, 14, README, glossaries) and slides updated.
+6. **Git:** commits `11816aa` (backend), `be7f35a` (backend tests), `bbe5571` (frontend),
+   `556295c` (E2E + screenshots) and the documentation commits — see the table above; pushed to
+   GitHub and confirmed in sync.
+
+**Honest notes on 22 Dec:** (a) the 21 Dec implementation was based on the change-request titles
+only; this day's work corrects it against the official document — the earlier "general FAQs stay
+visible" rule was wrong for CR-5B and the CR-5A instructor flow was missing; (b) **genuine peer
+testing has still not happened** — it requires the student and a classmate to hold the session and
+file 3–5 real GitHub Issues with screenshots; it remains scheduled for today with fixes on 23 Dec;
+nothing is claimed until it is done; (c) no separate manual curl list was recorded for the new
+endpoints beyond the automated integration tests, the E2E run and the SQL inspection.
+
+**Next planned real work:** Tue 22 Dec — genuine peer-testing session (student + classmate), file
+and receive issues; Wed 23 Dec — fix received issues with regression tests, final full regression
+(backend 134+, frontend, E2E), final report material, rebuild the archives, push, and produce the
+final completion report (10 items) by the evening.
 
 ---
 

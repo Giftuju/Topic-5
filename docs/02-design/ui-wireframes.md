@@ -32,6 +32,9 @@ Element Plus components, accessible contrast, loading skeletons, empty states an
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ [Ask your course materials]  subtitle                                        │
 │ [ textarea question (500 max) ] [ All courses ▾ ] [ Search ]                 │
+│   course dropdown grouped by DOCUMENT CATEGORY (Computer Science, …)          │
+│   Hint: choosing a course limits the search to that course's FAQs and         │
+│   passages — general FAQs are not recalled (CR-5B strict)                     │
 │ Tip: Ctrl+Enter · clickable example question chips                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 Search terms used: [database] [normalization] · 54 ms
@@ -89,15 +92,44 @@ States: empty text changes when a course filter is active ("You have not asked a
 
 ```
 Course FAQs                                                        [Ask a question]
-Standard questions and answers published by your instructors. General FAQs are shown for every course.
-┌ [ All courses ▾ ]  [ Filter by keyword ]  [ Refresh ]   3 FAQ(s) ──────────────┐
+Standard questions and answers published by your instructors. Choose a course to see only that
+course's FAQs; general FAQs are shown when no course is selected  (CR-5B strict).
+┌ [ All courses ▾ ]  [ Filter by keyword ]  [ Refresh ]   (2 FAQ(s) for CS301) ──┐
 ┌ STANDARD ANSWER ───────────────────────────────────────────────────────────────┐
 │ What is database normalization?                                                │
 │ <answer text>                                            [Database Systems]     │
 └────────────────────────────────────────────────────────────────────────────────┘
 … one card per visible FAQ
 ```
-States: loading overlay on the list; empty card ("No FAQs are available for this selection yet.") when the selection/keyword matches nothing.
+States: loading overlay on the list; empty card ("No FAQs are available for this selection yet.") when the selection/keyword matches nothing. With a course selected the list contains **only that course's FAQs** (general and other-course FAQs are excluded).
+
+## 3b. Instructor/Admin — Low-Satisfaction Questions — `views/instructor/LowSatisfactionView.vue` · screenshots `11`, `12`, `13` (CR-5A, official flow)
+
+```
+Low-Satisfaction Questions                                            [Refresh]
+Questions that students rated Not helpful (CR-5A answer feedback). You see only questions asked
+with one of your own courses selected. Convert a question into an official FAQ …
+┌ Low-satisfaction questions: 1 ┐  ┌ Not helpful ratings: 1 ───────────────────┐
+│ questions with ≥ 1 Not helpful │  │ 0 helpful rating(s) on the same questions │
+└────────────────────────────────┘  └───────────────────────────────────────────┘
+┌ [ All my courses ▾ ]  1 question(s) ─────────────────────────────────────────────────────────┐
+│ Question                        │ Course        │ Ratings        │ Last feedback │ Official FAQ     │ Actions            │
+│ What is the capital of France?  │ DS310 — Intro │ [1 not helpful]│ Dec 22 …      │ Not converted yet│ [Convert to FAQ]   │
+│ Student comment: "No matching…" │               │                │               │                  │ (or [Open FAQ Mgmt]│
+│                                 │               │                │               │ FAQ #100         │  when FAQ exists)  │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Dialog "Convert to official FAQ" (opened with ONE click, prefilled):
+┌ Rated "Not helpful" 1 time(s). The form is prefilled from the student question — review it and write the official answer. ┐
+│ Question (prefilled, editable — required)      [ What is the capital of France?            ] │
+│ Official answer (required — write the reviewed standard answer)  [                        ] │
+│ Keywords (prefilled from the search terms)     [ capital, france                            ] │
+│ Course [ DS310 — Introduction to Data Science ▾ ]   Linked material [ No specific material ▾] │
+│ Priority [ 10 ]   Active [ on ]                                                            │
+│                                                              [ Cancel ]  [ Save official FAQ ] │
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+States: empty text "No low-satisfaction questions yet — every rated answer was marked helpful." (or "for this course" when filtered); dialog shows an inline error for a missing answer or a 409 duplicate message. Administrators additionally see questions asked with "All courses" (labelled "No course filter (admin only)") and can convert them into a general FAQ.
 
 ## 4. Student — Course Materials — `views/student/CoursesView.vue`
 
@@ -190,5 +222,5 @@ My profile
 | Role | Sidebar items |
 |------|---------------|
 | Student | Ask / Search · **Course FAQs** · Course Materials · My History (+ header: My Profile, Sign out) |
-| Instructor | Dashboard · My Documents · FAQ Management · Knowledge Search |
-| Admin | Dashboard · Users · Categories · Courses · Document Repository · FAQ Management |
+| Instructor | Dashboard · My Documents · FAQ Management · **Low Satisfaction** (Low-Satisfaction Questions, CR-5A) · Knowledge Search |
+| Admin | Dashboard · Users · Categories · Courses · Document Repository · FAQ Management · **Low Satisfaction** |

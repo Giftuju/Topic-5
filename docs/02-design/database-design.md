@@ -210,6 +210,8 @@ unnecessary because MySQL FULLTEXT provides the inverted index.
 * `keywords` — optional comma-separated synonyms/abbreviations used by `FaqMatcher` (e.g. "normalisation, 1NF, BCNF").
 * `priority` — higher wins ties between equal FAQ match scores.
 * `active` — inactive FAQs are hidden from students and never matched, but kept for editing.
+* **Scope rules (CR-5B, 22 Dec 2026):** with a course filter active, only FAQs whose `course_id` equals that course are recalled/listed ("仅在该课程对应文档片段与 FAQ 中召回"). General FAQs (`course_id IS NULL`) are returned only when no course filter is used. `faqs.course_id` is indexed (`idx_faqs_course`).
+* **Duplicate rule (CR-5A, 22 Dec 2026):** within one scope (same `course_id`, or general for administrators) a question may exist only once. Because the comparison normalises case/punctuation/whitespace in Java (`FaqQuestionNormalizer`), the rule is enforced in `FaqService.create/update` (409 `CONFLICT` naming the existing FAQ) rather than by a database unique index on `question`.
 
 ### query_history
 * `query_text` — exactly what the student typed (trimmed); `normalized_query` — lower-case content terms joined by spaces, used as the grouping key for "most frequent questions" analytics.
@@ -323,6 +325,20 @@ ORDER BY f.updated_at DESC LIMIT 5;
 -- 10. (CR-5B) A student's history filtered by course
 SELECT id, query_text, course_name_snapshot, created_at
 FROM query_history WHERE user_id = 4 AND course_id = 4 ORDER BY created_at DESC;
+
+-- 11. (CR-5A instructor view) Low-Satisfaction Questions per course + normalised query
+SELECT h.course_id, h.normalized_query,
+       SUM(CASE WHEN f.helpful = 0 THEN 1 ELSE 0 END) AS not_helpful,
+       SUM(CASE WHEN f.helpful = 1 THEN 1 ELSE 0 END) AS helpful,
+       MAX(f.updated_at) AS last_feedback_at
+FROM answer_feedback f
+JOIN query_history h ON h.id = f.query_history_id
+GROUP BY h.course_id, h.normalized_query
+HAVING not_helpful > 0
+ORDER BY not_helpful DESC, last_feedback_at DESC;
+
+-- 12. (CR-5B strict) FAQs of one course only (general FAQs are not included)
+SELECT id, question, priority, active FROM faqs WHERE active = 1 AND course_id = 1 ORDER BY priority DESC, id ASC;
 ```
 
 ---
@@ -338,6 +354,7 @@ FROM query_history WHERE user_id = 4 AND course_id = 4 ORDER BY created_at DESC;
 * **Deletion:** chunks are bulk-deleted, then the document row; dependent passages/FAQs become NULL through FKs; the stored file is deleted **after commit** (no orphan rows pointing at already-deleted files; a failed file delete only leaves an unused file and is logged).
 * **Reprocess:** only allowed when not `PROCESSING`; resets status to `UPLOADED` and re-runs the pipeline; old chunks are replaced atomically.
 * **Feedback (CR-5A):** one rating per history entry enforced by `uk_feedback_history`; updating a rating changes the existing row inside one transaction; deleting a history entry (or the user) cascades to its feedback, so no orphan ratings can exist.
+* **Low-Satisfaction Questions (CR-5A instructor view, 22 Dec 2026):** reads `answer_feedback` JOIN `query_history` (grouped by `course_id` + `normalized_query`, keeping groups with at least one `helpful = 0`), `faqs` (for the `faqExists` flag via the normalised question) and `courses` (ownership). No additional table or column is needed.
 
 ---
 
@@ -346,7 +363,8 @@ FROM query_history WHERE user_id = 4 AND course_id = 4 ORDER BY created_at DESC;
 | Change | Schema impact | Where |
 |--------|---------------|-------|
 | **CR-5A** Answer feedback | New table `answer_feedback` (+2 foreign keys, 3 indexes) → **9 tables, 16 foreign keys** | `init.sql`, `init-test.sql`, `database/migrations/CR-5A_answer_feedback.sql` |
-| **CR-5B** Course-scoped filtering | None — reuses the existing indexed `query_history.course_id` column and `faqs.course_id` | `init.sql` unchanged |
+| **CR-5A** instructor Low-Satisfaction Questions + Convert to FAQ (22 Dec 2026) | **None** — aggregation reads `answer_feedback` + `query_history` + `courses` + `faqs`; conversion inserts a normal row in `faqs` | no migration needed |
+| **CR-5B** Course-scoped filtering (strict from 22 Dec 2026) | None — reuses the existing indexed `query_history.course_id`, `faqs.course_id` and `courses.category_id` columns | `init.sql` unchanged |
 
 The migration was applied to the already-populated development database (4 documents present at
 the time) before any data was reset; all existing rows were preserved and the new table was empty.
