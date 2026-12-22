@@ -8,13 +8,17 @@ screenshots) on Git Issues**; owners fix and close the issues on Day 9.
 really been reproduced on the classmate's system, with real screenshots attached to the Git Issue.
 Issues received on our repository are fixed only after verification and closed on Day 9.
 
-**Status:** ⏳ **scheduled for Tuesday 22 December 2026** (Day 8 of the re-planned schedule) — not
-yet performed as of this plan update. Partner name and repository URL are filled in only when they
-are really known; nothing below is evidence until the session actually happens.
+**Status:** ⏳ **scheduled for Thursday 24 December 2026** — not yet performed as of this plan
+update. The practical session was moved from Tuesday 22 December by the student on 22 Dec evening;
+the official milestone label remains **Day 8** of the course guidelines (day numbers only, no
+calendar dates). Peer testing was **not** performed on 22 Dec. Partner name and repository URL
+are filled in only when they are really known; nothing below is evidence until the session
+actually happens. See `docs/00-project-management/development-plan.md` §3a for the conflict flag
+with the student's earlier personal deadline of Wed 23 Dec evening.
 
 | Session info | Value |
 |--------------|-------|
-| Date / time | Tuesday 22 December 2026 (exact time to agree with the partner) |
+| Date / time | **Thursday 24 December 2026** (exact time to agree with the partner) |
 | Partner name | _to fill_ |
 | Partner repository URL | _to fill_ |
 | Their system type (topic) | _to fill_ |
@@ -32,7 +36,9 @@ are really known; nothing below is evidence until the session actually happens.
   window for the peer's system.
 - [ ] Plan ~45–60 minutes: first 5 min demo by both, then 25 min testing each, then file issues.
 
-## 1a. Tuesday 22 December — session runbook (quick start)
+## 1a. Thursday 24 December — session runbook (quick start)
+
+_(Moved from Tuesday 22 December; the runbook steps are unchanged.)_
 
 ### What the partner needs to test CourseQ (quick facts to send them)
 
@@ -65,12 +71,12 @@ are really known; nothing below is evidence until the session actually happens.
      partner to open **3–5 issues** with screenshots using the same template (clearly written from
      the tester's point of view). If the partner cannot use GitHub, they send you the text and
      screenshots, and you open the issue with the first line `Reported by <partner name> during
-     peer testing on 2026-12-22` and attach their real screenshot — never invent an issue.
+     peer testing on 2026-12-24` and attach their real screenshot — never invent an issue.
 5. **0:50–1:00 — record.** Copy the real issue links into the trackers in sections 4 and 5 and
    fill section 6. Save the real screenshots (filed and received) under `docs/05-peer-testing/`
    with names like `peer-search-01.png` / `received-01.png`.
 6. **After the session — send Claude:** the issue links filed and received, the screenshots, and
-   any notes (severity, partner's comments). Wednesday's fixes use this real evidence with
+   any notes (severity, partner's comments). Fixes after the session use this real evidence with
    regression tests and `fix(scope): … (closes #N)` commits.
 
 ### Honest rules for today

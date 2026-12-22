@@ -365,6 +365,9 @@ SELECT id, question, priority, active FROM faqs WHERE active = 1 AND course_id =
 | **CR-5A** Answer feedback | New table `answer_feedback` (+2 foreign keys, 3 indexes) → **9 tables, 16 foreign keys** | `init.sql`, `init-test.sql`, `database/migrations/CR-5A_answer_feedback.sql` |
 | **CR-5A** instructor Low-Satisfaction Questions + Convert to FAQ (22 Dec 2026) | **None** — aggregation reads `answer_feedback` + `query_history` + `courses` + `faqs`; conversion inserts a normal row in `faqs` | no migration needed |
 | **CR-5B** Course-scoped filtering (strict from 22 Dec 2026) | None — reuses the existing indexed `query_history.course_id`, `faqs.course_id` and `courses.category_id` columns | `init.sql` unchanged |
+| **Audit fix** UTC seed timestamps (22 Dec 2026) | None — `SET time_zone = '+00:00';` added to `database/init.sql` and `backend/src/test/resources/db/reset-test-data.sql` so rows inserted by SQL (`DEFAULT CURRENT_TIMESTAMP`) are stored in UTC like Hibernate writes | scripts changed; no table change |
+
+**Timestamp time zone (audit fix, 22 Dec 2026):** all `DATETIME(6)` columns are stored in UTC. Hibernate sets `hibernate.jdbc.time_zone=UTC`; the SQL scripts now begin with `SET time_zone = '+00:00';` so seeded rows written by `DEFAULT CURRENT_TIMESTAMP` are also UTC. Before this fix, SQL-seeded rows used the local +08 session time zone and appeared 8 hours ahead of rows written by the application (observed: seeded FAQ `created_at` 19:26 local vs application `updated_at` 12:06 UTC).
 
 The migration was applied to the already-populated development database (4 documents present at
 the time) before any data was reset; all existing rows were preserved and the new table was empty.

@@ -1,6 +1,6 @@
 # Test Plan and Genuine Test Results
 
-**Execution dates:** 18, 19, 21 and 22 December 2026 — **last full run: 22 December 2026** (after reading the official Mid-Term Change document: CR-5A instructor flow completed, CR-5B FAQ scoping corrected)
+**Execution dates:** 18, 19, 21 and 22 December 2026 — **last full run: 22 December 2026 (evening)**, re-run after the audit fixes (fresh `updatedAt` responses via `saveAndFlush`; UTC seed timestamps) on top of the official-document corrections (CR-5A instructor flow completed, CR-5B FAQ scoping corrected)
 **Environment:** Apple M1, macOS 27, Oracle JDK 27, Maven 3.10.3, MySQL 8.4.13 (Homebrew), Node 26.15.1, Chrome (headless via playwright-core 1.66.1).
 **Honesty rule:** every result below was actually executed; nothing is marked passed without an observed run.
 
@@ -92,6 +92,16 @@ BUILD SUCCESS
 > `FaqIntegrationTest.activeFaqsCanBeScopedToACourse`, `SearchAndHistoryIntegrationTest` course-filter
 > expectations). All 124 earlier tests still pass.
 
+> **Re-run on 22 Dec 2026 (evening) after the audit fixes:** `Tests run: 134, Failures: 0, Errors: 0,
+> Skipped: 0`, `BUILD SUCCESS`. The fixes were `saveAndFlush()` in six update services (so update
+> responses carry the new `updatedAt`) and `SET time_zone = '+00:00';` in `database/init.sql` and
+> `reset-test-data.sql` (so SQL-seeded rows are UTC). Regression assertions were added inside four
+> existing test files — `FeedbackIntegrationTest` (re-rated entry: `updatedAt` after the first rating,
+> `createdAt` unchanged), `FaqIntegrationTest` (PUT `updatedAt` after before, `createdAt` unchanged;
+> seeded FAQ 1 `createdAt` not in the future), `DocumentIntegrationTest` (update response `updatedAt`
+> after before) and `AdminManagementIntegrationTest` (category/course/user update `updatedAt` newer) —
+> so the test count stayed **134** (no new test methods).
+
 ### Defects found by these tests during development (all fixed before the final run)
 
 1. `FaqMatcherTest.faqOfAnotherCourseIsExcludedByCourseFilter` — single-term query "What is a deadlock?" did not match an FAQ whose question had three content words (recall 1/3 < 0.5). **Fix:** single-term rule requires recall ≥ 1/3; when several rules apply the highest score is kept.
@@ -99,6 +109,8 @@ BUILD SUCCESS
 3. `DocumentIntegrationTest.deletingADocumentRemovesItsChunks…` and history tests failed with `TransientPropertyValueException`. **Root cause:** bulk chunk delete left managed chunk entities pointing at the deleted document in the persistence context. **Fix:** `@Modifying(flushAutomatically = true, clearAutomatically = true)` + delete chunks before reloading the document; `deleteById` after the bulk delete.
 4. Wrong expectations in AI-written tests (word count 12 vs 13; DOCX heading includes its number "1. Software Testing Fundamentals"; prefix "normaliz" matches both "normalization" and "normalized"; ranker cannot return more results than candidates). **Fix:** expectations corrected after inspecting actual output — the production code was right.
 5. Wrong expectations in the first version of `LowSatisfactionIntegrationTest` (22 Dec): the course-1 test question "What is database normalization?" already exists as seeded FAQ 1 so `faqExists` was legitimately `true`; the move-duplicate test created a course-2 FAQ with a different question; and "explain" turned out to be one of `QueryAnalyzer`'s stopwords so the normalised query was "bcnf example". **Fix:** test data/expectations corrected by inspecting the real API output — the production code was right. The E2E script also needed a selector fix (Element Plus puts `data-testid` on the inner input) and a short settle wait before screenshots; the checks themselves were not weakened.
+6. **Update responses returned a stale `updatedAt` (22 Dec evening, found by the live audit, not by the tests).** `PUT /api/history/{id}/feedback` and the FAQ/document/user/course/category update endpoints mapped the response DTO before Hibernate flushed the change, so the response carried the old `updatedAt` while the database row already had the new one (observed: response `12:06:03Z` vs DB `12:06:05Z`). **Fix:** `saveAndFlush()` in `HistoryService.submitFeedback`, `FaqService.update`, `DocumentService.update`, `UserService.update`, `CourseService.update` and `CourseCategoryService.update`. **Proof:** MAN-28, MAN-29; assertions added inside the four integration tests listed above.
+7. **Mixed time zones in SQL-seeded timestamps (22 Dec evening, found by the live audit).** Rows inserted by `database/init.sql` and `reset-test-data.sql` via `DEFAULT CURRENT_TIMESTAMP` were written in the MySQL session time zone (local +08) while Hibernate writes UTC (`hibernate.jdbc.time_zone=UTC`), so seeded rows appeared 8 hours ahead of application rows. **Fix:** `SET time_zone = '+00:00';` at the top of both scripts. **Proof:** MAN-27 (seeded FAQ 1 `createdAt` ≈ UTC now − 21 s); assertion in `FaqIntegrationTest`.
 
 ---
 
@@ -124,6 +136,10 @@ and a restarted backend. On 22 Dec it was executed twice: the first attempt stop
 selector (Element Plus forwards `data-testid` to the inner input) and its screenshots exposed a
 mid-animation dialog; the script was fixed (selector + short settle waits) and the run repeated
 successfully — no check was removed or weakened.
+
+**Re-run on 22 Dec 2026 (evening), after the audit fixes and on a freshly reset database:**
+**28/28 passed**, 0 console errors. Screenshots 03, 04, 06, 07, 08, 10, 11, 13 and 14 were refreshed
+(commit `8be5640`) so the corrected timestamps/time zones are visible in the evidence.
 
 | # | Check | Result | Evidence |
 |---|-------|--------|----------|
@@ -171,10 +187,12 @@ matched and recalled.
 ## 5. Manual API Edge-Case Checks (curl against the running async backend)
 
 All executed on 18 Dec 2026 between 09:21 and 09:24 (before the final database reset); outputs were observed directly.
-The MAN checks were recorded against the 8-table schema of 18 Dec. After CR-5A added the 9th table on
-21 Dec, the schema check (MAN-26) was re-verified with `information_schema`; the other scenarios are
-covered by the automated suites and the 28-check E2E run on the 9-table schema (no manual curl
-re-run of MAN-01…25 is claimed for 21/22 Dec).
+The MAN checks MAN-01…MAN-26 were recorded against the 8-table schema of 18 Dec. After CR-5A added
+the 9th table on 21 Dec, the schema check (MAN-26) was re-verified with `information_schema`; the
+other earlier scenarios are covered by the automated suites and the 28-check E2E run on the 9-table
+schema (no manual curl re-run of MAN-01…25 is claimed for 21/22 Dec). **New checks MAN-27…MAN-35
+were executed live on 22 Dec 2026 (evening) against the rebuilt backend and a freshly initialised
+9-table database, after the audit fixes.**
 
 | ID | Requirement / case | Request | Expected | Actual | Status |
 |----|--------------------|---------|----------|--------|--------|
@@ -204,6 +222,15 @@ re-run of MAN-01…25 is claimed for 21/22 Dec).
 | MAN-24 | History detail | GET /api/history/1 | FAQ snapshot + 5 passages with highlights | topFaq present, passages with page + highlight counts | PASS |
 | MAN-25 | DB least privilege | `mysql -u course_app … CREATE TABLE` | denied | `ERROR 1142 (42000): CREATE command denied` | PASS |
 | MAN-26 | Schema & indexes | `SHOW TABLES`, `SHOW INDEX FROM knowledge_chunks` | tables + FULLTEXT on (content, section_title) | 8 tables on 18 Dec (FULLTEXT `ft_chunks_content` on content + section_title); **re-checked 21 Dec after CR-5A: 9 tables, 16 foreign keys, `answer_feedback` present** | PASS |
+| MAN-27 | UTC seed timestamps (22 Dec audit) | fresh `init.sql`; `GET /api/faqs` as instructor | seeded `createdAt` in UTC ≈ now | FAQ 1 `createdAt=2026-12-22T12:08:15.815689Z`, 20.8 s before UTC now (before the fix: +8 h) | PASS |
+| MAN-28 | Feedback re-rate timestamps | `PUT /api/history/{id}/feedback` helpful, then not helpful 1.1 s later | response `updatedAt` increases, `createdAt` fixed | first `updatedAt=2026-12-22T12:08:36.692051Z`; second `12:08:37.843587Z`; `createdAt` unchanged | PASS |
+| MAN-29 | FAQ update timestamp | `PUT /api/faqs/{id}` as owning instructor | 200 with new `updatedAt`, `createdAt` unchanged | before `updatedAt=2026-12-22T12:08:15.815689Z` → response `2026-12-22T12:08:39.082004Z`, `createdAt` unchanged | PASS |
+| MAN-30 | Strict FAQ scoping | `GET /api/faqs?courseId=1`, `?courseId=3`, unfiltered; search "How do I search the course materials?" unfiltered vs `courseId:1` | CS301 → FAQs 1,2; CS305 → FAQ 4; unfiltered all; general FAQ 5 excluded under a filter | ids [1,2] / [4] / [1,2,3,4,5]; unfiltered `faqMatches=[5]`, with `courseId:1` `faqMatches=[]` (`NO_RESULTS`) | PASS |
+| MAN-31 | Unknown course filter | `/api/faqs`, `/api/history`, `/api/instructor/low-satisfaction` with `courseId=999999` | 400 `INVALID_COURSE_FILTER` | all three returned 400 `INVALID_COURSE_FILTER` | PASS |
+| MAN-32 | Low-Satisfaction access + Convert to FAQ | student2 rates "What is the capital of France?" (CS305) Not helpful "No material about France"; instructor2 GET low-satisfaction; instructor1; student1; admin; convert; duplicate; search course 3 & course 1 | own-course only; 403 cross-course/student; admin sees all incl. All-courses; 201 FAQ; duplicate 409; recalled only in CS305 | instructor2: 1 item CS305 notHelpful 1, comment "No material about France", keywords "capital, france", `faqExists=false`; instructor1: 0; instructor1 `?courseId=3` → 403; student1 → 403; admin: 2 items (CS305 item + All-courses "What is database normalization?"); POST `/api/faqs` → 201 id=100 course 3; list `faqExists=true faqId=100 faqActive=true`; duplicate `"  what is the CAPITAL of france "` → 409 "An FAQ with this question already exists for this course (FAQ #100)"; search course 3 → `FAQ_ONLY` [100]; course 1 → `faqMatches=[]` | PASS |
+| MAN-33 | Feedback ownership & validation | other student PUT; missing `helpful`; 501-char comment | 403; 400 field errors | 403 `FORBIDDEN`; 400 `fieldErrors.helpful="Please choose helpful or not helpful"`; 400 `fieldErrors.comment="Comment must be at most 500 characters"` | PASS |
+| MAN-34 | Upload → process → retrieve (scoped vs unfiltered) | instructor1 uploads CS301 PDF; poll; search "deadlock" with `courseId:1` and unfiltered | READY with chunks; scoped → CS301 only; unfiltered adds CS301 FAQ 4 | 201 `UPLOADED` → `READY` 7 chunks 6451 chars; `chunks totalElements=7`; scoped → `PASSAGES_ONLY`, `faqMatches=[]`, 2 passages both "CS301 Lecture Notes - Database Systems" p.3; unfiltered → `FAQ_AND_PASSAGES`, `faqMatches=[4]`, 2 CS301 passages | PASS |
+| MAN-35 | Regression & schema after fixes | `mvn test`; `npm test`; `npm run build`; fresh-DB E2E; `information_schema` | all pass; 9 tables / 16 FKs; UTC seed | backend 134/0 failures; Vitest 15 passed; build OK; E2E 28/28, 0 console errors; dev tables 9, FKs 16; test-db seeded FAQ `created_at=2026-12-22 12:07:52` vs UTC now `12:11:07` | PASS |
 
 **SQL experiments (verification of retrieval assumptions):**
 * NL vs BOOLEAN mode, stopword handling, prefix wildcard `normaliz*`, no stemming, 2-char terms ignored.
@@ -239,7 +266,8 @@ re-run of MAN-01…25 is claimed for 21/22 Dec).
 | Query history isolation | IT `queryHistoryIsPrivateToItsOwner` | PASS |
 | Database consistency | IT deletion keeps snapshot; MAN-20 SQL check; Hibernate `validate`; FK constraints | PASS |
 | Document deletion and updating | IT `deletingADocumentRemovesItsChunks…`, `ownerCanUpdateMetadataAndMove…` | PASS |
-| Regression testing | Full suite (**134 tests since 22 Dec**, including the verified CR-5A/CR-5B) re-run after every fix; E2E re-run after fixes | PASS |
+| Regression testing | Full suite (**134 tests since 22 Dec**, including the verified CR-5A/CR-5B) re-run after every fix; E2E re-run after fixes — re-run on 22 Dec evening after the audit fixes: 134 backend, 15 Vitest, 28/28 E2E | PASS |
+| Timestamp accuracy (22 Dec audit) | IT assertions in `FeedbackIntegrationTest`, `FaqIntegrationTest`, `DocumentIntegrationTest`, `AdminManagementIntegrationTest` (fresh `updatedAt`, UTC seed not in the future); MAN-27…MAN-29 | PASS |
 
 ---
 
@@ -248,8 +276,8 @@ re-run of MAN-01…25 is claimed for 21/22 Dec).
 * A real > 20 MB upload through HTTP was **not executed**; the limit is covered by `FileValidatorTest.rejectsFilesAboveTheConfiguredSizeLimit` (lowered threshold) and Spring multipart configuration (`max-file-size: 20MB`). The 413 handler path is therefore verified at unit level and by configuration review, not by a live 21 MB request.
 * E2E was executed with headless Google Chrome only (no Firefox/Safari run).
 * No load/performance testing beyond observed 3–84 ms search times on the sample corpus.
-* Peer testing (Day 8) has **not** happened yet — it requires the student and a classmate to hold the session and file 3–5 real GitHub Issues with screenshots; nothing is claimed until that is done (scheduled 22 Dec 2026).
-* The Day 6 change requests: CR-5A/CR-5B were first implemented on 21 Dec 2026; on 22 Dec the official Mid-Term Change document was read verbatim, the missing instructor Low-Satisfaction → Convert-to-FAQ flow was added and CR-5B FAQ scoping was corrected to strict. No separate manual curl list was recorded for them beyond the automated tests, the E2E run and the direct SQL inspection described above.
+* Peer testing (Day 8) has **not** happened yet — it requires the student and a classmate to hold the session and file 3–5 real GitHub Issues with screenshots; nothing is claimed until that is done. It was **not** performed on 22 Dec; the student rescheduled the practical session to **Thursday 24 December 2026** (conflict with the earlier personal deadline of Wed 23 Dec evening is flagged in `development-plan.md` §3a).
+* The Day 6 change requests: CR-5A/CR-5B were first implemented on 21 Dec 2026; on 22 Dec the official Mid-Term Change document was read verbatim, the missing instructor Low-Satisfaction → Convert-to-FAQ flow was added and CR-5B FAQ scoping was corrected to strict. They are covered by the automated tests, the E2E run, the direct SQL inspection and the live manual checks MAN-30/MAN-31/MAN-33 (strict scoping, unknown course, feedback validation) and MAN-32 (Low-Satisfaction access + Convert to FAQ) executed on 22 Dec evening.
 * Low-Satisfaction Questions are grouped by normalised query text (paraphrases appear separately); questions asked with "All courses" are visible to administrators only; the FAQ answer is written by the instructor in the prefilled form (nothing is auto-generated); there is no separate category-level filter parameter (the course dropdown groups courses by category; the SQL condition is `course_id`, per the official acceptance point).
 * Answer-feedback comments are stored and displayed as plain text with a 500-character limit; there is no automated moderation or spam protection.
 * Mobile/responsive layout was not manually tested on physical devices.

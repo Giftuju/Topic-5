@@ -5,12 +5,12 @@
 **Student:** Gift Ujunwa (GitHub: Giftuju; email: giftujunwa16@gmail.com)
 **Course:** 10-Day Intensive Individual Software Project Training
 **Repository:** https://github.com/Giftuju/Topic-5 (local branch `main`)
-**Report material prepared:** 21 December 2026 · **updated 22 December 2026** after reading the official Mid-Term Change document verbatim · **Final deadline:** Wednesday 23 December 2026
+**Report material prepared:** 21 December 2026 · **updated 22 December 2026** after reading the official Mid-Term Change document verbatim and after the **evening quality audit** · **Student's earlier personal deadline:** Wednesday 23 December 2026 · **Revised personal schedule (22 Dec):** Wed 23 Dec = final development day · Thu 24 Dec = practical peer testing + defence preparation · Fri 25 Dec = individual defence
 
 > **How to use this document.** It is the single source for compiling the final written report and
 > the final completion report. Every number and claim below was produced by real command runs or
 > documented in the referenced files; nothing is invented. Sections that can only be completed by
-> activities still pending (peer testing on 22–23 December) are marked clearly as **PENDING**.
+> activities still pending (peer testing moved to Thursday 24 December 2026) are marked clearly as **PENDING**.
 
 ---
 
@@ -37,7 +37,7 @@ reviewed form with duplicate protection; administrators see anonymous feedback s
 course's document passages and FAQs are recalled, general FAQs excluded under a filter; history
 filter by course; a student "Course FAQs" page). The project is verified by 134 backend tests
 (77 unit, 57 integration against real MySQL), 15 frontend tests, 28 real-browser end-to-end checks
-with 14 screenshots, and 26 recorded manual API edge-case checks.
+with 14 screenshots, and 35 recorded manual API edge-case checks (MAN-01…26 on 18 Dec; MAN-27…35 on 22 Dec after the audit fixes).
 
 **Keywords:** knowledge retrieval; full-text search; question answering; MySQL FULLTEXT; Spring
 Boot; Vue 3; JWT (JSON Web Token); RBAC (Role-Based Access Control); document processing; change
@@ -262,7 +262,7 @@ foreign-key count became 16, and the 4 previously uploaded documents were still 
 
 ## 6. Testing and Verification
 
-**Last full runs: 22 December 2026.**
+**Last full runs: 22 December 2026 (evening re-run after the audit fixes: backend 134, frontend 15, browser E2E 28/28, 0 failures, 0 console errors).**
 
 | Suite | Command | Result |
 |-------|---------|--------|
@@ -272,7 +272,7 @@ foreign-key count became 16, and the 4 previously uploaded documents were still 
 | Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **15 tests, 0 failures** (4 files) |
 | Production build | `cd frontend && npm run build` | success |
 | Browser end-to-end (real Chrome via playwright-core) | `cd frontend && npm run test:e2e` | **28 checks passed**, 14 screenshots |
-| Manual API edge cases (curl + mysql CLI, 18 Dec) | see `docs/03-testing/test-plan-and-results.md` | MAN-01…MAN-26 executed and recorded |
+| Manual API edge cases (curl + mysql CLI) | see `docs/03-testing/test-plan-and-results.md` | MAN-01…MAN-26 executed and recorded (18 Dec); **MAN-27…MAN-35 executed 22 Dec after the audit fixes** (UTC seed, fresh `updatedAt` responses, strict scoping, unknown-course 400, Low-Satisfaction access + Convert, feedback validation, upload/search, regression) |
 
 Integration test classes: `AuthSecurityIntegrationTest` (12), `DocumentIntegrationTest` (9),
 `SearchAndHistoryIntegrationTest` (13), `FaqIntegrationTest` (8),
@@ -306,21 +306,32 @@ on 22 Dec** (missing instructor flow; general-FAQ leakage) and wrong expectation
 | Tests | `FeedbackIntegrationTest` (4), **`LowSatisfactionIntegrationTest` (5)**, **`FaqQuestionNormalizerTest` (4)**, **`faqPrefill.spec.js` (3)**; **11 E2E checks**; SHOT 05, 06, 10, **11–14** | `SearchAndHistoryIntegrationTest` (incl. **`courseFilterDoesNotRecallGeneralFaqs`**), `FaqIntegrationTest` (strict expectations), `FaqMatcherTest` (strict), `LowSatisfactionIntegrationTest` scope assertion; **5 E2E checks**; SHOT 09, 14 |
 | Commits (21 Dec) | `3f0c568` (db) · `4da83e1` (backend) · `56d7398` (tests) · `0005714` (frontend) · `13a9533` (e2e) · docs commits | `4da83e1` · `55c483c` (fix) · `56d7398` · `0005714` · `13a9533` · docs commits |
 | Commits (22 Dec — official verification) | `11816aa` (backend incl. strict CR-5B) · `be7f35a` (backend tests) · `bbe5571` (frontend) · `556295c` (e2e) · docs commits | `11816aa` · `be7f35a` · `bbe5571` · `556295c` · docs commits |
-| Regression | All earlier tests unchanged and passing; full E2E 28/28 on a fresh DB (run twice on 22 Dec) | Same |
+| Regression | All earlier tests unchanged and passing; full E2E 28/28 on a fresh DB (run three times on 22 Dec, incl. after the evening audit fixes); 22 Dec audit added regression assertions to 4 existing test files (count still 134) for fresh `updatedAt` responses and UTC seed timestamps | Same |
+| Audit fixes (22 Dec evening) | `saveAndFlush()` in six update services so responses carry the new `updatedAt` (`40fa7e6`); `SET time_zone = '+00:00'` in `database/init.sql` and `reset-test-data.sql` so seeded timestamps are UTC (`40fa7e6`); screenshots refreshed (`8be5640`) | Same |
 
 ---
 
 ## 8. Peer Testing (Day 8) — GENUINE EVIDENCE STATUS
 
-**Status as of 22 December 2026 (report update): PENDING — requires the student and a classmate.**
-Nothing is claimed until the session actually happens.
+**Status as of Tuesday 22 December 2026 (evening): PENDING — requires the student and a classmate.**
+The practical peer-testing session was **NOT performed on 22 December** and nothing about it is
+claimed, simulated or fabricated.
 
 * Plan and templates: `docs/05-peer-testing/00-peer-testing-plan.md` and `01-issue-report-template.md`.
-* Scheduled: **Tuesday 22 December 2026** — test the classmate's system using the plan, file 3–5
-  reproducible GitHub Issues with screenshots on their repository, and receive issues on CourseQ.
-* **Wednesday 23 December 2026** — fix issues received on CourseQ with regression tests, commit
-  and close them; record the received issues and the filed issue links/screenshots in
-  `docs/05-peer-testing/`.
+* **Rescheduled by the student to Thursday 24 December 2026** (official milestone label remains
+  **Day 8** of the course guidelines; the guidelines contain day numbers only, no calendar dates).
+  On that day: test the classmate's system using the plan, file 3–5 reproducible GitHub Issues
+  with screenshots on their repository, and receive issues on CourseQ.
+* **Fixes after the real session** (Day 9 content): fix issues received on CourseQ with regression
+  tests, commit with `fix(scope): … (closes #N)`, record the received issues and the filed issue
+  links/screenshots in `docs/05-peer-testing/`. Extra genuine commits are allowed for peer fixes
+  and the peer-testing report.
+* **Conflict flag:** the student's earlier personal completion deadline was Wednesday 23 December
+  2026 (evening). Because the practical session is now on Thursday 24 December, peer-testing
+  evidence and any fixes caused by it fall after that personal deadline. Wednesday 23 December is
+  the **final development day** for everything not dependent on the peer session. This conflict
+  is a personal scheduling matter, not a change to the instructor's documents, and is recorded in
+  `docs/00-project-management/development-plan.md` §3a.
 * This section will be updated with the real issue numbers, titles, screenshots and fix commits
   after the session. If the session cannot take place, the final report will state that plainly
   rather than invent evidence.
@@ -332,20 +343,21 @@ Nothing is claimed until the session actually happens.
 * **Honest timeline:** real work started on **18 December 2026** (before that only the two
   instructor documents existed). Day 2 design and Day 5 MVP artefacts were therefore produced
   late; this is recorded in `docs/00-project-management/development-plan.md` and `daily-log.md`.
-* **Real work days and commits (42 commits in total):**
+* **Real work days and commits (47 commits in total):**
 
 | Date | Commits | Content |
 |------|--------:|---------|
 | 18 Dec 2026 | 17 (15 logical + merge) | Repository, docs, samples, database, backend modules, tests, frontend, test report, understanding package; first push |
 | 19 Dec 2026 | 7 | Daily log, change-request template, peer-testing kit; four code-quality fixes (`HighlightService` order, security auto-config, repository cleanup, env-configurable search limits) |
 | 21 Dec 2026 | 12 | Five extra edge-case tests; 17-slide deck; CR-5A + CR-5B first implementation (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates (deck extended to 19 slides); GitHub sync record |
-| 22 Dec 2026 | 6 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates |
-| 23 Dec 2026 | *to be added* | Genuine peer-testing fixes with regression tests, final regression, final archive and report |
+| 22 Dec 2026 | 11 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates. **Evening audit:** `saveAndFlush` fresh `updatedAt` responses + UTC seed timestamps with regression assertions (`40fa7e6`), refreshed screenshots (`8be5640`), `AGENTS.md`, manual checks MAN-27…MAN-35, revised schedule docs |
+| 23 Dec 2026 | *to be added* | **Final development day:** remaining mandatory work and comprehensive verification not dependent on the peer session; final report and supporting documents (peer sections kept pending); slides and live-demo preparation; final archive; no peer-testing claim |
+| 24 Dec 2026 | *to be added* | Genuine peer-testing session with a classmate (Day 8 content), real GitHub Issues, fixes with regression tests if needed (Day 9 content), peer-testing report from actual evidence, defence rehearsal |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
   https://github.com/Giftuju/Topic-5 — pushed and confirmed in sync with `origin/main` after each
-  work session (21 Dec: `8dc5bd7`, 35 commits; 22 Dec: after the official-document corrections
-  and documentation updates).
+  work session (21 Dec: `8dc5bd7`, 35 commits; 22 Dec: after the official-document corrections,
+  the evening audit fixes and the documentation updates — 47 commits).
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
@@ -356,7 +368,10 @@ Nothing is claimed until the session actually happens.
 ## 10. Honest Limitations and Unverified Items
 
 1. **Peer testing** (Day 8) had not been performed by the time of this 22 December update; it
-   depends on a classmate and is scheduled for 22 December (fixes 23 December).
+   depends on a classmate and was **rescheduled on 22 December to Thursday 24 December 2026**
+   (fixes after the session; official milestone label remains Day 8). This falls after the
+   student's earlier personal deadline of Wednesday 23 December evening — flagged in
+   `development-plan.md` §3a.
 2. **Change requests:** the official Mid-Term Change document was read verbatim on 22 December
    and both CRs were corrected and verified clause-by-clause (CR records §8). The English CR-5B
    wording mentions "a specific course or document category"; the Chinese text and the acceptance
@@ -376,16 +391,23 @@ Nothing is claimed until the session actually happens.
    page (strict), the history filter (matches the course filter recorded at question time;
    "All courses" entries are never attributed to a course) and the Low-Satisfaction list; it is
    single-select.
-8. **Manual API checks (MAN-01…26)** were executed on 18 December against the 8-table schema;
-   after CR-5A the schema was re-checked (9 tables, 16 FKs) and all behaviour is covered by the
-   134 automated tests and the 28-check E2E on the 9-table schema, but MAN-01…25 were not re-run
-   by curl.
+8. **Manual API checks:** MAN-01…MAN-26 were executed on 18 December against the 8-table schema;
+   the schema was re-checked after CR-5A (9 tables, 16 FKs) and MAN-27…MAN-35 were executed on
+   22 December evening against the rebuilt backend and fresh 9-table database (UTC seed, fresh
+   `updatedAt` responses, strict FAQ scoping, unknown-course 400, Low-Satisfaction access +
+   Convert, feedback validation, upload/search, regression). MAN-01…25 were not re-run by curl on
+   21/22 Dec; they are covered by the 134 automated tests and the 28-check E2E.
 9. **A > 20 MB upload over HTTP** was not executed live; the limit is covered by a unit test
    with a lowered threshold and by configuration.
 10. **E2E** was run on headless Google Chrome only; no load/performance testing beyond observed
     3–84 ms searches; no mobile-device testing.
-11. **Milestones:** official Day 2/Day 5/Day 6 dates were not met in real time; the work was
-    completed on 18–23 December with honest timestamps.
+11. **Milestones:** official Day 2/Day 5/Day 6 dates were not met in real time (the instructor
+    documents give day numbers only, no calendar dates); Day 8 peer testing is planned for
+    Thursday 24 December, Day 10 defence for Friday 25 December; timestamps are honest.
+12. **Audit fixes (22 December evening):** two defects were found and fixed — update responses
+    carried a stale `updatedAt` (`saveAndFlush` in six services) and SQL-seeded rows used local
+    +08 time while Hibernate writes UTC (`SET time_zone = '+00:00'` in both scripts). Regression
+    assertions were added to existing tests (count unchanged at 134).
 
 ## 11. Future Work
 
@@ -403,10 +425,13 @@ implementation. The official mid-term changes were implemented across the databa
 migration for existing data), backend, frontend, tests and documentation, and — after reading the
 instructor's Mid-Term Change document verbatim on 22 December — the CR-5A instructor
 Low-Satisfaction/Convert-to-FAQ flow was completed and CR-5B course scoping was tightened to recall
-only the selected course's passages and FAQs. The project's evidence — 134 backend tests,
-15 frontend tests, 28 browser checks, 14 screenshots, 26 manual checks, recorded defects and
-honest limitations — is real and reproducible. The remaining obligations are the genuine
-peer-testing session (22–23 December), the final archive and the student's own defence preparation.
+only the selected course's passages and FAQs. A same-day evening audit fixed stale update-response
+`updatedAt` timestamps and mixed local/UTC seed timestamps with regression assertions. The
+project's evidence — 134 backend tests, 15 frontend tests, 28 browser checks, 14 screenshots,
+35 manual checks (MAN-01…26 on 18 Dec, MAN-27…35 on 22 Dec), recorded defects and honest
+limitations — is real and reproducible. The remaining obligations are the final development day
+(Wednesday 23 December), the genuine peer-testing session (Thursday 24 December) with any fixes
+it produces, the final archive and the student's own defence preparation for Friday 25 December.
 
 ---
 

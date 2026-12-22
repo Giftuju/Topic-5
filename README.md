@@ -62,6 +62,7 @@ optional LLM synthesis layer (see `docs/01-requirements/requirements-analysis.md
 ```
 course-qa/
 ├── README.md                     ← this file
+├── AGENTS.md                     ← working notes for AI assistants/developers: rules, verified status, schedule, commands, limitations
 ├── .env.example                  ← optional environment overrides
 ├── .gitignore
 ├── database/

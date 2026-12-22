@@ -7,8 +7,8 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 |------|---------|---------|
 | 2026-12-18 | Environment setup, database, full backend + frontend implementation, samples, tests, documentation, technical understanding package, first GitHub push | 15 logical commits + merge (`ce197e2`) |
 | 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
-| 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + docs commits |
 | 2026-12-21 | Morning: five missing edge-case integration tests → **118 backend tests**; 17-slide presentation deck and presenting guide; docs updated. Later: **instructor mid-term change requests CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering) implemented end-to-end** — new `answer_feedback` table (9 tables / 16 FKs) + migration, backend endpoints, frontend screens, new tests → **124 backend tests**, 12 Vitest tests, **21 browser E2E checks**, 10 screenshots; CR records, requirements, design, test report, defence package and 19-slide deck updated | `test(backend): …` + `docs(slides): …` + `docs: …` + `feat(db): add answer_feedback table…` (`3f0c568`) + `feat(backend): CR-5A … and CR-5B …` (`4da83e1`) + `test(backend): add FeedbackIntegrationTest…` (`56d7398`) + `fix(backend): reject unknown course filter…` (`55c483c`) + `feat(frontend): CR-5A … CR-5B …` (`0005714`) + `test(frontend): extend browser E2E to 21 checks…` (`13a9533`) + docs commits |
+| 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated. Evening: created `AGENTS.md`; quality audit found and fixed 2 defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; live manual checks MAN-27…MAN-35; full regression re-run (134/15/28); screenshots refreshed. **Peer testing was NOT performed** — practical session moved to **Thu 24 Dec**; Wed 23 Dec = final development day; Fri 25 Dec = defence | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + `fix(backend): return fresh updatedAt from update responses and seed UTC timestamps` (`40fa7e6`) + `test(frontend): refresh E2E screenshots after timestamp and timezone fixes` (`8be5640`) + docs commits (11 commits on 22 Dec) |
 
 ---
 
@@ -256,15 +256,86 @@ CR-5B FAQ scope needed checking. The document was located (`~/Downloads/Mid-Term
 **Honest notes on 22 Dec:** (a) the 21 Dec implementation was based on the change-request titles
 only; this day's work corrects it against the official document — the earlier "general FAQs stay
 visible" rule was wrong for CR-5B and the CR-5A instructor flow was missing; (b) **genuine peer
-testing has still not happened** — it requires the student and a classmate to hold the session and
-file 3–5 real GitHub Issues with screenshots; it remains scheduled for today with fixes on 23 Dec;
-nothing is claimed until it is done; (c) no separate manual curl list was recorded for the new
-endpoints beyond the automated integration tests, the E2E run and the SQL inspection.
+testing has still not happened on 22 Dec** — it requires the student and a classmate to hold the
+session and file 3–5 real GitHub Issues with screenshots; in the evening the student **moved the
+practical session to Thursday 24 December 2026** (Wednesday 23 Dec is now the final development
+day, Friday 25 Dec the defence — this conflicts with the earlier personal completion deadline of
+Wednesday evening and is flagged in `development-plan.md` §3a); nothing about peer testing is
+claimed until it is done; (c) no separate manual curl list was recorded **in the early hours** for
+the new endpoints beyond the automated integration tests, the E2E run and the SQL inspection —
+this was remedied in the evening with live checks MAN-32 (Low-Satisfaction/Convert) and
+MAN-30/31/33 (strict scoping, validation, ownership).
 
-**Next planned real work:** Tue 22 Dec — genuine peer-testing session (student + classmate), file
-and receive issues; Wed 23 Dec — fix received issues with regression tests, final full regression
-(backend 134+, frontend, E2E), final report material, rebuild the archives, push, and produce the
-final completion report (10 items) by the evening.
+**Next planned real work:** Wed 23 Dec (**final development day**) — remaining mandatory checks and
+verification not dependent on the peer session, final report and supporting documents (peer
+sections kept honestly pending), slides and live-demo preparation, archives rebuilt, final planned
+commits and push, final completion report. Thu 24 Dec — genuine peer-testing session with the
+classmate, real GitHub Issues, fixes with regression tests if needed, peer-testing report from
+actual evidence, defence rehearsal. Fri 25 Dec — individual defence. No peer testing was performed
+or simulated on 22 Dec.
+
+### 22 Dec 2026 — evening: quality audit, bug fixes and schedule revision
+
+**Trigger.** The student asked for a full review of the project status against the working rules,
+instructor Guidelines, Topic 5 requirements, the official Mid-Term Change document, the plan and
+the Git history before making any further changes, and for today's real work to be verified,
+fixed, documented, committed and pushed. No `AGENTS.md` existed in the repository, so one was
+created to hold the rules, verified status, schedule, commands and limitations.
+
+**Audit findings (both confirmed with live HTTP requests against the running backend and MySQL):**
+
+1. **Stale `updatedAt` in update responses.** `PUT /api/history/{id}/feedback`, `PUT /api/faqs/{id}`,
+   document, user, course and category updates returned the DTO mapped *before* Hibernate flushed
+   the change, so the response carried the old `updatedAt` while the database row already had the
+   new one (observed: feedback response `updatedAt` 12:06:03 vs DB 12:06:05; FAQ response old vs
+   DB new). **Fix:** `saveAndFlush()` instead of `save()` in `HistoryService.submitFeedback`,
+   `FaqService.update`, `DocumentService.update`, `UserService.update`, `CourseService.update`,
+   `CourseCategoryService.update` — flush runs the `@PreUpdate` callback before the response is
+   mapped. **Proof:** second PUT 1.1 s later returns `updatedAt` later than the first, `createdAt`
+   unchanged (MAN-29; MAN-28).
+2. **Mixed time zones in SQL-seeded timestamps.** Rows inserted by `database/init.sql` and
+   `reset-test-data.sql` used `DEFAULT CURRENT_TIMESTAMP` in the MySQL session time zone (local
+   +08) while Hibernate writes UTC (`hibernate.jdbc.time_zone=UTC`), so a seeded FAQ showed
+   `created_at` 8 hours ahead of `updated_at` written by the application. **Fix:** `SET time_zone =
+   '+00:00';` at the top of both SQL scripts so seeded timestamps are UTC like every other row.
+   **Proof:** seeded FAQ 1 `createdAt=2026-12-22T12:08:15Z`, ≈ 21 s before UTC now (MAN-27).
+
+**Regression assertions added to existing tests (count unchanged at 134):** `FeedbackIntegrationTest`
+(updatedAt after re-rate > first, createdAt same), `FaqIntegrationTest` (PUT updatedAt > before,
+createdAt same; seeded FAQ createdAt not in the future), `DocumentIntegrationTest` (update
+response updatedAt after before), `AdminManagementIntegrationTest` (category/course/user update
+updatedAt newer). Backend `mvn test` → **134 tests, 0 failures, 0 errors, 0 skipped, BUILD
+SUCCESS**; no warnings in the startup log.
+
+**Live functional checks after rebuilding the backend on a fresh database (all PASS):** MAN-27 UTC
+seed; MAN-28 feedback update timestamps; MAN-29 FAQ update timestamp; MAN-30 strict FAQ scoping
+(`?courseId=1` → FAQs 1,2; `?courseId=3` → FAQ 4; unfiltered → 1–5; general FAQ 5 not recalled
+under a course filter); MAN-31 unknown course → 400 `INVALID_COURSE_FILTER` on faqs, history,
+low-satisfaction; MAN-32 Low-Satisfaction access matrix (instructor2 sees 1 CS305 item, instructor1
+0, cross-course 403, student 403, admin sees 2 incl. the All-courses item) and Convert to FAQ
+(POST 201 → FAQ #100; duplicate `"  what is the CAPITAL of france "` → 409 naming FAQ #100;
+recalled only with `courseId=3`); MAN-33 feedback ownership/validation (403, 400 field errors);
+MAN-34 upload CS301 PDF → READY 7 chunks 6451 chars; "deadlock" with `courseId=1` →
+`PASSAGES_ONLY` 2 CS301 passages, unfiltered → `FAQ_AND_PASSAGES` incl. FAQ 4; MAN-35 full
+regression.
+
+**Frontend and end-to-end:** `npm test` → **15 tests, 0 failures**; `npm run build` OK; fresh-DB
+Chrome E2E → **28/28 checks passed** with 0 console errors; screenshots 03, 04, 06, 07, 08, 10, 11,
+13, 14 refreshed to show the corrected timestamps (commit `8be5640`). Database: **9 tables, 16
+foreign keys**; seeded rows now UTC (verified in `course_qa_test` too).
+
+**Git:** `40fa7e6` — `fix(backend): return fresh updatedAt from update responses and seed UTC
+timestamps`; `8be5640` — `test(frontend): refresh E2E screenshots after timestamp and timezone
+fixes`; plus the documentation commits (daily log, AGENTS.md, plan, traceability, database design,
+test plan, peer-testing plan, AI log, final report, environment report, defence package, slides).
+Total after today: **47 commits**, 11 of them on 22 Dec; pushed and confirmed in sync.
+
+**Schedule revision (student decision, evening 22 Dec):** the practical peer-testing session is
+moved to **Thursday 24 December 2026**; **Wednesday 23 December** is the **final development day**;
+**Friday 25 December** is the **individual defence**. Official milestones keep their day-number
+labels (Day 8 peer testing, Day 9 fixes, Day 10 defence). The conflict with the student's earlier
+personal completion deadline of Wednesday 23 Dec evening is recorded in `development-plan.md` §3a
+and the final report. **No peer testing was performed, simulated or fabricated on 22 Dec.**
 
 ---
 
