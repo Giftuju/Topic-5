@@ -53,12 +53,13 @@ project. Keep this file growing as new terms are met.
 
 * **FAQ (Frequently Asked Questions)** — standard question/answer pairs. *CourseQ:* `faqs` table + `FaqMatcher` prioritisation.
 * **FK (Foreign Key)** — a column referencing the primary key of another table to enforce a valid relationship. *CourseQ:* e.g. `courses.instructor_id → users.id`.
+* **Flush (`saveAndFlush`)** — telling the persistence framework (Hibernate/Spring Data JPA) to write pending changes to the database immediately, instead of waiting until the transaction ends. *CourseQ:* update services call `saveAndFlush` so the `@PreUpdate` callback sets the new `updatedAt` **before** the response is mapped (audit fix, 22 Dec 2026).
 * **FULLTEXT index (MySQL)** — a special index that maps every word to the rows containing it (an inverted index) so text can be searched quickly with `MATCH … AGAINST`. *CourseQ:* `ft_chunks_content (content, section_title)`.
 * **F1 score** — harmonic mean of precision and recall; balances "how many of the student's words the FAQ covers" and "how much of the FAQ the student asked". *CourseQ:* `FaqMatcher`.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **42 commits** across 18, 19, 21 and 22 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **47 commits** across 18, 19, 21 and 22 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H
@@ -159,6 +160,7 @@ project. Keep this file growing as new terms are met.
 ## U
 
 * **UI / UX (User Interface / User Experience)** — what the user sees and how smoothly they can use it. *CourseQ:* Element Plus layout, loading/empty/error states.
+* **UTC (Coordinated Universal Time)** — the world-wide reference clock; CourseQ stores every timestamp in UTC (`hibernate.jdbc.time_zone=UTC`, and `SET time_zone = '+00:00';` in the SQL scripts since the 22 Dec 2026 audit fix) so server and database rows agree.
 * **Upsert (update or insert)** — saving data so that an existing row is updated and a missing row is inserted, without creating duplicates. *CourseQ:* `HistoryService.submitFeedback` looks up the `answer_feedback` row for the history entry: if none exists it creates one, otherwise it updates `helpful` and `comment` on the same row.
 * **UUID (Universally Unique Identifier)** — random 128-bit identifier such as `550e8400-e29b-41d4-a716-446655440000`. *CourseQ:* stored file names.
 * **UTF-8** — Unicode text encoding; CourseQ decodes text files strictly and rejects invalid bytes.

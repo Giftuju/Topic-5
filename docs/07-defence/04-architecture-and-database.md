@@ -110,6 +110,9 @@ never returned as JSON; transactions end in the service layer (`spring.jpa.open-
 Database `course_qa`: MySQL 8.4, engine **InnoDB**, charset **utf8mb4**, collation
 **utf8mb4_0900_ai_ci** (case-insensitive). Source of truth: `database/init.sql`.
 Timestamps are `DATETIME(6)` set by JPA lifecycle callbacks in UTC (`hibernate.jdbc.time_zone=UTC`).
+The SQL scripts (`database/init.sql`, `reset-test-data.sql`) begin with `SET time_zone = '+00:00';`
+(audit fix, 22 Dec 2026) so rows inserted by SQL defaults are also UTC; before that fix seeded rows
+used the local +08 session time zone.
 
 ### 2.1 `users`
 
@@ -504,3 +507,4 @@ erDiagram
 | 21 Dec 2026 | **CR-5A:** + `answer_feedback` (9 tables, 16 foreign keys) | `database/migrations/CR-5A_answer_feedback.sql` applied to the populated dev database (4 documents preserved), then `init.sql` / `init-test.sql` updated |
 | 21 Dec 2026 | **CR-5B:** no schema change | Existing `query_history.course_id` / `faqs.course_id` columns reused |
 | 22 Dec 2026 | **CR-5A instructor flow + CR-5B strict FAQ scope:** no schema change | Aggregation over existing tables; strict FAQ scope in `FaqMatcher`/`FaqService`; duplicate rule in `FaqService` (`FaqQuestionNormalizer`) |
+| 22 Dec 2026 (evening) | **Audit fix:** no table change; seed timestamps made UTC | `SET time_zone = '+00:00';` added to `database/init.sql` and `backend/src/test/resources/db/reset-test-data.sql`; six update services use `saveAndFlush()` so responses carry the new `updatedAt` |

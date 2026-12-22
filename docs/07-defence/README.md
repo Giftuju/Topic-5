@@ -3,18 +3,23 @@
 **Purpose:** everything the student (and any tutor or reviewer) needs in order to understand the
 **actual** CourseQ codebase, present progress to the instructor, and answer technical questions
 honestly. Every file, class, constant, SQL statement and test result mentioned in this package
-exists in this repository and was executed on 18, 19 and 21 December 2026. The package was first
-prepared on 18 December and **updated on 21 December 2026** after implementing the mid-term change
-requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**.
+exists in this repository and was executed on 18, 19, 21 and 22 December 2026. The package was first
+prepared on 18 December, **updated on 21 December 2026** after implementing the mid-term change
+requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**, and **updated again on
+22 December 2026 (evening)** after the official-document verification, the quality-audit fixes
+(fresh `updatedAt` responses, UTC seed timestamps) and the schedule revision.
 
 > **Honest status reminder:** implementation started on 18 December 2026. The system is complete
 > and verified (mandatory Topic 5 features + CR-5A + CR-5B), but the official Day 2 / Day 5
 > milestones were not met on time, and Day 8 peer testing with a classmate is scheduled for
-> 22 December — it is not claimed until it actually happens. The **official Mid-Term Change
-> document was read verbatim on 22 December 2026**; the CR-5A instructor flow was completed and
-> CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history: 42 commits across
-> 18, 19, 21 and 22 Dec 2026 (author Giftuju), remote https://github.com/Giftuju/Topic-5. See
-> `01-project-overview-and-status.md`.
+> **Thursday 24 December 2026** (moved from 22 December; it was **not** performed on 22 December) —
+> it is not claimed until it actually happens. Wednesday 23 December is the final development day
+> and the individual defence is Friday 25 December; the conflict with the earlier personal deadline
+> of Wed 23 Dec evening is flagged in `../00-project-management/development-plan.md` §3a. The
+> **official Mid-Term Change document was read verbatim on 22 December 2026**; the CR-5A instructor
+> flow was completed and CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history:
+> **47 commits** across 18, 19, 21 and 22 Dec 2026 (author Giftuju), remote
+> https://github.com/Giftuju/Topic-5. See `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package
 
@@ -47,7 +52,7 @@ requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**
 | API specification (all endpoints, request/response JSON) | `../02-design/api-specification.md` |
 | Workflow and state diagrams | `../02-design/workflows.md` |
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
-| Test plan, 134 backend + 15 frontend + 28 E2E + 26 manual results | `../03-testing/test-plan-and-results.md` |
+| Test plan, 134 backend + 15 frontend + 28 E2E + 35 manual results (26 on 18 Dec + 9 on 22 Dec) | `../03-testing/test-plan-and-results.md` |
 | Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering — both with verbatim official text and verification tables §8) | `../04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
 | Presentation slides (19 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |

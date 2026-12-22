@@ -1,7 +1,7 @@
 # 13. Actual Problems Encountered During Implementation and How They Were Resolved
 
 Every problem below was really observed in command output, logs, tests or the browser on
-18, 19, 21 and 22 December 2026 (problems 14–16 were added on 19 and 21 December; problems 17–18 on 22 December). Format:
+18, 19, 21 and 22 December 2026 (problems 14–16 were added on 19 and 21 December; problems 17–18 on 22 December; problems 19–20 on 22 December evening, from the quality audit). Format:
 **Symptom → Cause → Fix → Proof**.
 
 ---
@@ -115,6 +115,20 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Symptom:** the first run of `LowSatisfactionIntegrationTest` failed twice: (1) the course-1 test question "What is database normalization?" was expected to have `faqExists=false`, but it IS seeded FAQ 1, so `true` was correct; (2) the move-duplicate test created a course-2 FAQ with a different question than the one being moved. The normalised query expectation also missed that "explain" is a `QueryAnalyzer` stopword ("Explain BCNF with an example" → "bcnf example"). In the browser run, `[data-testid="convert-question"] input` did not match because Element Plus forwards `data-testid` to the inner `<input>`, and screenshot 12 was taken during the dialog fade-in.
 * **Fix:** corrected the test data/expectations after inspecting the real API output; changed the E2E selectors to match either placement (`input[data-testid=…], [data-testid=…] input`) and added short settle waits before screenshots 11–12. No production behaviour was changed and no check was weakened.
 * **Proof:** `mvn test` → 134 tests, 0 failures; `npm run test:e2e` → 28/28 passed on a fresh database; screenshots inspected.
+
+### 19. Update endpoints returned a stale `updatedAt` (22 Dec 2026, evening audit)
+* **Symptom:** live HTTP probing during the quality audit showed that `PUT /api/history/{id}/feedback` returned the **old** `updatedAt` even though the database row already contained the new timestamp (response `12:06:03Z` vs DB `12:06:05Z`); the same pattern was confirmed for `PUT /api/faqs/{id}`.
+* **Cause:** `repository.save(entity)` on a managed entity does not flush immediately; the JPA `@PreUpdate` callback that sets `updatedAt` runs at flush time, which happened **after** the service mapped the entity to its response DTO.
+* **Fix:** `saveAndFlush(entity)` in `HistoryService.submitFeedback`, `FaqService.update`, `DocumentService.update`, `UserService.update`, `CourseService.update` and `CourseCategoryService.update`, so Hibernate flushes (running `@PreUpdate`) before the response is mapped. Regression assertions were added to `FeedbackIntegrationTest`, `FaqIntegrationTest`, `DocumentIntegrationTest` and `AdminManagementIntegrationTest` (test count stayed 134).
+* **Proof:** MAN-28 (two `PUT /api/history/{id}/feedback` 1.1 s apart → `updatedAt` `12:08:36.692051Z` then `12:08:37.843587Z`, `createdAt` unchanged) and MAN-29 (FAQ PUT → response `updatedAt` `12:08:39.082004Z` after `12:08:15.815689Z`; `createdAt` unchanged); `mvn test` → 134 tests, 0 failures.
+* **Lesson:** a `200 OK` with a stale field is still a bug; compare response bodies with database rows, not only status codes.
+
+### 20. SQL-seeded rows used the local time zone while the application writes UTC (22 Dec 2026, evening audit)
+* **Symptom:** after resetting the database, seeded FAQ 1 showed `created_at` at 19:26 (local +08) while a row updated by the application had `updated_at` at 12:06 UTC — the same instant looked 8 hours apart.
+* **Cause:** `database/init.sql` and `reset-test-data.sql` insert seed rows with `DEFAULT CURRENT_TIMESTAMP`, which uses the MySQL session time zone (the machine is UTC+8), whereas Hibernate writes UTC because of `hibernate.jdbc.time_zone=UTC`.
+* **Fix:** `SET time_zone = '+00:00';` at the top of both SQL scripts after the database is selected (and before any inserts), so seeded rows are stored in UTC like every application-written row. Regression assertion in `FaqIntegrationTest`: the seeded FAQ's `createdAt` is not in the future (more than 120 s ahead of now).
+* **Proof:** MAN-27 — seeded FAQ 1 `createdAt=2026-12-22T12:08:15.815689Z`, 20.8 s before UTC now; test database seeded FAQ `created_at=2026-12-22 12:07:52` vs `utc_now` `12:11:07`; E2E screenshots refreshed (commit `8be5640`) show consistent dates; `mvn test` → 134 tests, 0 failures.
+* **Lesson:** when SQL scripts and an ORM both write timestamps, pin the session time zone in the scripts too.
 
 ---
 

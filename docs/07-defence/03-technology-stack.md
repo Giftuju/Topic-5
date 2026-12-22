@@ -85,7 +85,7 @@ is **no stemming** (so `normaliz*` prefix wildcards are used), and **new rows be
 | Node.js | 26.15.1 (`/usr/local/bin/node`) | Runs Vite, npm, Vitest, Playwright script |
 | npm | 11.21.3 | Installs frontend dependencies, runs scripts |
 | Homebrew | 7.0.21 (`/opt/homebrew`) | Installed MySQL 8.4 |
-| Git | 2.54.0 (Apple Git-157) | Version control; repository initialised 18 Dec 2026, **42 commits** across 18, 19, 21 and 22 Dec (author Giftuju), pushed to GitHub (`Giftuju/Topic-5`); each real work day adds verified commits |
+| Git | 2.54.0 (Apple Git-157) | Version control; repository initialised 18 Dec 2026, **47 commits** across 18, 19, 21 and 22 Dec (author Giftuju), pushed to GitHub (`Giftuju/Topic-5`); each real work day adds verified commits |
 | Google Chrome | installed in `/Applications` | Browser for E2E test and manual demo |
 | Python 3 | 3.9.6 (system) | Small helper only (e.g. creating two invalid sample files); not part of the application |
 

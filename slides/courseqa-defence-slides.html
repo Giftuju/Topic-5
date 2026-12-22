@@ -534,7 +534,7 @@
       <div class="card" style="text-align:center"><div class="big">134</div><p class="small">backend tests<br/>77 unit · 57 integration<br/>0 failures</p></div>
       <div class="card" style="text-align:center"><div class="big">15</div><p class="small">Vitest frontend tests<br/>highlight · XSS · format · prefill</p></div>
       <div class="card" style="text-align:center"><div class="big">28</div><p class="small">real-Chrome E2E checks<br/>14 screenshots captured</p></div>
-      <div class="card" style="text-align:center"><div class="big">26</div><p class="small">manual API edge checks<br/>recorded MAN-01…26</p></div>
+      <div class="card" style="text-align:center"><div class="big">35</div><p class="small">manual API edge checks<br/>MAN-01…26 (18 Dec) + MAN-27…35 (22 Dec)</p></div>
     </div>
     <div class="thumbs" style="max-height:36vh">
       <img src="../docs/screenshots/03-instructor-documents.png" alt="Instructor document management: Ready documents with chunk counts" />
@@ -569,9 +569,9 @@
         <ul>
           <li>Complete mandatory Topic 5 system (all 3 roles, pipeline, retrieval, FAQ, history, admin)</li>
           <li><strong>Official CR-5A</strong> (student rating, admin stats, <strong>instructor Low-Satisfaction → Convert to official FAQ</strong>) and <strong>official CR-5B</strong> (<strong>strict</strong> course scope: only that course's passages and FAQs) — verified clause-by-clause on 22 Dec</li>
-          <li>Database schema (9 tables, 16 FKs), sample documents, <strong>134 backend + 15 frontend + 28 E2E + 26 manual checks</strong>, 14 screenshots</li>
+          <li>Database schema (9 tables, 16 FKs), sample documents, <strong>134 backend + 15 frontend + 28 E2E + 35 manual checks</strong>, 14 screenshots</li>
           <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package, <strong>130-question bank, 24 exercises</strong></li>
-          <li>Git history with real timestamps (<strong>42 commits</strong> across 18, 19, 21 and 22 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
+          <li>Git history with real timestamps (<strong>47 commits</strong> across 18, 19, 21 and 22 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
         </ul>
       </div>
       <div class="card amber">
@@ -579,8 +579,9 @@
         <ul>
           <li>Work started on <strong>18 Dec 2026</strong>; official Day 2 / Day 5 checkpoints were not delivered on their days</li>
           <li>Official Mid-Term Change document read verbatim on 22 Dec: first CR implementation (from titles) corrected — instructor flow added, FAQ scoping made strict, every clause verified</li>
-          <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — scheduled 22 Dec, fixes 23 Dec; never fabricated</li>
-          <li>Optional LLM synthesis not implemented; final report material compiled by 23 Dec</li>
+          <li>22 Dec evening audit: fixed stale <code>updatedAt</code> in update responses (<code>saveAndFlush</code>) and mixed local/UTC seed timestamps (<code>SET time_zone='+00:00'</code>); regression assertions, 9 more manual checks, screenshots refreshed</li>
+          <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — <strong>moved to Thu 24 Dec</strong> (not performed on 22 Dec); Wed 23 Dec = final development day; defence Fri 25 Dec; never fabricated</li>
+          <li>Optional LLM synthesis not implemented; final report and supporting documents completed on Wed 23 Dec (final development day)</li>
         </ul>
       </div>
     </div>
@@ -589,13 +590,13 @@
   <!-- 18 · ROADMAP -->
   <section class="slide">
     <span class="kicker">17 · Next steps</span>
-    <h2>Final deadline Wednesday 23 December — then defence preparation</h2>
+    <h2>Final development day Wed 23 → peer testing Thu 24 → defence Fri 25</h2>
     <div class="grid3">
-      <div class="card primary"><h3>1 · Peer testing (22 Dec)</h3><p class="small">Genuine session with a classmate: test their system, file 3–5 reproducible GitHub Issues with screenshots; receive issues on ours and record them honestly.</p></div>
-      <div class="card primary"><h3>2 · Fixes &amp; final regression (23 Dec)</h3><p class="small">Fix peer-reported bugs with regression tests; re-run 134 backend tests, 15 frontend tests, build and the 28-check E2E; rebuild the source archives; final completion report.</p></div>
-      <div class="card primary"><h3>3 · Defence mastery (Thu onward)</h3><p class="small">PowerPoint preparation, studying the completed code, practising SQL and Git, rehearsing the live demo (including a CR-5A/CR-5B modification) and the Q&amp;A bank.</p></div>
+      <div class="card primary"><h3>1 · Final development day (Wed 23 Dec)</h3><p class="small">Finish remaining mandatory checks and final verification, compile the final report and supporting documents (peer sections kept honestly pending), rebuild the source archives, final planned commits and completion report.</p></div>
+      <div class="card primary"><h3>2 · Peer testing &amp; fixes (Thu 24 Dec)</h3><p class="small">Genuine session with a classmate: test their system, file 3–5 reproducible GitHub Issues with screenshots; receive issues on ours, record them honestly and fix real bugs with regression tests.</p></div>
+      <div class="card primary"><h3>3 · Defence (Fri 25 Dec)</h3><p class="small">Rehearse the live demo (including a CR-5A/CR-5B modification), practise SQL and Git commands, and revise the 130-question bank and 24 coding exercises.</p></div>
     </div>
-    <p class="quote">"The product and both mid-term changes are complete and tested; what remains is honest peer-testing evidence and my own defence readiness."</p>
+    <p class="quote">"The product and both mid-term changes are complete and tested; what remains is honest peer-testing evidence (Thu 24 Dec) and my own defence readiness for Fri 25 Dec."</p>
   </section>
 
   <!-- 19 · THANK YOU -->

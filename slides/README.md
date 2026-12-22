@@ -2,7 +2,9 @@
 
 **File:** `courseqa-defence-slides.html` — a self-contained **19-slide** presentation (HTML + CSS + a
 few lines of JavaScript), updated on 21 December 2026 to include the mid-term change requests
-**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**. No internet, no extra software
+**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**, and updated on 22 December
+2026 with the verified official CR state, the evening audit-fix summary and the revised personal
+schedule (slides 15, 17, 18). No internet, no extra software
 and no build step are needed.
 
 ## How to open and present
@@ -53,6 +55,9 @@ keep the classes, save, refresh the browser. The screenshots on slides 12, 14 an
 from `../docs/screenshots/` (relative path), so keep the `slides/` folder inside the repository.
 (Slide 11 is text-only; slide 12 shows `09-student-course-faqs.png` and `10-admin-feedback.png`.)
 
-**Keep numbers accurate:** test counts shown (**134 backend, 15 frontend, 28 E2E, 26 manual**, 9 tables,
-16 foreign keys, 42 commits) match `docs/03-testing/test-plan-and-results.md` as of 22 December 2026 —
-update both if tests change.
+**Keep numbers accurate:** test counts shown (**134 backend, 15 frontend, 28 E2E, 35 manual**, 9 tables,
+16 foreign keys, 47 commits) match `docs/03-testing/test-plan-and-results.md` as of 22 December 2026 —
+update both if tests change. The schedule shown on slides 17–18 follows the student's revised plan
+(Wed 23 Dec final development day, Thu 24 Dec peer testing, Fri 25 Dec defence; official day-number
+milestones kept, conflict with the earlier Wed 23 Dec personal deadline flagged in
+`docs/00-project-management/development-plan.md` §3a).
