@@ -91,7 +91,8 @@ public class CourseService {
         course.setDescription(trimToNull(request.description()));
         course.setCategory(category);
         course.setInstructor(instructor);
-        return toResponse(courseRepository.save(course));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return toResponse(courseRepository.saveAndFlush(course));
     }
 
     @Transactional

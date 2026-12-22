@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -43,13 +44,16 @@ class FeedbackIntegrationTest extends IntegrationTestSupport {
         String bearer = student1();
         long historyId = searchAs(bearer, "What is database normalization?");
 
-        mockMvc.perform(put("/api/history/" + historyId + "/feedback").header(HttpHeaders.AUTHORIZATION, bearer)
+        String firstResponse = mockMvc.perform(put("/api/history/" + historyId + "/feedback").header(HttpHeaders.AUTHORIZATION, bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"helpful\":true,\"comment\":\"Very clear explanation\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.queryHistoryId").value(historyId))
                 .andExpect(jsonPath("$.helpful").value(true))
-                .andExpect(jsonPath("$.comment").value("Very clear explanation"));
+                .andExpect(jsonPath("$.comment").value("Very clear explanation"))
+                .andReturn().getResponse().getContentAsString();
+        String firstCreatedAt = JsonPath.read(firstResponse, "$.createdAt");
+        String firstUpdatedAt = JsonPath.read(firstResponse, "$.updatedAt");
 
         // The list shows the feedback flag; the detail shows the full feedback object.
         mockMvc.perform(get("/api/history").header(HttpHeaders.AUTHORIZATION, bearer))
@@ -61,12 +65,19 @@ class FeedbackIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.feedback.comment").value("Very clear explanation"));
 
         // Changing the rating updates the same row (still one feedback row) and clears the comment.
-        mockMvc.perform(put("/api/history/" + historyId + "/feedback").header(HttpHeaders.AUTHORIZATION, bearer)
+        // Regression (22 Dec 2026): the response must already carry the NEW updatedAt, not the old one
+        // (the service now uses saveAndFlush so the @PreUpdate callback runs before the DTO is built).
+        Thread.sleep(30);
+        String updatedResponse = mockMvc.perform(put("/api/history/" + historyId + "/feedback").header(HttpHeaders.AUTHORIZATION, bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"helpful\":false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.helpful").value(false))
-                .andExpect(jsonPath("$.comment").doesNotExist());
+                .andExpect(jsonPath("$.comment").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        assertEquals(firstCreatedAt, JsonPath.read(updatedResponse, "$.createdAt"));
+        assertTrue(Instant.parse((String) JsonPath.read(updatedResponse, "$.updatedAt")).isAfter(Instant.parse(firstUpdatedAt)),
+                "updatedAt in the response after an update must be newer than the previous timestamp");
         assertEquals(1, feedbackRepository.count());
     }
 

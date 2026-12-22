@@ -6,9 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.time.Instant;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -31,14 +34,19 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
 
         String created = createBody(admin, "/api/categories", "{\"name\":\"Mathematics\",\"description\":\"Maths\"}", 201);
         Number id = JsonPath.read(created, "$.id");
+        String categoryCreatedUpdatedAt = JsonPath.read(created, "$.updatedAt");
 
         createBody(admin, "/api/categories", "{\"name\":\"mathematics\"}", 409);
         createBody(admin, "/api/categories", "{\"name\":\"  \"}", 400);
 
-        mockMvc.perform(put("/api/categories/" + id).header(HttpHeaders.AUTHORIZATION, admin)
+        // Regression (22 Dec 2026): update responses must carry the new updatedAt (saveAndFlush).
+        Thread.sleep(30);
+        String categoryUpdated = mockMvc.perform(put("/api/categories/" + id).header(HttpHeaders.AUTHORIZATION, admin)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Applied Mathematics\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Applied Mathematics"));
+                .andExpect(jsonPath("$.name").value("Applied Mathematics"))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(Instant.parse((String) JsonPath.read(categoryUpdated, "$.updatedAt")).isAfter(Instant.parse(categoryCreatedUpdatedAt)));
 
         // Category 1 still contains courses -> cannot be deleted.
         mockMvc.perform(delete("/api/categories/1").header(HttpHeaders.AUTHORIZATION, admin))
@@ -76,12 +84,15 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
         org.junit.jupiter.api.Assertions.assertEquals("Dr. Grace Adeyemi", JsonPath.read(created, "$.instructorName"));
         org.junit.jupiter.api.Assertions.assertEquals("Computer Science", JsonPath.read(created, "$.categoryName"));
 
-        mockMvc.perform(put("/api/courses/" + id).header(HttpHeaders.AUTHORIZATION, admin)
+        Thread.sleep(30);
+        String courseUpdated = mockMvc.perform(put("/api/courses/" + id).header(HttpHeaders.AUTHORIZATION, admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"MA101\",\"name\":\"Calculus II\",\"categoryId\":3,\"instructorId\":2}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Calculus II"))
-                .andExpect(jsonPath("$.categoryName").value("Data Science"));
+                .andExpect(jsonPath("$.categoryName").value("Data Science"))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(Instant.parse((String) JsonPath.read(courseUpdated, "$.updatedAt")).isAfter(Instant.parse((String) JsonPath.read(created, "$.updatedAt"))));
 
         // A course that still has documents cannot be deleted.
         uploadId(instructor1(), 1, sampleFile("valid/CS305_Process_Scheduling_Notes.txt", "notes.txt"), "Notes");
@@ -119,11 +130,14 @@ class AdminManagementIntegrationTest extends IntegrationTestSupport {
                 "{\"username\":\"anotheruser\",\"email\":\"NEW@campus.edu\",\"fullName\":\"Dup\",\"password\":\"NewUser@123\",\"role\":\"STUDENT\"}", 409);
 
         // Promote, reset password, then login with the new password.
-        mockMvc.perform(put("/api/admin/users/" + id).header(HttpHeaders.AUTHORIZATION, admin)
+        Thread.sleep(30);
+        String userUpdated = mockMvc.perform(put("/api/admin/users/" + id).header(HttpHeaders.AUTHORIZATION, admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"new@campus.edu\",\"fullName\":\"New Instructor\",\"role\":\"INSTRUCTOR\",\"active\":true}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("INSTRUCTOR"));
+                .andExpect(jsonPath("$.role").value("INSTRUCTOR"))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(Instant.parse((String) JsonPath.read(userUpdated, "$.updatedAt")).isAfter(Instant.parse((String) JsonPath.read(created, "$.updatedAt"))));
         mockMvc.perform(put("/api/admin/users/" + id + "/password").header(HttpHeaders.AUTHORIZATION, admin)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"newPassword\":\"ResetPass@123\"}"))
                 .andExpect(status().isNoContent());

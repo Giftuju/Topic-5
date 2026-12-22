@@ -97,7 +97,8 @@ public class UserService {
         user.setFullName(request.fullName().trim());
         user.setRole(request.role());
         user.setActive(request.active());
-        return UserResponse.from(userRepository.save(user));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return UserResponse.from(userRepository.saveAndFlush(user));
     }
 
     @Transactional

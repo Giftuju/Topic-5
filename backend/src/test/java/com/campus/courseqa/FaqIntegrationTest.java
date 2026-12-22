@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
@@ -35,6 +36,7 @@ class FaqIntegrationTest extends IntegrationTestSupport {
         String own = "{\"question\":\"What is a composite key?\",\"answer\":\"A key made of two or more columns.\",\"keywords\":\"composite, key\",\"priority\":4,\"active\":true,\"courseId\":1}";
         String created = createFaq(instructor1(), own, 201);
         Number newId = JsonPath.read(created, "$.id");
+        String createdUpdatedAt = JsonPath.read(created, "$.updatedAt");
         assertEquals("Database Systems", JsonPath.read(created, "$.courseName"));
         assertEquals("Dr. Daniel Okafor", JsonPath.read(created, "$.createdByName"));
 
@@ -53,13 +55,19 @@ class FaqIntegrationTest extends IntegrationTestSupport {
         mockMvc.perform(delete("/api/faqs/" + newId).header(HttpHeaders.AUTHORIZATION, instructor2()))
                 .andExpect(status().isForbidden());
 
-        // The owner can edit and delete it.
-        mockMvc.perform(put("/api/faqs/" + newId).header(HttpHeaders.AUTHORIZATION, instructor1())
+        // The owner can edit and delete it. Regression (22 Dec 2026): the PUT response must already
+        // carry the new updatedAt (saveAndFlush runs @PreUpdate before the DTO is mapped).
+        Thread.sleep(30);
+        String updated = mockMvc.perform(put("/api/faqs/" + newId).header(HttpHeaders.AUTHORIZATION, instructor1())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"What is a composite key (database)?\",\"answer\":\"Updated answer.\",\"keywords\":\"composite\",\"priority\":5,\"active\":true,\"courseId\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.question").value("What is a composite key (database)?"))
-                .andExpect(jsonPath("$.priority").value(5));
+                .andExpect(jsonPath("$.priority").value(5))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(Instant.parse((String) JsonPath.read(updated, "$.updatedAt")).isAfter(Instant.parse(createdUpdatedAt)),
+                "updatedAt in the FAQ PUT response must be newer than the creation timestamp");
+        assertEquals((String) JsonPath.read(created, "$.createdAt"), (String) JsonPath.read(updated, "$.createdAt"));
         mockMvc.perform(delete("/api/faqs/" + newId).header(HttpHeaders.AUTHORIZATION, instructor1()))
                 .andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/faqs/" + newId).header(HttpHeaders.AUTHORIZATION, instructor1()))
@@ -184,6 +192,13 @@ class FaqIntegrationTest extends IntegrationTestSupport {
                 .andReturn().getResponse().getContentAsString();
         List<Integer> idsUnfiltered = JsonPath.read(unfiltered, "$[*].id");
         assertTrue(idsUnfiltered.contains(5));
+
+        // Regression (22 Dec 2026): seed rows inserted by SQL defaults must be stored in UTC like the
+        // application writes them (not in the Mac's local time, which would be 8 hours in the future).
+        List<String> faq1CreatedAt = JsonPath.read(unfiltered, "$[?(@.id == 1)].createdAt");
+        assertEquals(1, faq1CreatedAt.size());
+        assertTrue(Instant.parse(faq1CreatedAt.get(0)).isBefore(Instant.now().plusSeconds(120)),
+                "SQL-seeded timestamps must be stored in UTC, not local time");
 
         mockMvc.perform(get("/api/faqs?courseId=999999").header(HttpHeaders.AUTHORIZATION, student1()))
                 .andExpect(status().isBadRequest())

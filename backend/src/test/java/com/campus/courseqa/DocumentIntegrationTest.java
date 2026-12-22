@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.time.Instant;
+
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -186,13 +188,23 @@ class DocumentIntegrationTest extends IntegrationTestSupport {
         String bearer = instructor1();
         long id = uploadId(bearer, 1, sampleFile("valid/CS305_Process_Scheduling_Notes.txt", "notes.txt"), "Old title");
 
-        mockMvc.perform(put("/api/documents/" + id).header(HttpHeaders.AUTHORIZATION, bearer)
+        String beforeUpdate = mockMvc.perform(get("/api/documents/" + id).header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String beforeUpdatedAt = JsonPath.read(beforeUpdate, "$.updatedAt");
+        Thread.sleep(30);
+
+        // Regression (22 Dec 2026): the update response must already contain the new updatedAt.
+        String updated = mockMvc.perform(put("/api/documents/" + id).header(HttpHeaders.AUTHORIZATION, bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"New title\",\"description\":\"Moved to SE302\",\"courseId\":2}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("New title"))
                 .andExpect(jsonPath("$.courseCode").value("SE302"))
-                .andExpect(jsonPath("$.description").value("Moved to SE302"));
+                .andExpect(jsonPath("$.description").value("Moved to SE302"))
+                .andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(
+                Instant.parse((String) JsonPath.read(updated, "$.updatedAt")).isAfter(Instant.parse(beforeUpdatedAt)),
+                "the document update response must contain the new updatedAt");
 
         // Moving into a course the instructor does not own is forbidden.
         mockMvc.perform(put("/api/documents/" + id).header(HttpHeaders.AUTHORIZATION, bearer)

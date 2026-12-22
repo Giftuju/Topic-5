@@ -1,5 +1,8 @@
 -- Executed automatically before every integration test against course_qa_test.
 -- Empties all tables (child rows first) and re-inserts the same seed data as database/init.sql.
+-- The session time zone is set to UTC so SQL DEFAULT CURRENT_TIMESTAMP values match the
+-- application's timestamps (hibernate.jdbc.time_zone=UTC) — no local-time offsets in the tests.
+SET time_zone = '+00:00';
 
 DELETE FROM answer_feedback;
 DELETE FROM query_result_passages;

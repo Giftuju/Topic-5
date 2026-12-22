@@ -138,7 +138,8 @@ public class FaqService {
         if (request.active() != null) {
             faq.setActive(request.active());
         }
-        return FaqResponse.from(faqRepository.save(faq));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return FaqResponse.from(faqRepository.saveAndFlush(faq));
     }
 
     @Transactional

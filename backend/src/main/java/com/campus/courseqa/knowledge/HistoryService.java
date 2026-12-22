@@ -139,7 +139,8 @@ public class HistoryService {
             feedback.setHelpful(request.helpful());
             feedback.setComment(comment);
         }
-        return FeedbackResponse.from(feedbackRepository.save(feedback));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return FeedbackResponse.from(feedbackRepository.saveAndFlush(feedback));
     }
 
     private static String trimToNull(String value) {

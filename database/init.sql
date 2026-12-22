@@ -29,6 +29,12 @@ CREATE DATABASE course_qa
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_0900_ai_ci;
 
+-- Store every DATETIME in UTC, exactly like the application does (Hibernate uses
+-- hibernate.jdbc.time_zone=UTC). Without this line the seed rows inserted below through SQL
+-- DEFAULT CURRENT_TIMESTAMP would use the computer's local time (+08:00 here) while rows written
+-- by the application use UTC — the same column would contain two different time zones.
+SET time_zone = '+00:00';
+
 CREATE USER IF NOT EXISTS 'course_app'@'localhost' IDENTIFIED BY 'CourseApp@2026';
 ALTER USER 'course_app'@'localhost' IDENTIFIED BY 'CourseApp@2026';
 CREATE USER IF NOT EXISTS 'course_app'@'127.0.0.1' IDENTIFIED BY 'CourseApp@2026';

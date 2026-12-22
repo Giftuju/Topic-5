@@ -46,7 +46,8 @@ public class CourseCategoryService {
         }
         category.setName(name);
         category.setDescription(trimToNull(request.description()));
-        return toResponse(categoryRepository.save(category));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return toResponse(categoryRepository.saveAndFlush(category));
     }
 
     @Transactional

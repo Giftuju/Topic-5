@@ -186,7 +186,8 @@ public class DocumentService {
         }
         document.setTitle(request.title().trim());
         document.setDescription(trimToNull(request.description()));
-        return DocumentResponse.from(documentRepository.save(document));
+        // saveAndFlush runs the @PreUpdate callback now, so the response carries the new updatedAt.
+        return DocumentResponse.from(documentRepository.saveAndFlush(document));
     }
 
     /** Deletes chunks and metadata in one transaction; the file on disk is removed after commit. */
