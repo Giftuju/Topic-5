@@ -569,9 +569,9 @@
         <ul>
           <li>Complete mandatory Topic 5 system (all 3 roles, pipeline, retrieval, FAQ, history, admin)</li>
           <li><strong>Official CR-5A</strong> (student rating, admin stats, <strong>instructor Low-Satisfaction → Convert to official FAQ</strong>) and <strong>official CR-5B</strong> (<strong>strict</strong> course scope: only that course's passages and FAQs) — verified clause-by-clause on 22 Dec</li>
-          <li>Database schema (9 tables, 16 FKs), sample documents, <strong>134 backend + 15 frontend + 28 E2E + 35 manual checks</strong>, 14 screenshots</li>
-          <li>Documentation: requirements, ERD, workflows, API, test report, AI usage log, glossary, 15-file understanding package, <strong>130-question bank, 24 exercises</strong></li>
-          <li>Git history with real timestamps (<strong>47 commits</strong> across 18, 19, 21 and 22 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
+          <li>Database schema (9 tables, 16 FKs), sample documents, <strong>134 backend + 15 frontend + 28 E2E + 35 manual checks</strong>, 14 screenshots — final verification re-run on a fresh database 23 Dec (0 failures)</li>
+          <li>Documentation: requirements, ERD, workflows, API, test report, final report incl. <strong>AI Usage Log (a)–(d)</strong>, glossary, 15-file understanding package, <strong>130-question bank, 24 exercises</strong></li>
+          <li>Git history with real timestamps (<strong>50 commits</strong> across 18, 19, 21, 22 and 23 Dec), GitHub remote <code>Giftuju/Topic-5</code></li>
         </ul>
       </div>
       <div class="card amber">
@@ -580,8 +580,8 @@
           <li>Work started on <strong>18 Dec 2026</strong>; official Day 2 / Day 5 checkpoints were not delivered on their days</li>
           <li>Official Mid-Term Change document read verbatim on 22 Dec: first CR implementation (from titles) corrected — instructor flow added, FAQ scoping made strict, every clause verified</li>
           <li>22 Dec evening audit: fixed stale <code>updatedAt</code> in update responses (<code>saveAndFlush</code>) and mixed local/UTC seed timestamps (<code>SET time_zone='+00:00'</code>); regression assertions, 9 more manual checks, screenshots refreshed</li>
-          <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — <strong>moved to Thu 24 Dec</strong> (not performed on 22 Dec); Wed 23 Dec = final development day; defence Fri 25 Dec; never fabricated</li>
-          <li>Optional LLM synthesis not implemented; final report and supporting documents completed on Wed 23 Dec (final development day)</li>
+          <li>Day 8 peer testing with a classmate: <strong>not yet done</strong> — <strong>moved to Thu 24 Dec</strong> (not performed on 22 or 23 Dec); <strong>Wed 23 Dec final development day completed</strong>; defence Fri 25 Dec; never fabricated</li>
+          <li>Optional LLM synthesis not implemented; final report and supporting documents completed on Wed 23 Dec incl. §9.1 AI Usage Log (a)–(d)</li>
         </ul>
       </div>
     </div>
@@ -590,13 +590,13 @@
   <!-- 18 · ROADMAP -->
   <section class="slide">
     <span class="kicker">17 · Next steps</span>
-    <h2>Final development day Wed 23 → peer testing Thu 24 → defence Fri 25</h2>
+    <h2>Final verification done Wed 23 → peer testing Thu 24 → defence Fri 25</h2>
     <div class="grid3">
-      <div class="card primary"><h3>1 · Final development day (Wed 23 Dec)</h3><p class="small">Finish remaining mandatory checks and final verification, compile the final report and supporting documents (peer sections kept honestly pending), rebuild the source archives, final planned commits and completion report.</p></div>
+      <div class="card primary"><h3>1 · Final verification (Wed 23 Dec — done)</h3><p class="small">Fresh-database re-run: 134 backend + 15 frontend + 28 E2E checks, 0 failures; report finalised incl. AI Usage Log (a)–(d); defence package and slides updated; archives rebuilt. Peer sections kept honestly pending.</p></div>
       <div class="card primary"><h3>2 · Peer testing &amp; fixes (Thu 24 Dec)</h3><p class="small">Genuine session with a classmate: test their system, file 3–5 reproducible GitHub Issues with screenshots; receive issues on ours, record them honestly and fix real bugs with regression tests.</p></div>
       <div class="card primary"><h3>3 · Defence (Fri 25 Dec)</h3><p class="small">Rehearse the live demo (including a CR-5A/CR-5B modification), practise SQL and Git commands, and revise the 130-question bank and 24 coding exercises.</p></div>
     </div>
-    <p class="quote">"The product and both mid-term changes are complete and tested; what remains is honest peer-testing evidence (Thu 24 Dec) and my own defence readiness for Fri 25 Dec."</p>
+    <p class="quote">"The product, both mid-term changes and the final verification (23 Dec) are complete and tested; what remains is honest peer-testing evidence (Thu 24 Dec) and my own defence readiness for Fri 25 Dec."</p>
   </section>
 
   <!-- 19 · THANK YOU -->

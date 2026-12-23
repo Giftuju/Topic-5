@@ -2,15 +2,16 @@
 
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
 The tree below lists **every tracked file** (**229 files** after the 22 Dec 2026 official-document
-corrections and the evening audit, which added `AGENTS.md`; the first version of this package
-listed 183 files). Generated folders that are **not** part of the
+corrections and evening audit, which added `AGENTS.md`; unchanged by the 23 Dec final verification —
+no files were added or removed; the first version of this package listed 183 files). Generated
+folders that are **not** part of the
 repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 47 commits: 18, 19, 21 and 22 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 50 commits: 18, 19, 21, 22 and 23 Dec 2026)
 
 ```
 course-qa/
@@ -264,7 +265,7 @@ course-qa/
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format
     ├── 03-testing/
-    │   └── test-plan-and-results.md  Strategy, 134 backend tests, 15 frontend tests, 28 E2E checks, 35 manual checks, limitations
+    │   └── test-plan-and-results.md  Strategy, 134 backend tests, 15 frontend tests, 28 E2E checks, 35 manual checks, final verification 23 Dec, limitations
     ├── 04-change-requests/
     │   ├── 00-change-request-template.md     Blank template
     │   ├── CR-5A-answer-feedback.md          CR-5A record: official text, analysis, impact, migration, results, verification table §8 (22 Dec 2026)

@@ -775,7 +775,7 @@ sidebar/header structure.
 ## Part G — Testing, process and edge cases (Q109–Q120)
 
 **Q109. How many backend tests are there and how are they divided?**
-**134 tests in 18 test classes, 0 failures** (`cd backend && mvn test`, 22 Dec 2026): **77 unit
+**134 tests in 18 test classes, 0 failures** (`cd backend && mvn test`, 22 Dec 2026; re-run 23 Dec 2026 final verification: same result): **77 unit
 tests** in 11 classes — QueryAnalyzerTest 8, HighlightServiceTest 7, PassageRankerTest 5,
 FaqMatcherTest 10, **FaqQuestionNormalizerTest 4**, TextNormalizerTest 6, DocumentChunkerTest 7,
 ExtractorsTest 10, JwtServiceTest 6, DocumentStorageTest 5, FileValidatorTest 9 — and
@@ -787,7 +787,7 @@ first tests on 21 Dec (→ 124); on 22 Dec the official-document verification ad
 (`LowSatisfactionIntegrationTest` 5 for the instructor Low-Satisfaction/convert-to-FAQ flow,
 `FaqQuestionNormalizerTest` 4, `courseFilterDoesNotRecallGeneralFaqs` 1) and updated three tests
 to the strict CR-5B rule (→ 134). In addition: **15 Vitest frontend tests** (incl.
-`faqPrefill.spec.js` 3), **28 browser E2E checks**, 14 screenshots and **35 manual API checks** (MAN-01…26 on 18 Dec, MAN-27…35 on 22 Dec).
+`faqPrefill.spec.js` 3), **28 browser E2E checks**, 14 screenshots and **35 manual API checks** (MAN-01…26 on 18 Dec, MAN-27…35 on 22 Dec). Final verification on 23 Dec 2026 (fresh database, backend restarted): 134 backend tests, 15 frontend tests, build success and 28/28 Chrome E2E checks (0 console errors) — screenshots refreshed.
 
 **Q110. Why do integration tests use a separate database and commit instead of rolling back?**
 Because MySQL InnoDB only exposes newly inserted rows to its FULLTEXT index after the writing
@@ -875,15 +875,18 @@ CR-5B work (database, backend, tests, frontend, E2E, docs) — 12 commits on 21 
 **11 commits on 22 December** after the official Mid-Term Change document was read verbatim
 (instructor Low-Satisfaction/Convert-to-FAQ flow `11816aa`, tests `be7f35a`, frontend `bbe5571`,
 E2E `556295c`, docs; evening audit fixes `40fa7e6` and refreshed screenshots `8be5640`; `AGENTS.md`
-and documentation) — **47 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`;
-after the 21 Dec work `origin/main` was confirmed at `8dc5bd7` (35 commits) and the 22 Dec commits
-were pushed and confirmed in sync (47 commits). Real work started 18 December 2026; the Day 2
-design and Day 5 MVP artefacts exist but were not delivered on their official days; the Day 6
-change requests were first implemented on 21 December and **corrected and verified against the
-official document on 22 December**; Day 8 peer testing with a classmate was **not** performed on
-22 December — the practical session was moved to **Thursday 24 December 2026** (official milestone
-label remains Day 8; conflict with the earlier Wed 23 Dec personal deadline flagged in
-`development-plan.md` §3a). See `../00-project-management/development-plan.md`.
+and documentation); and **3 commits on 23 December** (final verification screenshots `c26a34b`,
+final documentation incl. report §9.1 AI Usage Log, defence/slides) — **50 commits in total**.
+The remote is `https://github.com/Giftuju/Topic-5`; after the 21 Dec work `origin/main` was
+confirmed at `8dc5bd7` (35 commits), the 22 Dec commits were pushed and confirmed in sync
+(47 commits), and the 23 Dec commits were pushed and confirmed in sync (50 commits). Real work
+started 18 December 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on
+their official days; the Day 6 change requests were first implemented on 21 December and
+**corrected and verified against the official document on 22 December**; Day 8 peer testing with a
+classmate was **not** performed on 22 or 23 December — the practical session was moved to
+**Thursday 24 December 2026** (official milestone label remains Day 8; conflict with the earlier
+Wed 23 Dec personal deadline flagged in `development-plan.md` §3a). See
+`../00-project-management/development-plan.md`.
 
 **Q119. Without writing code yet: if the instructor asks "return 10 passages instead of 5", what would you change?**
 `backend/src/main/resources/application.yml` → `app.search.max-results: 10` (or environment variable

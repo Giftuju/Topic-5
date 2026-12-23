@@ -508,3 +508,4 @@ erDiagram
 | 21 Dec 2026 | **CR-5B:** no schema change | Existing `query_history.course_id` / `faqs.course_id` columns reused |
 | 22 Dec 2026 | **CR-5A instructor flow + CR-5B strict FAQ scope:** no schema change | Aggregation over existing tables; strict FAQ scope in `FaqMatcher`/`FaqService`; duplicate rule in `FaqService` (`FaqQuestionNormalizer`) |
 | 22 Dec 2026 (evening) | **Audit fix:** no table change; seed timestamps made UTC | `SET time_zone = '+00:00';` added to `database/init.sql` and `backend/src/test/resources/db/reset-test-data.sql`; six update services use `saveAndFlush()` so responses carry the new `updatedAt` |
+| 23 Dec 2026 | **Final verification:** no schema change | Fresh `mysql -u root < database/init.sql` applied: 9 tables, 16 foreign keys; seeded FAQ 1 `created_at` matched `UTC_TIMESTAMP()`; no DDL/DML code changes |

@@ -3,22 +3,26 @@
 **Purpose:** everything the student (and any tutor or reviewer) needs in order to understand the
 **actual** CourseQ codebase, present progress to the instructor, and answer technical questions
 honestly. Every file, class, constant, SQL statement and test result mentioned in this package
-exists in this repository and was executed on 18, 19, 21 and 22 December 2026. The package was first
-prepared on 18 December, **updated on 21 December 2026** after implementing the mid-term change
-requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**, and **updated again on
+exists in this repository and was executed on 18, 19, 21, 22 and 23 December 2026. The package was
+first prepared on 18 December, **updated on 21 December 2026** after implementing the mid-term
+change requests **CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**, **updated on
 22 December 2026 (evening)** after the official-document verification, the quality-audit fixes
-(fresh `updatedAt` responses, UTC seed timestamps) and the schedule revision.
+(fresh `updatedAt` responses, UTC seed timestamps) and the schedule revision, and **finalised on
+23 December 2026** (final development day) after the final verification pass on a freshly
+initialised database.
 
 > **Honest status reminder:** implementation started on 18 December 2026. The system is complete
 > and verified (mandatory Topic 5 features + CR-5A + CR-5B), but the official Day 2 / Day 5
 > milestones were not met on time, and Day 8 peer testing with a classmate is scheduled for
-> **Thursday 24 December 2026** (moved from 22 December; it was **not** performed on 22 December) —
-> it is not claimed until it actually happens. Wednesday 23 December is the final development day
-> and the individual defence is Friday 25 December; the conflict with the earlier personal deadline
-> of Wed 23 Dec evening is flagged in `../00-project-management/development-plan.md` §3a. The
-> **official Mid-Term Change document was read verbatim on 22 December 2026**; the CR-5A instructor
-> flow was completed and CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history:
-> **47 commits** across 18, 19, 21 and 22 Dec 2026 (author Giftuju), remote
+> **Thursday 24 December 2026** (moved from 22 December; it was **not** performed on 22 or 23
+> December) — it is not claimed until it actually happens. The final development day (Wednesday
+> 23 December) was completed as planned: final verification on a fresh database re-confirmed 134
+> backend tests, 15 frontend tests and 28/28 Chrome E2E checks (0 console errors); the individual
+> defence is Friday 25 December; the conflict with the earlier personal deadline of Wed 23 Dec
+> evening is flagged in `../00-project-management/development-plan.md` §3a. The **official
+> Mid-Term Change document was read verbatim on 22 December 2026**; the CR-5A instructor flow was
+> completed and CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history:
+> **50 commits** across 18, 19, 21, 22 and 23 Dec 2026 (author Giftuju), remote
 > https://github.com/Giftuju/Topic-5. See `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package

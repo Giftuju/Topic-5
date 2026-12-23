@@ -195,11 +195,12 @@ backup in case the network/MySQL misbehaves.
 > clause has a verification table in the change records.
 >
 > Honest status: I started implementation on 18 December. The system is working, but the Day 2 and
-> Day 5 checkpoints were not met on time. The Git history shows 47 commits across 18, 19, 21 and
-> 22 December — honestly dated, not backdated — and each real work day adds commits. The practical
-> peer-testing session with a classmate was moved to Thursday 24 December (it was not performed on
-> 22 December) and any real issues found will be fixed after the session; nothing is claimed before
-> it actually happens. Wednesday 23 December is the final development day and the defence is Friday
+> Day 5 checkpoints were not met on time. The Git history shows 50 commits across 18, 19, 21, 22
+> and 23 December — honestly dated, not backdated — and each real work day adds commits. Final
+> verification on 23 December (fresh database) re-confirmed 134 backend tests, 15 frontend tests
+> and 28/28 Chrome E2E checks. The practical peer-testing session with a classmate was moved to
+> Thursday 24 December (it was not performed on 22 or 23 December) and any real issues found will
+> be fixed after the session; nothing is claimed before it actually happens. The defence is Friday
 > 25 December."
 
 ### 5:10+ · Invite questions
@@ -268,8 +269,8 @@ npm run test:e2e
 * **"What works right now?"** — Every mandatory Topic 5 workflow plus the official mid-term changes
   CR-5A (answer feedback + instructor Low-Satisfaction Questions → Convert to official FAQ) and
   CR-5B (strict course-scoped filtering), verified by 134 backend tests, 15 frontend tests, a
-  28-check real-browser E2E run and 35 recorded manual API checks (MAN-01…26 on 18 Dec, MAN-27…35 on 22 Dec).
+  28-check real-browser E2E run and 35 recorded manual API checks (MAN-01…26 on 18 Dec, MAN-27…35 on 22 Dec); re-verified on 23 Dec on a fresh database with 0 failures.
 * **"What is not finished?"** — Day 8 peer testing with a classmate (moved to Thu 24 Dec; not
-  performed on 22 Dec), the final report compilation on Wed 23 Dec (final development day),
-  optional AI answer synthesis (not implemented), and my personal defence preparation for Fri
-  25 Dec — which this package supports.
+  performed on 22 or 23 Dec), optional AI answer synthesis (not implemented), and my personal
+  defence preparation for Fri 25 Dec — which this package supports. The final report was completed
+  on Wed 23 Dec (final development day) incl. the concise AI Usage Log (§9.1).
