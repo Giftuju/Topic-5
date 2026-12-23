@@ -3,7 +3,7 @@
 **Project:** CourseQ — Topic 5 "Intelligent Course Material Q&A (Question and Answer) and Knowledge Retrieval System"
 **Student / owner:** Gift Ujunwa (GitHub: Giftuju, `giftujunwa16@gmail.com`)
 **Repository:** https://github.com/Giftuju/Topic-5 — local branch `main`
-**Last updated:** Tuesday 22 December 2026 (evening)
+**Last updated:** Wednesday 23 December 2026 (final development day)
 **History note:** no `AGENTS.md` existed in this repository before 22 December 2026; this file was
 created that day as the single quick-start context for assistants and developers.
 
@@ -71,7 +71,8 @@ created that day as the single quick-start context for assistants and developers
     recalled — **general (course-less) FAQs are excluded under a filter**; Course FAQs page and
     history course filter are strict too; unknown course → `400 INVALID_COURSE_FILTER`. Tables:
     CR-5B record §8 (wording review in §2).
-* **Tests (last full runs 22 Dec 2026, after the audit fixes):**
+* **Final verification (23 Dec 2026, final development day — fresh `course_qa` from `init.sql`, backend restarted):** backend **134 tests, 0 failures**; frontend **15 Vitest tests, 0 failures**; `npm run build` success; Chrome E2E **28 checks passed**, 0 console errors, **14 screenshots** refreshed (11 files in `c26a34b`); **9 tables / 16 foreign keys**; seeded FAQ 1 `created_at` = `UTC_TIMESTAMP()` (06:49:30 UTC). No new defects found; no code changed.
+* **Tests (last full runs 23 Dec 2026, final verification):**
   * Backend: **134 tests, 0 failures** — 77 unit + 57 integration, 18 test classes +
     `IntegrationTestSupport` (`cd backend && mvn test`).
   * Frontend: **15 Vitest tests, 0 failures** (`cd frontend && npm test`); `npm run build` OK.
@@ -79,11 +80,13 @@ created that day as the single quick-start context for assistants and developers
     (`cd frontend && npm run test:e2e`, fresh `course_qa` + both servers running).
   * Manual API checks: MAN-01…MAN-26 (18 Dec) + MAN-27…MAN-35 (22 Dec) in the test plan.
 * **Archives:** `~/Desktop/CourseQ_Source_Code_Study.zip` (sanitized study copy; its `COMMIT_ID.txt`
-  records the commit) and `../course-qa-technical-package.zip` (tracked files only).
-* **Git:** real work days 18, 19, 21, 22 Dec 2026; **47 commits** after 22 Dec (17 on 18 Dec,
-  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec); every commit has a real timestamp and the trailer
-  `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote `origin/main`
-  kept in sync after each session.
+  records the commit) and `../course-qa-technical-package.zip` (tracked files only) — both rebuilt
+  at the final commit of 23 Dec 2026 after the last documentation commit (50 commits).
+* **Git:** real work days 18, 19, 21, 22, 23 Dec 2026; **50 commits** after 23 Dec (17 on 18 Dec,
+  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 3 on 23 Dec); every commit has a real timestamp and
+  the trailer `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote
+  `origin/main` kept in sync after each session (final `main` = `origin/main` after the 23 Dec
+  commits).
 
 ## 3. Schedule: official milestones vs revised personal schedule (conflict flagged)
 
@@ -96,14 +99,14 @@ given in the instructor documents):**
 | Mid-Term MVP & Git Check | Day 5 | Working MVP + multi-day Git history exist, but started 18 Dec — not on the official day |
 | Mid-Term Change Request (CR-5A, CR-5B) | Day 6 → implemented by Day 8 | Implemented 21 Dec; corrected + verified against the official document 22 Dec (late vs official day) |
 | Peer Testing (Bug Bash): 3–5 reproducible issues with screenshots; owners fix & close | Day 8 → Day 9 | **PENDING — practical session moved to Thursday 24 Dec 2026** |
-| Final Defence (5–8 min live demo + code Q&A) | Day 10 | Materials ready; student practice on Friday 25 Dec 2026 |
+| Final Defence (5–8 min live demo + code Q&A) | Day 10 | Materials finalised 23 Dec 2026; student practice and rehearsal before Friday 25 Dec 2026 |
 
 **Revised personal schedule (student's decision, 22 December 2026):**
 
 | Date | Plan |
 |------|------|
 | **Tue 22 Dec** | Official-document verification/correction of CR-5A/CR-5B (done); audit fixes (stale `updatedAt` responses, UTC seed timestamps); functional checks, full regression, docs (done) |
-| **Wed 23 Dec — FINAL DEVELOPMENT DAY** | Complete all remaining mandatory development; comprehensive system verification; final project report and supporting documentation **except evidence that depends on the future peer-testing session**; prepare presentation slides and live demonstration; final planned development commits and push |
+| **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d) and corrected screenshot counts; defence package/slides/AGENTS/plan/test plan updated; 3 commits that day (50 total); archives rebuilt and pushed. No peer-testing claim |
 | **Thu 24 Dec — Peer Testing & Defence Preparation** | Real peer-testing session with a classmate (official Day 8 content): test their app, they test CourseQ, record genuine GitHub Issues with screenshots (3–5 each direction), implement/verify any necessary fixes, complete the peer-testing report from actual evidence, rehearse the live demo, prepare for the defence |
 | **Fri 25 Dec — Individual Defence** | Live defence (official Day 10 content): 3–5 min demo + 2–3 min code Q&A; system operational, reproducible and documented |
 
@@ -112,8 +115,9 @@ given in the instructor documents):**
 1. The student's earlier self-imposed project-completion deadline was **Wednesday 23 December
    2026 (evening)**. Because the practical peer-testing session is now on **Thursday 24 December**,
    the peer-testing evidence and any fixes/commits that depend on it fall **after** that personal
-   deadline. All non-peer-testing mandatory work is completed by Wednesday; peer-testing evidence
-   and the updated final completion report are completed on Thursday.
+   deadline. All non-peer-testing mandatory work was completed by Wednesday 23 Dec (final
+   development day); peer-testing evidence and the peer-testing report update are completed on
+   Thursday.
 2. The official documents give only day numbers; they were not delivered on the official days
    (honest record kept). The Thursday/Friday arrangement is the student's own plan and should be
    confirmed with the instructor if a fixed institutional submission deadline exists.
@@ -183,8 +187,11 @@ reset it before each test with `backend/src/test/resources/db/reset-test-data.sq
 
 * **Peer testing (official Day 8) PENDING** — real session on Thursday 24 December 2026; evidence
   goes to `docs/05-peer-testing/` only from what actually happens.
-* Wednesday 23 December (final development day) remaining tasks: final report/documentation
-  completeness check, slides/demo preparation review, comprehensive verification, final commits.
+* Wednesday 23 December (final development day) COMPLETED: comprehensive verification (134 / 15 /
+  28 E2E on a fresh database), final report incl. §9.1 AI Usage Log (a)–(d), defence/slides/
+  documentation reconciled, archives rebuilt, 3 commits (50 total). Remaining: genuine peer testing
+  on Thu 24 Dec (student + classmate), fixes and peer-testing report from real evidence, defence
+  rehearsal; individual defence Fri 25 Dec.
 * Low-Satisfaction Questions: grouped by normalised query text; questions asked with "All courses"
   are visible to administrators only; the FAQ answer is written by the instructor (not generated).
 * CR-5B: the English wording mentions "a specific course or document category"; the official
@@ -194,3 +201,5 @@ reset it before each test with `backend/src/test/resources/db/reset-test-data.sq
   moderation. Optional LLM synthesis/vector DB not implemented; no OCR for scanned PDFs.
 * Manual API checks MAN-01…MAN-25 were executed on 18 Dec against the 8-table schema; later
   behaviour is covered by the automated suites, E2E and the 22 Dec manual checks MAN-27…MAN-35.
+  No new manual curl checks were run on 23 Dec — the final day re-ran the automated suites and
+  the 28-check E2E on a freshly initialised database.

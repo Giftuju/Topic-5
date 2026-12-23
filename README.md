@@ -233,7 +233,7 @@ documented in the testing docs.
 
 ## 8. Running the Tests
 
-| Suite | Command | Result (all suites last run 22 Dec 2026) |
+| Suite | Command | Result (all suites last run 23 Dec 2026 — final verification on a freshly initialised database) |
 |-------|---------|------------------------|
 | Backend unit + integration (JUnit 5, real MySQL) | `cd backend && mvn test` | **134 tests, 0 failures** (77 unit + 57 integration, 18 test classes) |
 | Frontend unit/component (Vitest + Vue Test Utils) | `cd frontend && npm test` | **15 tests, 0 failures** (4 files) |

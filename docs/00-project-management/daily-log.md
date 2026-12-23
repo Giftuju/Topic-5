@@ -9,6 +9,7 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 | 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
 | 2026-12-21 | Morning: five missing edge-case integration tests → **118 backend tests**; 17-slide presentation deck and presenting guide; docs updated. Later: **instructor mid-term change requests CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering) implemented end-to-end** — new `answer_feedback` table (9 tables / 16 FKs) + migration, backend endpoints, frontend screens, new tests → **124 backend tests**, 12 Vitest tests, **21 browser E2E checks**, 10 screenshots; CR records, requirements, design, test report, defence package and 19-slide deck updated | `test(backend): …` + `docs(slides): …` + `docs: …` + `feat(db): add answer_feedback table…` (`3f0c568`) + `feat(backend): CR-5A … and CR-5B …` (`4da83e1`) + `test(backend): add FeedbackIntegrationTest…` (`56d7398`) + `fix(backend): reject unknown course filter…` (`55c483c`) + `feat(frontend): CR-5A … CR-5B …` (`0005714`) + `test(frontend): extend browser E2E to 21 checks…` (`13a9533`) + docs commits |
 | 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated. Evening: created `AGENTS.md`; quality audit found and fixed 2 defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; live manual checks MAN-27…MAN-35; full regression re-run (134/15/28); screenshots refreshed. **Peer testing was NOT performed** — practical session moved to **Thu 24 Dec**; Wed 23 Dec = final development day; Fri 25 Dec = defence | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + `fix(backend): return fresh updatedAt from update responses and seed UTC timestamps` (`40fa7e6`) + `test(frontend): refresh E2E screenshots after timestamp and timezone fixes` (`8be5640`) + docs commits (11 commits on 22 Dec) |
+| 2026-12-23 | **Final development day:** final comprehensive verification on a freshly initialised database — backend **134 tests**, frontend **15 Vitest tests**, `npm run build` success, Chrome E2E **28/28**, 0 console errors, 14 screenshots refreshed; 9 tables / 16 foreign keys, UTC seed check; final report completed incl. the required concise **AI Usage Log (a)–(d)** section (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan updated for the final status (**50 commits total**); both archives rebuilt at the final commit; **no peer testing performed** (still PENDING for Thu 24 Dec) | `test(frontend): refresh screenshots from final E2E verification run` (`c26a34b`) + `docs: record final verification, AI usage summary and 23 Dec status` + `docs(defence): final 23 Dec verification status for defence package and slides` (3 commits on 23 Dec) |
 
 ---
 
@@ -336,6 +337,73 @@ moved to **Thursday 24 December 2026**; **Wednesday 23 December** is the **final
 labels (Day 8 peer testing, Day 9 fixes, Day 10 defence). The conflict with the student's earlier
 personal completion deadline of Wednesday 23 Dec evening is recorded in `development-plan.md` §3a
 and the final report. **No peer testing was performed, simulated or fabricated on 22 Dec.**
+
+---
+
+## 2026-12-23 — fifth day of actual work (final development day)
+
+**Trigger.** The student asked to finish the final edits for the project. Today is the **final
+development day** in the revised personal schedule; the practical peer-testing session is still
+planned for Thursday 24 December and was **not** performed today.
+
+**What was done (real work)**
+
+1. **State and deliverables review.** Working tree clean at `7e3bad1` (47 commits, in sync).
+   Re-read the Course Guidelines deliverables and checked the final report against them. Two
+   documentation gaps were found and fixed: the final report had only two bullets about AI usage
+   instead of the mandatory concise **AI Usage Log (a)–(d)** section (0.5–1 page), and two
+   screenshot counts still said "10 files" instead of 14.
+2. **Final verification pass on a freshly initialised database** (`mysql -u root < database/init.sql`,
+   old backend stopped, backend restarted with no WARN/ERROR lines; Vite dev server already
+   running):
+   - Database: **9 tables, 16 foreign keys**; seeded FAQ 1 `created_at` = 06:49:30.778 UTC matched
+     `UTC_TIMESTAMP()` = 06:49:30 UTC (UTC seed proof repeated on the final database).
+   - Backend: `cd backend && mvn test` → **Tests run: 134, Failures: 0, Errors: 0, Skipped: 0,
+     BUILD SUCCESS** (25.2 s; 77 unit + 57 integration, 18 classes).
+   - Frontend: `npm test` → **Test Files 4 passed (4) · Tests 15 passed (15)**; `npm run build`
+     → success.
+   - Browser E2E: `cd frontend && npm run test:e2e` on the fresh database → **28/28 checks
+     passed**, **0 console errors**; 14 screenshots recaptured with the real 23 Dec timestamps
+     (11 files changed; commit `c26a34b`).
+   - Database after E2E: 4 READY documents, 18 chunks, 6 FAQs (5 seeded + converted FAQ #100,
+     course 4), 4 history entries, 2 feedback rows.
+   - No new code defects were found; no code was changed today.
+3. **Documentation finalisation:**
+   - `docs/06-report/final-project-report.md`: finalised for 23 Dec; added **§9.1 AI Usage Log
+     (a)–(d)** as required by the Guidelines; fixed both screenshot counts; added the final
+     verification results; updated the commits table (**50 commits**, 3 on 23 Dec); peer-testing
+     status remains honestly PENDING for Thu 24 Dec; updated conclusion and Appendix C.
+   - `docs/06-report/ai-usage-log.md`: added the 23 Dec update.
+   - `docs/03-testing/test-plan-and-results.md`: added the 23 Dec final verification runs for
+     backend, frontend, E2E and regression.
+   - `docs/00-project-management/development-plan.md`: marked the final development day done,
+     updated commit counts (50) and self-assessment date.
+   - `docs/00-project-management/environment-report.md`,
+     `docs/01-requirements/requirement-traceability-matrix.md`,
+     `docs/02-design/database-design.md`, `README.md`, `AGENTS.md`: final status, 50 commits,
+     test-run date, AI log status.
+   - `docs/07-defence/` (README, 01, 02, 03, 04, 11, 12, 14), both glossaries and `slides/`:
+     final verification status, 50 commits, peer-testing still pending, updated next-steps slide.
+4. **Archives and sync:** both archives rebuilt at the final commit (`~/Desktop/CourseQ_Source_Code_Study.zip`
+   sanitized with redaction scan; `../course-qa-technical-package.zip`); pushed to GitHub and
+   confirmed in sync (`main` = `origin/main`).
+
+**Commits on 23 December (3):** `c26a34b` `test(frontend): refresh screenshots from final E2E
+verification run`; `docs: record final verification, AI usage summary and 23 Dec status`;
+`docs(defence): final 23 Dec verification status for defence package and slides` — **50 commits
+in total** (17 + 7 + 12 + 11 + 3).
+
+**Honest notes on 23 Dec:** (a) **peer testing was not performed or simulated** — it remains
+PENDING for Thursday 24 December with the classmate; (b) no new code defects were found today and
+no code was modified; (c) MAN-01…MAN-35 were not re-run by curl today — the final day re-ran the
+automated suites and the real-browser E2E on a fresh database; (d) no commit was backdated, empty
+or meaningless; (e) the final review found only documentation inconsistencies (AI usage section
+missing, stale screenshot counts), both fixed.
+
+**Next planned real work:** Thu 24 Dec — genuine peer-testing session with the classmate (official
+Day 8 content), real GitHub Issues, fixes with regression tests if needed, peer-testing report
+from actual evidence, defence rehearsal. Fri 25 Dec — individual defence. No Wednesday work
+remains; nothing about peer testing is claimed before it happens.
 
 ---
 

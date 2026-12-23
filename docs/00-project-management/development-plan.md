@@ -45,17 +45,17 @@ already exists; the priorities now are **process evidence, understanding, and de
 
 | Priority | Task | Target |
 |----------|------|--------|
-| P0 | ~~Provide Git identity, create logical commits, push to GitHub~~ ✅ done (47 commits across 18, 19, 21 and 22 Dec; remote github.com/Giftuju/Topic-5) | Keep committing each real work day (Wed 23 Dec final development work; Thu 24 Dec peer-testing fixes) |
+| P0 | ~~Provide Git identity, create logical commits, push to GitHub~~ ✅ done (50 commits across 18, 19, 21, 22 and 23 Dec; remote github.com/Giftuju/Topic-5) | Keep committing each real work day (Thu 24 Dec peer-testing fixes if needed) |
 | P0 | Student walks through the codebase using the glossary + architecture docs + defence guide; runs the app and every test personally; explains modules aloud | Before any checkpoint/defence |
-| P1 | ~~Prepare `docs/07-defence/` (15 files), demo script, 130-question bank, 24 exercises, glossary~~ ✅ done and updated 22 Dec to the verified official CR state; **student must study and rehearse it** | Before defence (Fri 25 Dec; study from tonight) |
+| P1 | ~~Prepare `docs/07-defence/` (15 files), demo script, 130-question bank, 24 exercises, glossary~~ ✅ done and updated 23 Dec to the verified official CR state and final verification; **student must study and rehearse it** | Before defence (Fri 25 Dec) |
 | P1 | ~~Create presentation slides (`slides/`, 19 slides + guide)~~ ✅ done; PowerPoint export by the student | Before defence |
-| P1 | Compile final project report material from the `docs/` sources (`docs/06-report/final-project-report.md`) | Wed 23 Dec (final development day) |
+| P1 | ~~Compile final project report material from the `docs/` sources (`docs/06-report/final-project-report.md`)~~ ✅ done 23 Dec — finalised incl. §9.1 concise AI Usage Log (a)–(d); screenshot counts corrected; peer-testing sections honestly PENDING | Done |
 | P2 | ~~Instructor's change requests CR-5A and CR-5B: analyse, implement across DB/backend/frontend, regression tests, records~~ ✅ done 21 Dec — **confirm the interpretation with the instructor** | Done |
 | P2 | Day 8 peer testing: run the prepared test scenarios against a classmate's system, file 3–5 reproducible Git Issues with screenshots; record received issues in `docs/05-peer-testing/` — **requires the student and a classmate** | **Thu 24 Dec 2026** (session; revised personal schedule — moved from Tue 22 Dec) → issues filed → fixes after the session |
 | P2 | Day 9: fix peer-reported bugs, re-run regression suite, close issues | Thu 24 Dec 2026 (after the session; revised personal schedule) |
 | P3 | Optional AI answer synthesis (only if time remains **after** everything mandatory is polished) | Not implemented (honest) |
 
-## 3a. Official Milestones vs Revised Personal Schedule (updated 22 December 2026)
+## 3a. Official Milestones vs Revised Personal Schedule (updated 23 December 2026)
 
 **Official milestones (instructor's documents).** The Guidelines and the project topic bank label
 the checkpoints by **day number only** — they contain no calendar dates (Day 2 Design Review; Day 5
@@ -69,7 +69,7 @@ peer-testing session on **Thursday 24 December 2026**, so the peer-testing evide
 caused by it fall **after** that earlier personal deadline. This is a personal scheduling conflict,
 not a change to the instructor's documents; it is recorded honestly here and in the final report,
 and Wednesday's work is arranged so that everything not dependent on the peer session is finished
-first. Peer testing was **not** performed on 22 December (pending), and nothing about it is
+first. Peer testing was **not** performed on 22 or 23 December (pending), and nothing about it is
 simulated or fabricated.
 
 | Date (revised personal schedule) | Official milestone content | Work | Status |
@@ -77,14 +77,17 @@ simulated or fabricated.
 | **Mon 21 Dec** | Day 6 change requests | CR-5A + CR-5B first implementation (end-to-end) | ✅ done (see daily log) |
 | **Tue 22 Dec (early hours)** | Day 6 change requests | Official-document verification and correction: CR-5A instructor flow (Low-Satisfaction Questions + Convert to FAQ with prefilled form and duplicate handling), strict CR-5B FAQ scoping; tests → 134 backend / 15 Vitest / 28 E2E checks, 14 screenshots; docs, defence package and slides updated; commits `11816aa`, `be7f35a`, `bbe5571`, `556295c` + docs; pushed | ✅ done |
 | **Tue 22 Dec (evening)** | Day 5 / Day 6 quality review | Status review against `AGENTS.md`-style working rules, Guidelines, topic bank and the Mid-Term Change document; `AGENTS.md` created; live audit found and fixed 2 defects (**stale `updatedAt` in update responses** → `saveAndFlush` in six services; **mixed local/UTC seed timestamps** → `SET time_zone = '+00:00'` in `init.sql` and `reset-test-data.sql`) with regression assertions; manual HTTP checks MAN-27…MAN-35; full regression 134 / 15 / 28; screenshots refreshed; commits `40fa7e6`, `8be5640` + docs; pushed | ✅ done (see daily log) |
-| **Wed 23 Dec — FINAL DEVELOPMENT DAY** | Remaining mandatory work + final verification | Finish all outstanding mandatory work **not dependent on the peer session**: comprehensive end-to-end verification, final project report + supporting documents (peer-testing sections left honestly as pending), presentation slides and live-demo preparation, archives rebuilt, final planned commits and push; final completion report. No peer-testing claim | ⏳ planned |
+| **Wed 23 Dec — FINAL DEVELOPMENT DAY** | Remaining mandatory work + final verification | **Done:** final verification on a freshly initialised database — backend 134 tests, frontend 15 tests, build success, Chrome E2E 28/28 (0 console errors), 14 screenshots refreshed (`c26a34b`); DB 9 tables / 16 foreign keys, UTC seed verified; final report finalised incl. mandatory concise **AI Usage Log (a)–(d)** (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, README, traceability and test plan updated; archives rebuilt; final completion report. No peer-testing claim | ✅ done (see daily log) |
 | **Thu 24 Dec** | **Day 8 peer testing** (3–5 reproducible GitHub Issues with screenshots) + Day 9 fixes; defence preparation | Practical peer-testing session **with the classmate** (student participation required): test the classmate's system using `docs/05-peer-testing/00-peer-testing-plan.md`, file 3–5 real GitHub Issues; receive issues on our system; record real observations honestly; fix any reported problems with regression tests (extra genuine commits allowed); write the peer-testing report from actual evidence; rehearse the demo and defence answers | ⏳ pending — needs the student + a classmate |
 | **Fri 25 Dec** | Day 10 final defence | Individual defence (5–8 minutes) and questions | ⏳ scheduled |
 
 **Was done on Tue 22 Dec vs still pending:** the peer-testing session originally planned for
 Tue 22 Dec was **moved to Thu 24 Dec** by the student; it was **not** performed on 22 Dec. All other
 Tuesday tasks (status review, CR verification, bug audit and fixes, regression, documentation,
-commit and push) were completed and are listed in the daily log.
+commit and push) were completed and are listed in the daily log. The **final development day
+(Wed 23 Dec)** was completed as planned (final verification, report including the AI Usage Log
+section, defence/slides/documentation, archives). The only open item in this schedule is the
+genuine peer-testing session and whatever fixes/report depend on it (Thu 24 Dec).
 
 **Requires the student's own participation (cannot be done by an AI assistant):** the peer-testing
 session and filing of real GitHub Issues on the classmate's repository (Thu 24 Dec), pushing commits
@@ -98,8 +101,8 @@ demo and code explanation.
 | Design review (Day 2 content) | ✅ content ready, ⚠️ late | Present ERD, flowcharts, wireframes, plan as "produced 18 Dec, not on official Day 2" |
 | MVP & Git check (Day 5 content) | ✅ working MVP verified; ⚠️ Git history started on 18 Dec (15 logical commits, single day — not multi-day) | Demo the workflow live; push to GitHub; keep committing each new stage on later days |
 | Change request (Day 6) | ✅ implemented 21 Dec; **re-verified against the official Mid-Term Change document verbatim on 22 Dec** | CR-5A (student rating + admin stats + **instructor Low-Satisfaction Questions → Convert to official FAQ**) and CR-5B (**strict**: only the selected course's passages and FAQs; general FAQs excluded under a filter) — every official clause verified (CR records §8) |
-| Peer testing (Day 8) | ⏳ not yet done | Kit ready (`docs/05-peer-testing/`); **hold the real session with a classmate on Thu 24 Dec** (moved from Tue 22 Dec), file/receive 3–5 issues with screenshots; never fabricate reports |
-| Final defence (Day 10) | ✅ materials ready, ⏳ student practice | 15-file package, demo script, 130 Q&A, 24 exercises, 19 slides, 14 screenshots; rehearse from Thu evening through Fri 25 Dec (defence day in the revised schedule) |
+| Peer testing (Day 8) | ⏳ not yet done | Kit ready (`docs/05-peer-testing/`); **hold the real session with a classmate on Thu 24 Dec** (moved from Tue 22 Dec; not performed on 22 or 23 Dec), file/receive 3–5 issues with screenshots; never fabricate reports |
+| Final defence (Day 10) | ✅ materials ready, ⏳ student practice | 15-file package (finalised 23 Dec), demo script, 130 Q&A, 24 exercises, 19 slides, 14 screenshots; student rehearsal through Fri 25 Dec (defence day in the revised schedule) |
 
 ## 5. Risk Register
 
@@ -114,12 +117,12 @@ demo and code explanation.
 | Change-request wording misinterpreted | Medium | Medium | **Happened on 21 Dec** (titles only): caught by an independent review on 22 Dec, official document read verbatim, gaps fixed with tests and per-clause verification tables |
 | No classmate available for the peer-testing session | Medium | High | Arrange the session on **Thu 24 Dec** with a coursemate; if it truly cannot happen, state it honestly in the report — never invent issues or screenshots |
 
-## 6. Honest Self-Assessment Against the Rubric (updated 22 Dec 2026, evening)
+## 6. Honest Self-Assessment Against the Rubric (updated 23 Dec 2026, final development day)
 
 | Rubric dimension | Points | Current honest estimate | Reason |
 |------------------|--------|-------------------------|--------|
-| System completeness & engineering quality (30) | 30 | Strong (≈ 27–29 if unbroken) | All mandatory Topic 5 workflows plus the official CR-5A (student rating, admin stats, instructor Low-Satisfaction → Convert-to-FAQ) and CR-5B (strict course scope) implemented and verified (134 backend tests, 15 frontend tests, 28 E2E checks, 14 screenshots); the evening audit on 22 Dec found and fixed two timestamp defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; RBAC + ownership; consistent error handling; reproducible setup; clean UI |
-| Process milestones, Git & peer testing (25) | 25 | Improving (≈ 15–19 currently, depends on peer testing) | Milestones were late (honest record kept); Git history now spans 18, 19, 21 and 22 Dec with **47 commits** (pushed and confirmed in sync after each session); peer testing still pending — the student moved the practical session to **Thu 24 Dec** (needs the student + a classmate; conflict with the earlier Wed 23 Dec personal deadline flagged in §3a); AI log is honest |
+| System completeness & engineering quality (30) | 30 | Strong (≈ 27–29 if unbroken) | All mandatory Topic 5 workflows plus the official CR-5A (student rating, admin stats, instructor Low-Satisfaction → Convert-to-FAQ) and CR-5B (strict course scope) implemented and verified (134 backend tests, 15 frontend tests, 28 E2E checks, 14 screenshots); the evening audit on 22 Dec found and fixed two timestamp defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; the final verification on 23 Dec re-ran everything on a freshly initialised database (134 backend, 15 frontend, 28/28 E2E, 0 failures; 9 tables / 16 FKs; UTC seed) with no new defects; RBAC + ownership; consistent error handling; reproducible setup; clean UI |
+| Process milestones, Git & peer testing (25) | 25 | Improving (≈ 15–19 currently, depends on peer testing) | Milestones were late (honest record kept); Git history now spans 18, 19, 21, 22 and 23 Dec with **50 commits** (pushed and confirmed in sync after each session); peer testing still pending — the student moved the practical session to **Thu 24 Dec** (needs the student + a classmate; conflict with the earlier Wed 23 Dec personal deadline flagged in §3a); AI log is honest (final report §9.1 added 23 Dec) |
 | Mid-term change request response (15) | 15 | Strong (≈ 14–15) | First implementation 21 Dec; after the independent review the official Mid-Term Change document was read verbatim and both CRs were corrected/verified on 22 Dec: instructor Low-Satisfaction Questions + Convert-to-FAQ flow (5 integration tests, 3 unit, 3 Vitest, 7 E2E checks) and strict CR-5B FAQ scoping (updated/new tests); per-clause verification tables in both CR records; 134 backend tests, 28 E2E checks |
 | Live defence & code mastery (30) | 30 | **Decided by the student's own preparation** | Target Excellent 26–30 requires the student to understand and explain backend logic, SQL, API flow, security and edge cases — study plan in §3 (updated package now covers CR-5A/CR-5B too) |
 

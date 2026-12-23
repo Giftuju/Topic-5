@@ -1,6 +1,6 @@
 # Test Plan and Genuine Test Results
 
-**Execution dates:** 18, 19, 21 and 22 December 2026 — **last full run: 22 December 2026 (evening)**, re-run after the audit fixes (fresh `updatedAt` responses via `saveAndFlush`; UTC seed timestamps) on top of the official-document corrections (CR-5A instructor flow completed, CR-5B FAQ scoping corrected)
+**Execution dates:** 18, 19, 21, 22 and 23 December 2026 — **final verification run: 23 December 2026 (final development day, freshly initialised database)** with identical results to the previous full run on 22 December 2026 (evening, after the audit fixes: fresh `updatedAt` responses via `saveAndFlush`; UTC seed timestamps) on top of the official-document corrections (CR-5A instructor flow completed, CR-5B FAQ scoping corrected)
 **Environment:** Apple M1, macOS 27, Oracle JDK 27, Maven 3.10.3, MySQL 8.4.13 (Homebrew), Node 26.15.1, Chrome (headless via playwright-core 1.66.1).
 **Honesty rule:** every result below was actually executed; nothing is marked passed without an observed run.
 
@@ -101,6 +101,8 @@ BUILD SUCCESS
 > seeded FAQ 1 `createdAt` not in the future), `DocumentIntegrationTest` (update response `updatedAt`
 > after before) and `AdminManagementIntegrationTest` (category/course/user update `updatedAt` newer) —
 > so the test count stayed **134** (no new test methods).
+>
+> **Final verification re-run on 23 December 2026 (final development day, `mysql -u root < database/init.sql` executed fresh, backend restarted):** `Tests run: 134, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (25.2 s). No code changed since 22 Dec; the same 134 tests passed.
 
 ### Defects found by these tests during development (all fixed before the final run)
 
@@ -125,6 +127,8 @@ BUILD SUCCESS
 
 Result: `Test Files 4 passed (4) · Tests 15 passed (15)`.
 
+Re-run on 23 December 2026 (final verification): `Test Files 4 passed (4) · Tests 15 passed (15)`; `npm run build` success.
+
 ---
 
 ## 4. Browser End-to-End Test (28 checks, real Chrome, 22 Dec 2026)
@@ -140,6 +144,10 @@ successfully — no check was removed or weakened.
 **Re-run on 22 Dec 2026 (evening), after the audit fixes and on a freshly reset database:**
 **28/28 passed**, 0 console errors. Screenshots 03, 04, 06, 07, 08, 10, 11, 13 and 14 were refreshed
 (commit `8be5640`) so the corrected timestamps/time zones are visible in the evidence.
+
+**Final verification re-run on 23 December 2026 (fresh `course_qa` from `database/init.sql`,
+backend restarted):** **28/28 passed**, 0 console errors; the 14 screenshots were recaptured with
+23 Dec timestamps (11 files updated in commit `c26a34b`).
 
 | # | Check | Result | Evidence |
 |---|-------|--------|----------|
@@ -192,7 +200,9 @@ the 9th table on 21 Dec, the schema check (MAN-26) was re-verified with `informa
 other earlier scenarios are covered by the automated suites and the 28-check E2E run on the 9-table
 schema (no manual curl re-run of MAN-01…25 is claimed for 21/22 Dec). **New checks MAN-27…MAN-35
 were executed live on 22 Dec 2026 (evening) against the rebuilt backend and a freshly initialised
-9-table database, after the audit fixes.**
+9-table database, after the audit fixes.** The final verification on 23 Dec re-ran the automated
+suites and the 28-check E2E on a fresh database; no additional manual curl checks were executed
+that day.
 
 | ID | Requirement / case | Request | Expected | Actual | Status |
 |----|--------------------|---------|----------|--------|--------|
@@ -266,7 +276,7 @@ were executed live on 22 Dec 2026 (evening) against the rebuilt backend and a fr
 | Query history isolation | IT `queryHistoryIsPrivateToItsOwner` | PASS |
 | Database consistency | IT deletion keeps snapshot; MAN-20 SQL check; Hibernate `validate`; FK constraints | PASS |
 | Document deletion and updating | IT `deletingADocumentRemovesItsChunks…`, `ownerCanUpdateMetadataAndMove…` | PASS |
-| Regression testing | Full suite (**134 tests since 22 Dec**, including the verified CR-5A/CR-5B) re-run after every fix; E2E re-run after fixes — re-run on 22 Dec evening after the audit fixes: 134 backend, 15 Vitest, 28/28 E2E | PASS |
+| Regression testing | Full suite (**134 tests since 22 Dec**, including the verified CR-5A/CR-5B) re-run after every fix; E2E re-run after fixes — re-run on 22 Dec evening after the audit fixes (134 backend, 15 Vitest, 28/28 E2E) and again on 23 Dec final verification on a fresh database (134 backend, 15 Vitest, build OK, 28/28 E2E, 0 console errors) | PASS |
 | Timestamp accuracy (22 Dec audit) | IT assertions in `FeedbackIntegrationTest`, `FaqIntegrationTest`, `DocumentIntegrationTest`, `AdminManagementIntegrationTest` (fresh `updatedAt`, UTC seed not in the future); MAN-27…MAN-29 | PASS |
 
 ---
@@ -276,7 +286,7 @@ were executed live on 22 Dec 2026 (evening) against the rebuilt backend and a fr
 * A real > 20 MB upload through HTTP was **not executed**; the limit is covered by `FileValidatorTest.rejectsFilesAboveTheConfiguredSizeLimit` (lowered threshold) and Spring multipart configuration (`max-file-size: 20MB`). The 413 handler path is therefore verified at unit level and by configuration review, not by a live 21 MB request.
 * E2E was executed with headless Google Chrome only (no Firefox/Safari run).
 * No load/performance testing beyond observed 3–84 ms search times on the sample corpus.
-* Peer testing (Day 8) has **not** happened yet — it requires the student and a classmate to hold the session and file 3–5 real GitHub Issues with screenshots; nothing is claimed until that is done. It was **not** performed on 22 Dec; the student rescheduled the practical session to **Thursday 24 December 2026** (conflict with the earlier personal deadline of Wed 23 Dec evening is flagged in `development-plan.md` §3a).
+* Peer testing (Day 8) has **not** happened yet — it requires the student and a classmate to hold the session and file 3–5 real GitHub Issues with screenshots; nothing is claimed until that is done. It was **not** performed on 22 or 23 Dec; the student rescheduled the practical session to **Thursday 24 December 2026** (conflict with the earlier personal deadline of Wed 23 Dec evening is flagged in `development-plan.md` §3a).
 * The Day 6 change requests: CR-5A/CR-5B were first implemented on 21 Dec 2026; on 22 Dec the official Mid-Term Change document was read verbatim, the missing instructor Low-Satisfaction → Convert-to-FAQ flow was added and CR-5B FAQ scoping was corrected to strict. They are covered by the automated tests, the E2E run, the direct SQL inspection and the live manual checks MAN-30/MAN-31/MAN-33 (strict scoping, unknown course, feedback validation) and MAN-32 (Low-Satisfaction access + Convert to FAQ) executed on 22 Dec evening.
 * Low-Satisfaction Questions are grouped by normalised query text (paraphrases appear separately); questions asked with "All courses" are visible to administrators only; the FAQ answer is written by the instructor in the prefilled form (nothing is auto-generated); there is no separate category-level filter parameter (the course dropdown groups courses by category; the SQL condition is `course_id`, per the official acceptance point).
 * Answer-feedback comments are stored and displayed as plain text with a 500-character limit; there is no automated moderation or spam protection.
