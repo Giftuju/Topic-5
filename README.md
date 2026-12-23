@@ -97,8 +97,9 @@ course-qa/
 │   ├── valid/                    ← 4 demonstration course documents (PDF, DOCX, TXT, MD)
 │   ├── invalid/                  ← 8 edge-case files (empty, fake, scanned, locked, corrupted…)
 │   └── tools/GenerateSamples.java← reproducible generator for all sample files
-├── slides/                       ← 19-slide HTML presentation deck + presenting guide
-│   ├── courseqa-defence-slides.html ← self-contained slides (open in Chrome, arrow keys, print to PDF)
+├── slides/                       ← final 23-slide PowerPoint deck + guide (earlier 19-slide HTML preview kept)
+│   ├── courseqa-defence-slides.pptx ← final PowerPoint deck (16:9, speaker notes on every slide; open in PowerPoint)
+│   ├── courseqa-defence-slides.html ← earlier self-contained 19-slide HTML preview (open in Chrome, arrow keys, print to PDF)
 │   └── README.md
 └── docs/
     ├── 00-project-management/    ← development plan, environment report
@@ -364,5 +365,5 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | AI usage log (honest) | `docs/06-report/ai-usage-log.md` |
 | Project technical glossary | `docs/glossary/project-technical-glossary.md` |
 | **Technical understanding package (progress presentation, code walkthrough, Q&A bank, exercises, demo script)** | `docs/07-defence/README.md` |
-| **Presentation slides (19 slides) + presenting guide** | `slides/courseqa-defence-slides.html`, `slides/README.md` |
+| **Presentation slides — final 23-slide PowerPoint deck + presenting guide** | `slides/courseqa-defence-slides.pptx`, `slides/README.md` (earlier 19-slide HTML preview: `slides/courseqa-defence-slides.html`) |
 | Screenshots captured by the E2E test | `docs/screenshots/` |

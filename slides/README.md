@@ -1,64 +1,47 @@
 # CourseQ — Presentation Slides
 
-**File:** `courseqa-defence-slides.html` — a self-contained **19-slide** presentation (HTML + CSS + a
-few lines of JavaScript), updated on 21 December 2026 to include the mid-term change requests
-**CR-5A — Answer Feedback** and **CR-5B — Course-Scoped Filtering**, updated on 22 December
-2026 with the verified official CR state, the evening audit-fix summary and the revised personal
-schedule, and updated on 23 December 2026 with the final-verification status (slides 15, 17, 18).
-No internet, no extra software
-and no build step are needed.
+**Primary file:** `courseqa-defence-slides.pptx` — the **final 23-slide PowerPoint deck** (16:9 widescreen, 23 December 2026) used for the individual defence. Every slide has **speaker notes** with a short talk track. All text, diagrams and cards are native, editable PowerPoint shapes; the real product screenshots are embedded images.
+
+An earlier 19-slide interactive HTML deck (`courseqa-defence-slides.html`) is kept in this folder as a browser preview. It is not the submitted deck; the PowerPoint version above is the final one.
 
 ## How to open and present
 
-1. Double-click `courseqa-defence-slides.html` (it opens in Chrome/Safari/Edge), or run:
+1. Double-click `courseqa-defence-slides.pptx` (or run `open` on the file below), or open it in Microsoft PowerPoint:
 
    ```bash
-   open "/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/course-qa/slides/courseqa-defence-slides.html"
+   open "/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/course-qa/slides/courseqa-defence-slides.pptx"
    ```
 
-2. Press **F11** (or ⌘ + Ctrl + F) for full screen.
-3. Navigate with **→ / Space / Page Down** (next) and **← / Page Up** (previous); **Home / End** jump
-   to the first/last slide. The **Prev / Next** buttons and the progress bar are at the bottom-right.
-4. Deep link to a slide: add `#slide=9` to the address (e.g. `…slides.html#slide=9`).
+2. Press **F5** (or **⌘ + Shift + Return**) to start the slideshow. Use **→ / Space** for the next slide and **←** to go back.
+3. Open **View → Notes Page** (or Presenter View) to read the speaker notes for each slide while rehearsing or presenting.
+4. In PowerPoint: **File → Export → PDF** (or **⌘ + P** → Save as PDF) makes a backup/print copy.
 
-## Export to PDF (for submission or printing)
+## What the 23 slides cover
 
-In Chrome: **⌘ + P** → Destination **Save as PDF** → Layout **Landscape** → Margins **None** →
-tick **Background graphics** → Save. The print stylesheet puts one slide per landscape page and
-hides the navigation buttons.
+| Part | Slides | Content |
+|------|--------|---------|
+| Opening | 1 | Title — CourseQ: from course documents to cited answers |
+| **The product** | 2–7 | The problem and insight · scope and requirements · three roles and permissions · the complete workflow in one loop · the journey in five real screens · **annotated real search result explained element by element** |
+| **Part 02 — Inside the system** | 8–14 | Technology stack and why · layered architecture with async pipeline and error shape · ERD-style database design (9 tables, 16 foreign keys) · document pipeline (validate → extract → chunk → ready) · explainable retrieval and FAQ rules · worked example of one question through every layer |
+| **Part 03 — Changes & safeguards** | 15–18 | CR-5A Answer Feedback & instructor Convert-to-FAQ · CR-5B strict course-scoped filtering · security in depth |
+| **Part 04 — Verification & craft** | 19–22 | Testing and verification evidence (134 / 15 / 28 / 35) · design decisions · code map (where the logic lives) |
+| Closing | 23 | Summary, repository link and Q&A |
 
-## Suggested timing (for the 5–8 minute defence)
+Chapter dividers (slides 8, 15 and 19) include progress bars and the topics covered in that part.
 
-| Slides | Time | Purpose |
-|--------|------|---------|
-| 1–2 | 0:40 | Title, problem and solution |
-| 3–4 | 0:50 | Roles and scope against Topic 5 requirements |
-| 5–6 | 0:50 | Stack and architecture |
-| 7–8 | 0:50 | Database design (9 tables) and document pipeline |
-| 9–10 | 0:50 | Search formulas and history / privacy |
-| 11–12 | 1:00 | **Official mid-term changes: CR-5A Answer Feedback (incl. instructor Low-Satisfaction → Convert to FAQ), CR-5B strict Course-Scoped Filtering** (with screenshots 09/11/12/14) |
-| 13 | 0:35 | Security engineering |
-| 14–15 | 0:45 | Screenshot and test evidence (134 / 15 / 28 / 26) |
-| 16–17 | 0:50 | Real problems fixed, honest status |
-| 18–19 | 0:25 | Next steps → hand over to live demo / Q&A |
+## Editing the PowerPoint
 
-(≈ 7 minutes in total — within the 5–8 minute defence window. If time is short, slides 11–12 can be
-summarised in one sentence and demonstrated live instead.)
+- The deck is designed with the **Avenir Next** family (available on macOS) and **Menlo** for code snippets. If you present on a Windows machine, PowerPoint will substitute similar fonts; for a fully consistent look export a PDF on this Mac first.
+- All headings, cards, arrows and diagrams are editable shapes and text boxes — edit the `.pptx` directly in Microsoft PowerPoint.
+- Colours: deep navy `#0C1D36`, teal `#0E7490`, blue `#2563EB`, purple `#7D3C98`-family accents, amber `#B45309`, light background `#F5F8FC`.
+- Screenshots come from `docs/screenshots/` and were captured by the real-Chrome E2E run (`npm run test:e2e`). Pre-framed copies are embedded in the deck; replacing them is not required unless screenshots are retaken.
 
-For the **3–5 minute live demo** after the slides, follow
-`docs/07-defence/11-progress-demo-script.md`.
+## Keeping numbers accurate
 
-## Editing the slides
+Numbers shown in the deck match the documents as of **23 December 2026**: **134** backend tests (77 unit + 57 integration), **15** frontend Vitest tests, **28/28** Chrome E2E checks (0 console errors, 14 screenshots), **35** manual API checks (MAN-01…26 + MAN-27…35), **9 tables / 16 foreign keys**, **50 commits at the morning verification — 51 commits after the PowerPoint commit** (17 + 7 + 12 + 11 + 4 across 18–23 Dec). Sources: `docs/03-testing/test-plan-and-results.md`, `docs/00-project-management/daily-log.md`, `docs/06-report/final-project-report.md`. If peer-testing fixes add commits or tests, update slides 16 and 20 and the same documents.
 
-The deck is plain HTML: each slide is a `<section class="slide">…</section>` block in
-`courseqa-defence-slides.html` (the first one also has class `title-slide`). Edit the text directly,
-keep the classes, save, refresh the browser. The screenshots on slides 12, 14 and 15 are loaded
-from `../docs/screenshots/` (relative path), so keep the `slides/` folder inside the repository.
-(Slide 11 is text-only; slide 12 shows `09-student-course-faqs.png` and `10-admin-feedback.png`.)
+The 35 manual checks include the edge cases on slide 6/7: unauthorised access (403), duplicate FAQ question (409), invalid/scanned uploads, unknown course filter (400), and HTML/SQL characters in a query.
 
-**Keep numbers accurate:** test counts shown (**134 backend, 15 frontend, 28 E2E, 35 manual**, 9 tables,
-16 foreign keys, 50 commits) match `docs/03-testing/test-plan-and-results.md` as of 23 December 2026 —
-update both if tests change. The schedule shown on slides 17–18 reflects the final personal plan
-(Wed 23 Dec final development day completed, Thu 24 Dec peer testing, Fri 25 Dec defence; official
-day-number milestones kept, conflict with the earlier Wed 23 Dec personal deadline flagged in
-`docs/00-project-management/development-plan.md` §3a).
+## Earlier HTML preview (kept for reference)
+
+`courseqa-defence-slides.html` is a self-contained 19-slide HTML+CSS+JavaScript deck from 22 December. Open it in Chrome/Safari/Edge; arrow keys navigate; `#slide=9` deep-links; printing to PDF puts one slide per landscape page. Its content is the earlier version with status slides; use the PowerPoint above for the final presentation.

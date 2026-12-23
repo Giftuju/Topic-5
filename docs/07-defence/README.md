@@ -22,7 +22,7 @@ initialised database.
 > evening is flagged in `../00-project-management/development-plan.md` §3a. The **official
 > Mid-Term Change document was read verbatim on 22 December 2026**; the CR-5A instructor flow was
 > completed and CR-5B corrected to strict FAQ scoping (see the CR records §8). Git history:
-> **50 commits** across 18, 19, 21, 22 and 23 Dec 2026 (author Giftuju), remote
+> **51 commits** across 18, 19, 21, 22 and 23 Dec 2026 (author Giftuju), remote
 > https://github.com/Giftuju/Topic-5. See `01-project-overview-and-status.md`.
 
 ## How the 17 requested items map to this package
@@ -58,7 +58,7 @@ initialised database.
 | UI wireframes + screenshot references | `../02-design/ui-wireframes.md` |
 | Test plan, 134 backend + 15 frontend + 28 E2E + 35 manual results (26 on 18 Dec + 9 on 22 Dec) | `../03-testing/test-plan-and-results.md` |
 | Change request records (CR-5A Answer Feedback, CR-5B Course-Scoped Filtering — both with verbatim official text and verification tables §8) | `../04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
-| Presentation slides (19 slides, HTML deck + presenting guide) | `../../slides/courseqa-defence-slides.html`, `../../slides/README.md` |
+| Presentation slides — final **23-slide PowerPoint deck** + presenting guide (earlier 19-slide HTML preview kept) | `../../slides/courseqa-defence-slides.pptx`, `../../slides/README.md` (`../../slides/courseqa-defence-slides.html`) |
 | Honest AI usage log | `../06-report/ai-usage-log.md` |
 | Final project report material | `../06-report/final-project-report.md` |
 | Honest daily work log | `../00-project-management/daily-log.md` |

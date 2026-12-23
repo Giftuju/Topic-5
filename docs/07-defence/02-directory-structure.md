@@ -1,17 +1,17 @@
 # 2. Complete Project Directory Structure
 
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
-The tree below lists **every tracked file** (**229 files** after the 22 Dec 2026 official-document
-corrections and evening audit, which added `AGENTS.md`; unchanged by the 23 Dec final verification —
-no files were added or removed; the first version of this package listed 183 files). Generated
-folders that are **not** part of the
+The tree below lists **every tracked file** (**230 files** after the 23 Dec 2026 final development
+work, which added the final 23-slide PowerPoint deck `slides/courseqa-defence-slides.pptx` on top
+of the 229 files from the 22 Dec official-document corrections and evening audit; the first version
+of this package listed 183 files). Generated folders that are **not** part of the
 repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 50 commits: 18, 19, 21, 22 and 23 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 51 commits: 18, 19, 21, 22 and 23 Dec 2026)
 
 ```
 course-qa/
@@ -249,6 +249,11 @@ course-qa/
 │       ├── format.spec.js            (4 tests) formatters & citations
 │       ├── faqPrefill.spec.js        (3 tests) CR-5A Convert-to-FAQ prefill helper
 │       └── e2e/smoke.e2e.mjs         Real-Chrome 28-check workflow test + screenshots incl. CR-5A instructor conversion and strict CR-5B (run with npm run test:e2e)
+│
+├── slides/                           ← presentation decks
+│   ├── courseqa-defence-slides.pptx  Final 23-slide PowerPoint deck with speaker notes (16:9; added 23 Dec 2026)
+│   ├── courseqa-defence-slides.html  Earlier self-contained 19-slide HTML preview (open in Chrome; arrow keys; print to PDF)
+│   └── README.md                     How to open, present, edit and export the final PowerPoint deck
 │
 └── docs/
     ├── 00-project-management/

@@ -59,7 +59,7 @@ project. Keep this file growing as new terms are met.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **50 commits** across 18, 19, 21, 22 and 23 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **51 commits** across 18, 19, 21, 22 and 23 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H

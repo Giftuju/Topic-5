@@ -353,7 +353,7 @@ documentation only.
 * **Honest timeline:** real work started on **18 December 2026** (before that only the two
   instructor documents existed). Day 2 design and Day 5 MVP artefacts were therefore produced
   late; this is recorded in `docs/00-project-management/development-plan.md` and `daily-log.md`.
-* **Real work days and commits (50 commits in total):**
+* **Real work days and commits (51 commits in total):**
 
 | Date | Commits | Content |
 |------|--------:|---------|
@@ -361,7 +361,7 @@ documentation only.
 | 19 Dec 2026 | 7 | Daily log, change-request template, peer-testing kit; four code-quality fixes (`HighlightService` order, security auto-config, repository cleanup, env-configurable search limits) |
 | 21 Dec 2026 | 12 | Five extra edge-case tests; 17-slide deck; CR-5A + CR-5B first implementation (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates (deck extended to 19 slides); GitHub sync record |
 | 22 Dec 2026 | 11 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates. **Evening audit:** `saveAndFlush` fresh `updatedAt` responses + UTC seed timestamps with regression assertions (`40fa7e6`), refreshed screenshots (`8be5640`), `AGENTS.md`, manual checks MAN-27…MAN-35, revised schedule docs |
-| 23 Dec 2026 | 3 | **Final development day:** final verification on a freshly initialised database (backend 134, frontend 15, build success, Chrome E2E 28/28, 0 console errors), 14 screenshots refreshed (`c26a34b`); 9 tables / 16 foreign keys and UTC seed confirmed; final report completed incl. the required concise **AI Usage Log (a)–(d)** (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan finalised; archives rebuilt; no peer-testing claim |
+| 23 Dec 2026 | 4 | **Final development day:** final verification on a freshly initialised database (backend 134, frontend 15, build success, Chrome E2E 28/28, 0 console errors), 14 screenshots refreshed (`c26a34b`); 9 tables / 16 foreign keys and UTC seed confirmed; final report completed incl. the required concise **AI Usage Log (a)–(d)** (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan finalised; archives rebuilt; no peer-testing claim. **Evening:** final 23-slide PowerPoint deck (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style database diagram) added to the repository and slide references/docs updated |
 | 24 Dec 2026 | *to be added* | Genuine peer-testing session with a classmate (Day 8 content), real GitHub Issues, fixes with regression tests if needed (Day 9 content), peer-testing report from actual evidence, defence rehearsal |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
@@ -369,7 +369,8 @@ documentation only.
   work session (21 Dec: `8dc5bd7`, 35 commits; 22 Dec: 47 commits after the official-document
   corrections, the evening audit fixes and the documentation updates; 23 Dec: 50 commits after the
   final verification screenshots `c26a34b`, the final documentation and the defence/slides
-  updates).
+  updates, then **51 commits** after the final 23-slide PowerPoint deck was added with the slide
+  reference updates).
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
@@ -537,7 +538,7 @@ Upgrade an existing database instead of recreating it:
 | Working notes for AI assistants/developers | `AGENTS.md` |
 | AI usage log and this report material (incl. §9.1 concise AI Usage Log (a)–(d)) | `docs/06-report/ai-usage-log.md`, `final-project-report.md` |
 | Defence package (overview, code reference, 130 Q&A, 24 exercises, demo script, glossary) | `docs/07-defence/` (15 files) |
-| Presentation slides (19 slides) and guide | `slides/courseqa-defence-slides.html`, `slides/README.md` |
+| Presentation slides (final **23-slide PowerPoint deck**) and guide | `slides/courseqa-defence-slides.pptx`, `slides/README.md` (earlier 19-slide HTML preview: `slides/courseqa-defence-slides.html`) |
 | Real screenshots (14) | `docs/screenshots/` |
 | Daily log and plan | `docs/00-project-management/daily-log.md`, `development-plan.md` |
 | Setup, accounts, API, security summary | `README.md` |

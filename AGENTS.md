@@ -79,11 +79,14 @@ created that day as the single quick-start context for assistants and developers
   * Browser E2E: **28 checks passed**, **14 screenshots** in `docs/screenshots/`
     (`cd frontend && npm run test:e2e`, fresh `course_qa` + both servers running).
   * Manual API checks: MAN-01…MAN-26 (18 Dec) + MAN-27…MAN-35 (22 Dec) in the test plan.
+* **Presentation deck:** `slides/courseqa-defence-slides.pptx` — final **23-slide PowerPoint** with
+  speaker notes, annotated result page and ERD-style database diagram (added 23 Dec 2026 evening);
+  `slides/courseqa-defence-slides.html` is the earlier 19-slide interactive preview.
 * **Archives:** `~/Desktop/CourseQ_Source_Code_Study.zip` (sanitized study copy; its `COMMIT_ID.txt`
   records the commit) and `../course-qa-technical-package.zip` (tracked files only) — both rebuilt
-  at the final commit of 23 Dec 2026 after the last documentation commit (50 commits).
-* **Git:** real work days 18, 19, 21, 22, 23 Dec 2026; **50 commits** after 23 Dec (17 on 18 Dec,
-  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 3 on 23 Dec); every commit has a real timestamp and
+  at the final commit of 23 Dec 2026 after the PowerPoint/slide-reference commit (51 commits).
+* **Git:** real work days 18, 19, 21, 22, 23 Dec 2026; **51 commits** after 23 Dec (17 on 18 Dec,
+  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec); every commit has a real timestamp and
   the trailer `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote
   `origin/main` kept in sync after each session (final `main` = `origin/main` after the 23 Dec
   commits).
@@ -106,7 +109,7 @@ given in the instructor documents):**
 | Date | Plan |
 |------|------|
 | **Tue 22 Dec** | Official-document verification/correction of CR-5A/CR-5B (done); audit fixes (stale `updatedAt` responses, UTC seed timestamps); functional checks, full regression, docs (done) |
-| **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d) and corrected screenshot counts; defence package/slides/AGENTS/plan/test plan updated; 3 commits that day (50 total); archives rebuilt and pushed. No peer-testing claim |
+| **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d) and corrected screenshot counts; defence package/slides/AGENTS/plan/test plan updated; final 23-slide PowerPoint deck (`slides/courseqa-defence-slides.pptx`) added in the evening; 4 commits that day (51 total); archives rebuilt and pushed. No peer-testing claim |
 | **Thu 24 Dec — Peer Testing & Defence Preparation** | Real peer-testing session with a classmate (official Day 8 content): test their app, they test CourseQ, record genuine GitHub Issues with screenshots (3–5 each direction), implement/verify any necessary fixes, complete the peer-testing report from actual evidence, rehearse the live demo, prepare for the defence |
 | **Fri 25 Dec — Individual Defence** | Live defence (official Day 10 content): 3–5 min demo + 2–3 min code Q&A; system operational, reproducible and documented |
 
@@ -189,7 +192,8 @@ reset it before each test with `backend/src/test/resources/db/reset-test-data.sq
   goes to `docs/05-peer-testing/` only from what actually happens.
 * Wednesday 23 December (final development day) COMPLETED: comprehensive verification (134 / 15 /
   28 E2E on a fresh database), final report incl. §9.1 AI Usage Log (a)–(d), defence/slides/
-  documentation reconciled, archives rebuilt, 3 commits (50 total). Remaining: genuine peer testing
+  documentation reconciled, final 23-slide PowerPoint deck added to the repository, archives
+  rebuilt, 4 commits (51 total). Remaining: genuine peer testing
   on Thu 24 Dec (student + classmate), fixes and peer-testing report from real evidence, defence
   rehearsal; individual defence Fri 25 Dec.
 * Low-Satisfaction Questions: grouped by normalised query text; questions asked with "All courses"
