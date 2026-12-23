@@ -8,20 +8,21 @@ screenshots) on Git Issues**; owners fix and close the issues on Day 9.
 really been reproduced on the classmate's system, with real screenshots attached to the Git Issue.
 Issues received on our repository are fixed only after verification and closed on Day 9.
 
-**Status:** ⏳ **scheduled for Thursday 24 December 2026** — not yet performed as of this plan
-update. The practical session was moved from Tuesday 22 December by the student on 22 Dec evening;
-the official milestone label remains **Day 8** of the course guidelines (day numbers only, no
-calendar dates). Peer testing was **not** performed on 22 Dec. Partner name and repository URL
-are filled in only when they are really known; nothing below is evidence until the session
-actually happens. See `docs/00-project-management/development-plan.md` §3a for the conflict flag
-with the student's earlier personal deadline of Wed 23 Dec evening.
+**Status:** ✅ **completed on the evening of Wednesday 23 December 2026** with classmate
+**Anthony Jay** (GitHub `Anthony-Jay1`, repository https://github.com/Anthony-Jay1/Topic-6),
+ahead of the rescheduled Thursday 24 December slot. The official milestone label remains **Day 8**
+of the course guidelines (day numbers only, no calendar dates). Real GitHub Issues were filed in
+both directions; the Day 9 triage and the one genuine fix were completed in the early hours of
+24 December 2026. Everything in §4–§6 is recorded from the real issues, timestamps and
+verification runs. **Honest limitation:** none of the six GitHub issue bodies contained an attached
+screenshot (recorded in §6).
 
 | Session info | Value |
 |--------------|-------|
-| Date / time | **Thursday 24 December 2026** (exact time to agree with the partner) |
-| Partner name | _to fill_ |
-| Partner repository URL | _to fill_ |
-| Their system type (topic) | _to fill_ |
+| Date / time | **Wednesday 23 December 2026 (evening, CST = UTC+8)** — student filed issues on the partner's repo 20:20–20:21 CST; the partner filed issues on ours 23:49–23:51 CST; triage and fix completed 24 Dec 2026 early hours |
+| Partner name | **Anthony Jay** — GitHub `Anthony-Jay1` |
+| Partner repository URL | https://github.com/Anthony-Jay1/Topic-6 |
+| Their system type (topic) | Topic 6 project (`Anthony-Jay1/Topic-6`) |
 | My repository URL given to partner | https://github.com/Giftuju/Topic-5 |
 
 ---
@@ -36,9 +37,10 @@ with the student's earlier personal deadline of Wed 23 Dec evening.
   window for the peer's system.
 - [ ] Plan ~45–60 minutes: first 5 min demo by both, then 25 min testing each, then file issues.
 
-## 1a. Thursday 24 December — session runbook (quick start)
+## 1a. Session runbook (quick start — used on Wednesday 23 December 2026)
 
-_(Moved from Tuesday 22 December; the runbook steps are unchanged.)_
+_(Prepared earlier for the original 24 December slot; the session was held on 23 December 2026 and
+these are the steps used.)_
 
 ### What the partner needs to test CourseQ (quick facts to send them)
 
@@ -71,7 +73,7 @@ _(Moved from Tuesday 22 December; the runbook steps are unchanged.)_
      partner to open **3–5 issues** with screenshots using the same template (clearly written from
      the tester's point of view). If the partner cannot use GitHub, they send you the text and
      screenshots, and you open the issue with the first line `Reported by <partner name> during
-     peer testing on 2026-12-24` and attach their real screenshot — never invent an issue.
+     peer testing on 2026-12-23` and attach their real screenshot — never invent an issue.
 5. **0:50–1:00 — record.** Copy the real issue links into the trackers in sections 4 and 5 and
    fill section 6. Save the real screenshots (filed and received) under `docs/05-peer-testing/`
    with names like `peer-search-01.png` / `received-01.png`.
@@ -223,36 +225,44 @@ PASS or an issue number.
 
 ## 4. Tracker — issues I file on the partner's repository
 
-Fill only real issues that were filed on the partner's Git Issues.
+Filed by the student (GitHub `Giftuju`) on **Anthony-Jay1/Topic-6** on Wednesday 23 December 2026
+(20:20–20:21 CST). All three used the issue template and were closed by the partner on 23 Dec 2026
+23:08 CST.
 
 | # | Issue title | Partner repo issue link | Severity | Status (open/closed) |
 |---|-------------|-------------------------|----------|----------------------|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | [Usability] Unsaved bonus application data is lost without warning | https://github.com/Anthony-Jay1/Topic-6/issues/1 | Low | Closed by partner (23 Dec 2026 23:08 CST) |
+| 2 | [Usability] Missing supported file formats and upload size instructions | https://github.com/Anthony-Jay1/Topic-6/issues/2 | Low | Closed by partner (23 Dec 2026 23:08 CST) |
+| 3 | [Validation] Negative category point cap silently changes to zero | https://github.com/Anthony-Jay1/Topic-6/issues/3 | Low (CR-6A) | Closed by partner (23 Dec 2026 23:08 CST) |
+| 4 | — | — | — | — |
+| 5 | — | — | — | — |
 
 ## 5. Tracker — issues the partner files on our repository (fix on Day 9)
 
+Received on `https://github.com/Giftuju/Topic-5/issues` from **Anthony-Jay1** on 23 Dec 2026
+23:49–23:51 CST. Each was verified against the live system, answered with evidence and closed.
+
 | # | Issue (GitHub link) | Summary | Root cause | Fix commit | Regression run | Closed on |
 |---|---------------------|---------|------------|------------|----------------|-----------|
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
-| 4 | | | | | | |
-| 5 | | | | | | |
+| 1 | [#1](https://github.com/Giftuju/Topic-5/issues/1) [Authentication] Incorrect password is not handled properly | Reported that an incorrect password was not handled properly | **Not reproducible / works as expected:** wrong password → HTTP 401 `UNAUTHORIZED`, message "Invalid username or password"; real Chrome stays on `/login` and shows "Invalid username or password"; no token | — (no code change) | `AuthSecurityIntegrationTest` wrong-password test; live API + Chrome verification (MAN-03) | 24 Dec 2026 (comment + close) |
+| 2 | [#2](https://github.com/Giftuju/Topic-5/issues/2) [Ask / Search] Short technical abbreviations fail to retrieve relevant course materials | Reported SQL / PK / FK / 2NF returning nothing | **Not reproducible with real materials:** at test time the CS301 course held an unrelated PDF (ChatGPT prompt text) and the SE302 file; none contained the abbreviations. With official CS301 sample: `SQL` → 1 passage (90.0), `2NF` → FAQ + 3 passages, `Primary key` → FAQ + 5 passages, `Foreign key` → FAQ + 5 passages, `Second normal form` → 2 passages; `PK`/`FK` occur 0 times in the material (spelled out). Abbreviation synonym expansion is a future enhancement | — (no code change) | API searches on fresh DB after uploading `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` | 24 Dec 2026 (comment + close) |
+| 3 | [#3](https://github.com/Giftuju/Topic-5/issues/3) [FAQ Management] FAQ questions containing only punctuation can be saved | `????!!!!!` saved as an FAQ question (found as FAQ #101 in the DB) | `@NotBlank` accepted non-blank punctuation-only strings; no letter/digit content rule on `FaqRequest.question` | `bfeb82e` | Regression assertions in `FaqIntegrationTest.faqValidationRejectsMissingQuestionOrAnswer` (create + update); `mvn test` 134 pass; `npm test` 15 pass; fresh-DB Chrome E2E 28/28 pass; live API 400 + real-UI alert | 24 Dec 2026 (comment + close) |
+| 4 | — | — | — | — | — | — |
+| 5 | — | — | — | — | — | — |
 
 **Day 9 fix routine for each received issue:** reproduce → confirm cause in code → write/adjust a
 test that fails → fix → run `mvn test` + `npm test` + E2E → commit `fix(scope): … (closes #N)` →
 close the issue with a comment referencing the commit.
 
-## 6. Session summary (fill after the session)
+## 6. Session summary
 
 | Item | Value |
 |------|-------|
-| Issues filed on partner's repo (target 3–5) | __ |
-| Issues received on our repo | __ |
-| What went well | |
-| What the partner found confusing in our UI/README | |
-| Follow-up work for Day 9 | |
+| Session date/time | **Wednesday 23 December 2026, evening CST (UTC+8)** — student filed issues on partner's repo 20:20–20:21 CST; partner filed issues on ours 23:49–23:51 CST; triage/fix completed 24 Dec 2026 early hours |
+| Partner | **Anthony Jay** — GitHub `Anthony-Jay1` — repository https://github.com/Anthony-Jay1/Topic-6 |
+| Issues filed on partner's repo (target 3–5) | **3** — [#1](https://github.com/Anthony-Jay1/Topic-6/issues/1), [#2](https://github.com/Anthony-Jay1/Topic-6/issues/2), [#3](https://github.com/Anthony-Jay1/Topic-6/issues/3); all closed by the partner 23 Dec 2026 23:08 CST |
+| Issues received on our repo | **3** — [#1](https://github.com/Giftuju/Topic-5/issues/1), [#2](https://github.com/Giftuju/Topic-5/issues/2), [#3](https://github.com/Giftuju/Topic-5/issues/3); **1 confirmed and fixed** (`bfeb82e`), **2 verified not reproducible** and closed with evidence |
+| What went well | Real two-way GitHub issue exchange; tester exercised authentication, search with short terms and FAQ management; one genuine input-validation defect (#3) found and fixed with regression assertions; fix verified in API, automated tests and real browser |
+| What the partner found confusing in our UI/README | Issues #1–#3; two were not reproducible as defects (working authentication; short abbreviations absent from uploaded material). The test run had uploaded an unrelated PDF (peer-testing prompt) as course material — a reminder to use `samples/valid/` |
+| Honest limitations | **No screenshots were attached** in any of the six GitHub issue bodies (student's 3 filed issues had Actual Result filled; the 3 received issues left the Actual Result placeholder unfilled and were verified by the owner). Session held 23 Dec evening (not the rescheduled 24 Dec); only 1 of 3 received issues was a real defect |
+| Follow-up work for Day 9 | Completed 24 Dec 2026: #3 fixed in `bfeb82e`; #1 and #2 answered with verification evidence and closed; regression passed (134 backend / 15 frontend / 28 fresh-DB E2E); evidence recorded in final report §8, daily log, test plan, defence package and archives |

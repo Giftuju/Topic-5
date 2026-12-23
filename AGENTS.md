@@ -3,7 +3,7 @@
 **Project:** CourseQ — Topic 5 "Intelligent Course Material Q&A (Question and Answer) and Knowledge Retrieval System"
 **Student / owner:** Gift Ujunwa (GitHub: Giftuju, `giftujunwa16@gmail.com`)
 **Repository:** https://github.com/Giftuju/Topic-5 — local branch `main`
-**Last updated:** Wednesday 23 December 2026 (final development day)
+**Last updated:** Thursday 24 December 2026 (early hours — peer-testing follow-up completed)
 **History note:** no `AGENTS.md` existed in this repository before 22 December 2026; this file was
 created that day as the single quick-start context for assistants and developers.
 
@@ -45,10 +45,12 @@ created that day as the single quick-start context for assistants and developers
 * **The student is a beginner.** Explain in plain words, expand every acronym at first use, prefer
   small steps, and never claim a task is done without command/test evidence.
 * **Peer testing (official Day 8)** is a real session between the student and a classmate. AI must
-  never simulate it. Until it happens it is marked **PENDING** everywhere (revised date: Thursday
-  24 December 2026).
+  never simulate or fabricate it. It was genuinely completed on the evening of 23 December 2026
+  with Anthony Jay (`Anthony-Jay1/Topic-6`); evidence and honest limitations are recorded in
+  `docs/05-peer-testing/00-peer-testing-plan.md` §4–§6 and the final report §8. Keep it that way
+  for any future project.
 
-## 2. Current verified state (Tuesday 22 December 2026, evening)
+## 2. Current verified state (Thursday 24 December 2026, early hours)
 
 * **Stack:** Java 27 (Oracle JDK), Spring Boot 4.2.1, MySQL 8.4.13 (InnoDB FULLTEXT), Vue 3 +
   Element Plus + Vite; Maven 3.10.3; Node 26.
@@ -71,8 +73,9 @@ created that day as the single quick-start context for assistants and developers
     recalled — **general (course-less) FAQs are excluded under a filter**; Course FAQs page and
     history course filter are strict too; unknown course → `400 INVALID_COURSE_FILTER`. Tables:
     CR-5B record §8 (wording review in §2).
-* **Final verification (23 Dec 2026, final development day — fresh `course_qa` from `init.sql`, backend restarted):** backend **134 tests, 0 failures**; frontend **15 Vitest tests, 0 failures**; `npm run build` success; Chrome E2E **28 checks passed**, 0 console errors, **14 screenshots** refreshed (11 files in `c26a34b`); **9 tables / 16 foreign keys**; seeded FAQ 1 `created_at` = `UTC_TIMESTAMP()` (06:49:30 UTC). No new defects found; no code changed.
-* **Tests (last full runs 23 Dec 2026, final verification):**
+* **Final verification (23 Dec 2026, final development day — fresh `course_qa` from `init.sql`, backend restarted):** backend **134 tests, 0 failures**; frontend **15 Vitest tests, 0 failures**; `npm run build` success; Chrome E2E **28 checks passed**, 0 console errors, **14 screenshots** refreshed (11 files in `c26a34b`); **9 tables / 16 foreign keys**; seeded FAQ 1 `created_at` = `UTC_TIMESTAMP()` (06:49:30 UTC).
+* **Post-peer-fix regression (24 Dec 2026, early hours — after `bfeb82e`):** `mvn test` → **134 tests, 0 failures**; `npm test` → **15 passed**; `npm run build` success; fresh-DB Chrome E2E → **28/28 checks passed**, 0 console errors. Peer issues received: 3 (one real defect fixed — FAQ question must contain a letter/digit; two verified not reproducible).
+* **Tests (final verification 23 Dec 2026; post-peer-fix regression 24 Dec 2026):**
   * Backend: **134 tests, 0 failures** — 77 unit + 57 integration, 18 test classes +
     `IntegrationTestSupport` (`cd backend && mvn test`).
   * Frontend: **15 Vitest tests, 0 failures** (`cd frontend && npm test`); `npm run build` OK.
@@ -84,12 +87,12 @@ created that day as the single quick-start context for assistants and developers
   `slides/courseqa-defence-slides.html` is the earlier 19-slide interactive preview.
 * **Archives:** `~/Desktop/CourseQ_Source_Code_Study.zip` (sanitized study copy; its `COMMIT_ID.txt`
   records the commit) and `../course-qa-technical-package.zip` (tracked files only) — both rebuilt
-  at the final commit of 23 Dec 2026 after the PowerPoint/slide-reference commit (51 commits).
-* **Git:** real work days 18, 19, 21, 22, 23 Dec 2026; **51 commits** after 23 Dec (17 on 18 Dec,
-  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec); every commit has a real timestamp and
-  the trailer `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote
-  `origin/main` kept in sync after each session (final `main` = `origin/main` after the 23 Dec
-  commits).
+  at the final commit of 24 Dec 2026 after the peer-testing fix/evidence commits (53 commits).
+* **Git:** real work days 18, 19, 21, 22, 23 and 24 Dec 2026; **53 commits** after 24 Dec (17 on 18 Dec,
+  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec, 2 on 24 Dec: peer-testing fix `bfeb82e` +
+  peer-testing evidence/docs); every commit has a real timestamp and the trailer
+  `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote `origin/main`
+  kept in sync after each session (final `main` = `origin/main` after the 24 Dec commits).
 
 ## 3. Schedule: official milestones vs revised personal schedule (conflict flagged)
 
@@ -101,7 +104,7 @@ given in the instructor documents):**
 | Design Review (ERD, flowcharts, wireframes, plan) | Day 2 | Produced late (18 Dec), not on the official day |
 | Mid-Term MVP & Git Check | Day 5 | Working MVP + multi-day Git history exist, but started 18 Dec — not on the official day |
 | Mid-Term Change Request (CR-5A, CR-5B) | Day 6 → implemented by Day 8 | Implemented 21 Dec; corrected + verified against the official document 22 Dec (late vs official day) |
-| Peer Testing (Bug Bash): 3–5 reproducible issues with screenshots; owners fix & close | Day 8 → Day 9 | **PENDING — practical session moved to Thursday 24 Dec 2026** |
+| Peer Testing (Bug Bash): 3–5 reproducible issues with screenshots; owners fix & close | Day 8 → Day 9 | **Done 23 Dec 2026 evening** with Anthony Jay (`Anthony-Jay1/Topic-6`): 3 issues filed there (all closed by partner), 3 received on ours (#1–#3): #3 fixed `bfeb82e`, #1/#2 verified not reproducible and closed. **Honest limitation:** no screenshots attached in the six GitHub issue bodies |
 | Final Defence (5–8 min live demo + code Q&A) | Day 10 | Materials finalised 23 Dec 2026; student practice and rehearsal before Friday 25 Dec 2026 |
 
 **Revised personal schedule (student's decision, 22 December 2026):**
@@ -109,18 +112,20 @@ given in the instructor documents):**
 | Date | Plan |
 |------|------|
 | **Tue 22 Dec** | Official-document verification/correction of CR-5A/CR-5B (done); audit fixes (stale `updatedAt` responses, UTC seed timestamps); functional checks, full regression, docs (done) |
-| **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d) and corrected screenshot counts; defence package/slides/AGENTS/plan/test plan updated; final 23-slide PowerPoint deck (`slides/courseqa-defence-slides.pptx`) added in the evening; 4 commits that day (51 total); archives rebuilt and pushed. No peer-testing claim |
-| **Thu 24 Dec — Peer Testing & Defence Preparation** | Real peer-testing session with a classmate (official Day 8 content): test their app, they test CourseQ, record genuine GitHub Issues with screenshots (3–5 each direction), implement/verify any necessary fixes, complete the peer-testing report from actual evidence, rehearse the live demo, prepare for the defence |
+| **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d); defence package/slides/AGENTS/plan/test plan updated; final 23-slide PowerPoint deck added in the evening; 4 commits on 23 Dec; late evening peer-testing session with Anthony Jay (`Anthony-Jay1`): 3 issues filed on `Anthony-Jay1/Topic-6`, 3 received on `Giftuju/Topic-5` (#1–#3); archives rebuilt and pushed |
+| **Thu 24 Dec — Peer-testing follow-up & defence preparation ✅ follow-up done** | Early hours: peer issues triaged — #1 wrong password and #2 short abbreviations verified not reproducible with evidence; #3 punctuation-only FAQ question fixed (`bfeb82e`) with regression assertions; `mvn test` 134, `npm test` 15, fresh-DB E2E 28/28 pass; evidence recorded in report §8 / peer plan §4–§6; GitHub issues commented and closed; 2 commits on 24 Dec (53 total). Remaining: defence preparation for Fri 25 Dec |
 | **Fri 25 Dec — Individual Defence** | Live defence (official Day 10 content): 3–5 min demo + 2–3 min code Q&A; system operational, reproducible and documented |
 
 **Conflicts / flags:**
 
 1. The student's earlier self-imposed project-completion deadline was **Wednesday 23 December
-   2026 (evening)**. Because the practical peer-testing session is now on **Thursday 24 December**,
-   the peer-testing evidence and any fixes/commits that depend on it fall **after** that personal
-   deadline. All non-peer-testing mandatory work was completed by Wednesday 23 Dec (final
-   development day); peer-testing evidence and the peer-testing report update are completed on
-   Thursday.
+   2026 (evening)**. The peer-testing session was planned for Thursday 24 December, but was
+   actually held on the **evening of Wednesday 23 December 2026** with Anthony Jay
+   (`Anthony-Jay1/Topic-6`): the student filed 3 issues there at 20:20–20:21 CST and received 3
+   issues on `Giftuju/Topic-5` at 23:49–23:51 CST. The follow-up triage and the one fix
+   (`bfeb82e`) landed just after midnight (00:00–00:15 CST, Thu 24 Dec) — a few minutes past the
+   Wednesday-evening deadline. Recorded honestly; trial note: no screenshots were attached in the
+   six GitHub issue bodies and 2 of the 3 received issues were verified not reproducible.
 2. The official documents give only day numbers; they were not delivered on the official days
    (honest record kept). The Thursday/Friday arrangement is the student's own plan and should be
    confirmed with the instructor if a fixed institutional submission deadline exists.
@@ -188,14 +193,18 @@ reset it before each test with `backend/src/test/resources/db/reset-test-data.sq
 
 ## 7. Known limitations and pending items
 
-* **Peer testing (official Day 8) PENDING** — real session on Thursday 24 December 2026; evidence
-  goes to `docs/05-peer-testing/` only from what actually happens.
-* Wednesday 23 December (final development day) COMPLETED: comprehensive verification (134 / 15 /
-  28 E2E on a fresh database), final report incl. §9.1 AI Usage Log (a)–(d), defence/slides/
-  documentation reconciled, final 23-slide PowerPoint deck added to the repository, archives
-  rebuilt, 4 commits (51 total). Remaining: genuine peer testing
-  on Thu 24 Dec (student + classmate), fixes and peer-testing report from real evidence, defence
-  rehearsal; individual defence Fri 25 Dec.
+* **Peer testing (official Day 8) DONE** — held on the evening of Wed 23 Dec 2026 with Anthony Jay
+  (`Anthony-Jay1/Topic-6`): 3 issues filed there (all closed by partner), 3 received on
+  `Giftuju/Topic-5` (#1–#3): **#3** punctuation-only FAQ question fixed (`bfeb82e`), **#1** wrong
+  password and **#2** short abbreviations verified not reproducible with evidence and closed. Full
+  record in `docs/05-peer-testing/00-peer-testing-plan.md` §4–§6 and final report §8. **Honest
+  limitations:** no screenshots were attached in any of the six GitHub issues; 2 of the 3 received
+  issues were not defects.
+* Final development day (Wed 23 Dec) and peer-testing follow-up (24 Dec early hours) COMPLETED:
+  verification 134 / 15 / 28 E2E, peer fix `bfeb82e`, evidence and docs updated, 53 commits total
+  (including the final 23-slide PowerPoint deck). **Remaining: only the student's own defence
+  preparation for Friday 25 December** (rehearse the 23-slide deck + live demo, code walkthrough,
+  edge cases and a small live change).
 * Low-Satisfaction Questions: grouped by normalised query text; questions asked with "All courses"
   are visible to administrators only; the FAQ answer is written by the instructor (not generated).
 * CR-5B: the English wording mentions "a specific course or document category"; the official

@@ -57,7 +57,7 @@ analytics for administrators.
 | LLM API (Large Language Model — AI text generation), vector database, Elasticsearch, SQLite FTS, RAG (Retrieval-Augmented Generation) | Optional | ⛔ Not implemented (deliberately postponed) |
 | Course enrolment | Not required by documents | ⛔ Not implemented |
 
-## 1.5 Current development status (updated 23 December 2026, final development day — verified against the official Mid-Term Change document; quality-audit fixes, final verification and revised schedule)
+## 1.5 Current development status (updated 24 December 2026, early hours — verified against the official Mid-Term Change document; quality-audit fixes, final verification, peer-testing follow-up)
 
 > This package was first prepared on 18 December 2026 and updated on 21 December 2026 after the
 > first implementation of the mid-term change requests **CR-5A — Answer Feedback** and **CR-5B —
@@ -73,7 +73,12 @@ analytics for administrators.
 > development day)** the complete verification was re-run on a freshly initialised database
 > (`init.sql`): **134 backend tests, 15 frontend tests, build success, 28/28 Chrome E2E checks**,
 > 0 console errors, 14 screenshots refreshed (`c26a34b`), **9 tables / 16 foreign keys** and UTC
-> seed confirmed — no new defects.
+> seed confirmed — no new defects. **Peer testing** was completed on the evening of 23 December
+> 2026 with Anthony Jay (`Anthony-Jay1/Topic-6`): 3 issues filed there (closed by partner), 3
+> received on `Giftuju/Topic-5` (#1–#3). #1 and #2 were verified not reproducible with evidence;
+> #3 (punctuation-only FAQ question) was fixed in `bfeb82e` with regression assertions; after the
+> fix, `mvn test` 134, `npm test` 15 and fresh-DB Chrome E2E 28/28 passed. **Honest limitation:** no
+> screenshots were attached in the six GitHub issue bodies.
 
 ### What exists and works right now
 
@@ -81,9 +86,9 @@ analytics for administrators.
 |------|----------|
 | Database: **9 tables, 16 foreign keys**, constraints, indexes, FULLTEXT index, seed data | `database/init.sql` executed in MySQL 8.4.13; `information_schema` returns 9 tables / 16 FKs; `database/migrations/CR-5A_answer_feedback.sql` upgrades an existing database; fresh `init.sql` re-applied in the 23 Dec final verification (UTC seed matched `UTC_TIMESTAMP()`) |
 | Backend: **97 Java source files** (Spring Boot 4.2.1, Java 27) | Compiles; `mvn package` builds `target/course-qa-1.0.0.jar` (~85 MB executable JAR — Java ARchive) |
-| Backend automated tests | **134 tests, 0 failures** (77 unit + 57 integration, 18 classes; `cd backend && mvn test`) — re-run in the 23 Dec final verification: same result (25.2 s) |
+| Backend automated tests | **134 tests, 0 failures** (77 unit + 57 integration, 18 classes; `cd backend && mvn test`) — re-run in the 23 Dec final verification and after the peer-testing fix on 24 Dec: same result |
 | Frontend: **29 source files** (Vue 3 + Element Plus) | `npm test` → **15 tests passed**; `npm run build` succeeds — re-run in the 23 Dec final verification: same result |
-| Browser end-to-end test (real Chrome) | **28 checks passed** in the 23 Dec final verification on a fresh database (0 console errors); also 28/28 on 22 Dec evening after the audit fixes; **14 screenshots** refreshed in `docs/screenshots/` |
+| Browser end-to-end test (real Chrome) | **28 checks passed** in the 23 Dec final verification on a fresh database and again after the peer-testing fix on 24 Dec (0 console errors); also 28/28 on 22 Dec evening; **14 screenshots** in `docs/screenshots/` |
 | Manual API edge-case checks | **35 checks**: MAN-01…MAN-26 executed 18 Dec; **MAN-27…MAN-35 executed 22 Dec evening after the audit fixes** (UTC seed, fresh `updatedAt` responses, strict scoping, unknown-course 400, Low-Satisfaction access + Convert, feedback validation, upload/search, regression) — `docs/03-testing/test-plan-and-results.md`; schema re-checked 21–22 Dec (9 tables / 16 FKs); UTC seed re-verified 23 Dec; no new curl checks on 23 Dec |
 | Mid-term change requests | **CR-5A Answer Feedback** (student rating, admin statistics, **instructor Low-Satisfaction Questions + Convert to official FAQ**) and **CR-5B Course-Scoped Filtering** (**strict**: only the chosen course's passages and FAQs) — verified clause-by-clause against the official document on 22 Dec (`docs/04-change-requests/` §8) |
 | Documentation | README + AGENTS.md + requirements (incl. FR-8 CR requirements) + traceability + design + test report + AI usage log (incl. final report §9.1 AI Usage Log (a)–(d)) + glossary + this package |
@@ -95,12 +100,12 @@ analytics for administrators.
 |------|--------|
 | Real start date of all work | **18 December 2026** (the project folder contained only the two instructor `.docx` files before that) |
 | Day 2 design review checkpoint | Artefacts exist (`docs/02-design/`) but were **produced late**, on 18 Dec — not on the official Day 2 |
-| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7), 21 Dec (+12: tests, slides, CR first implementation, docs), 22 Dec (+11: official-document verification and corrections; peer-testing runbook; audit fixes; docs) and 23 Dec (+4: final verification screenshots `c26a34b`, final report incl. AI Usage Log, defence/slides, final 23-slide PowerPoint deck) — honest real timestamps |
-| Git repository | Branch `main`; **51 commits** (17 on 18 Dec, 7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec) by `Giftuju <giftujunwa16@gmail.com>`. Pushed and confirmed in sync with `origin/main` after each work session (21 Dec: `8dc5bd7`; 22 Dec: 47 commits after the official-document corrections, the audit fixes and the documentation updates; 23 Dec: 50 commits after the final verification and documentation commits, then 51 commits after the final 23-slide PowerPoint deck was added) |
+| Day 5 MVP checkpoint | Working workflow verified on 18 Dec; Git history started 18 Dec (17 commits incl. remote merge), continued 19 Dec (+7), 21 Dec (+12: tests, slides, CR first implementation, docs), 22 Dec (+11: official-document verification and corrections; peer-testing runbook; audit fixes; docs), 23 Dec (+4: final verification screenshots `c26a34b`, final report incl. AI Usage Log, defence/slides, final 23-slide PowerPoint deck) and 24 Dec (+2: peer-testing fix `bfeb82e`, peer-testing evidence/docs) — honest real timestamps |
+| Git repository | Branch `main`; **53 commits** (17 on 18 Dec, 7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec, 2 on 24 Dec) by `Giftuju <giftujunwa16@gmail.com>`. Pushed and confirmed in sync with `origin/main` after each work session (21 Dec: `8dc5bd7`; 22 Dec: 47 commits after the official-document corrections, the audit fixes and the documentation updates; 23 Dec: 50 commits after the final verification and documentation commits, then 51 commits after the final 23-slide PowerPoint deck; 24 Dec: 53 commits after the peer-testing fix `bfeb82e` and evidence updates) |
 | GitHub remote | `https://github.com/Giftuju/Topic-5` (via the VPN proxy `127.0.0.1:7890`) |
 | Day 6 requirement-change request | **Implemented 21 Dec 2026 from the titles; corrected and verified against the official Mid-Term Change document on 22 Dec 2026** — CR-5A (student rating + admin stats + instructor Low-Satisfaction Questions → Convert to official FAQ with prefilled form and duplicate handling) and CR-5B (strict course scope: only that course's passages and FAQs; general FAQs excluded under a filter). Verification tables: CR records §8 |
-| Day 8 peer testing | **Not yet performed** — requires the student and a classmate; **moved to Thursday 24 Dec** (not performed on 22 or 23 Dec; fixes after the session, official milestone label remains Day 8); will not be fabricated. The Wed 23 Dec final development day was completed as planned; conflict with the earlier Wed 23 Dec personal deadline flagged in `development-plan.md` §3a |
-| Day 10 final defence | Materials finalised (this folder, 130 Q&A, 24 exercises, demo script, 23-slide PowerPoint deck, 14 screenshots; final report incl. §9.1 AI Usage Log on 23 Dec); student practice and rehearsal before **Friday 25 December** (defence day in the revised personal schedule) |
+| Day 8 peer testing | **Done 23 Dec 2026 evening** with Anthony Jay (`Anthony-Jay1/Topic-6`): 3 issues filed there (#1–#3, all closed by partner), 3 received on `Giftuju/Topic-5` (#1–#3): **#3** punctuation-only FAQ question fixed `bfeb82e`; **#1** wrong password and **#2** short abbreviations verified not reproducible with evidence and closed. **Honest limitation:** no screenshots attached in the six GitHub issue bodies (see `../05-peer-testing/00-peer-testing-plan.md` §4–§6 and final report §8) |
+| Day 10 final defence | Materials finalised (this folder, 130 Q&A, 24 exercises, demo script, 23-slide PowerPoint deck, 14 screenshots; final report incl. §9.1 AI Usage Log finalised 23–24 Dec); student practice and rehearsal before **Friday 25 December** (defence day in the revised personal schedule) |
 
 ### Known limitations (honest)
 
@@ -124,6 +129,10 @@ analytics for administrators.
   mentions "a specific course or document category"; the Chinese text and acceptance point specify
   the course (`course_id`), so the filter is course-level with the dropdown grouped by document
   category — no separate category-level filter parameter exists.
+* Peer testing (23 Dec): 3 issues were filed on `Anthony-Jay1/Topic-6` and 3 received on ours; one
+  real defect (#3, punctuation-only FAQ question) was fixed (`bfeb82e`); #1/#2 were not
+  reproducible with evidence. **Limitations:** no screenshots were attached in any of the six
+  GitHub issues; 2 of the 3 received issues were not defects (test setup / expected behaviour).
 * The 21 Dec implementation was based on the change-request titles only; the official document was
   read verbatim on 22 Dec and the gaps were fixed (recorded honestly in the CR records and daily log).
 * Audit fixes (22 Dec evening): update responses use `saveAndFlush` so `updatedAt` is fresh; SQL

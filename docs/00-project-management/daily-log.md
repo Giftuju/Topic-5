@@ -9,7 +9,8 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 | 2026-12-19 | Prepared Day 6 change-request template, Day 8 peer-testing kit and this daily log; same evening: four real code-quality fixes (A1–A4) with a new test → **113 backend tests** | `docs: add daily work log, change-request template and peer-testing kit` + `fix(search): …` + `refactor(security): …` + `refactor(backend): …` + `chore(config): …` + `docs: …` |
 | 2026-12-21 | Morning: five missing edge-case integration tests → **118 backend tests**; 17-slide presentation deck and presenting guide; docs updated. Later: **instructor mid-term change requests CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering) implemented end-to-end** — new `answer_feedback` table (9 tables / 16 FKs) + migration, backend endpoints, frontend screens, new tests → **124 backend tests**, 12 Vitest tests, **21 browser E2E checks**, 10 screenshots; CR records, requirements, design, test report, defence package and 19-slide deck updated | `test(backend): …` + `docs(slides): …` + `docs: …` + `feat(db): add answer_feedback table…` (`3f0c568`) + `feat(backend): CR-5A … and CR-5B …` (`4da83e1`) + `test(backend): add FeedbackIntegrationTest…` (`56d7398`) + `fix(backend): reject unknown course filter…` (`55c483c`) + `feat(frontend): CR-5A … CR-5B …` (`0005714`) + `test(frontend): extend browser E2E to 21 checks…` (`13a9533`) + docs commits |
 | 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated. Evening: created `AGENTS.md`; quality audit found and fixed 2 defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; live manual checks MAN-27…MAN-35; full regression re-run (134/15/28); screenshots refreshed. **Peer testing was NOT performed** — practical session moved to **Thu 24 Dec**; Wed 23 Dec = final development day; Fri 25 Dec = defence | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + `fix(backend): return fresh updatedAt from update responses and seed UTC timestamps` (`40fa7e6`) + `test(frontend): refresh E2E screenshots after timestamp and timezone fixes` (`8be5640`) + docs commits (11 commits on 22 Dec) |
-| 2026-12-23 | **Final development day:** final comprehensive verification on a freshly initialised database — backend **134 tests**, frontend **15 Vitest tests**, `npm run build` success, Chrome E2E **28/28**, 0 console errors, 14 screenshots refreshed; 9 tables / 16 foreign keys, UTC seed check; final report completed incl. the required concise **AI Usage Log (a)–(d)** section (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan updated for the final status. **Evening:** final **23-slide PowerPoint deck** (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style DB diagram) added and slide references/docs updated (**51 commits total**); both archives rebuilt at the final commit; **no peer testing performed** (still PENDING for Thu 24 Dec) | `test(frontend): refresh screenshots from final E2E verification run` (`c26a34b`) + `docs: record final verification, AI usage summary and 23 Dec status` + `docs(defence): final 23 Dec verification status for defence package and slides` + `docs(slides): add final 23-slide PowerPoint deck and update slide references` (4 commits on 23 Dec) |
+| 2026-12-23 | **Final development day:** final comprehensive verification on a freshly initialised database — backend **134 tests**, frontend **15 Vitest tests**, `npm run build` success, Chrome E2E **28/28**, 0 console errors, 14 screenshots refreshed; 9 tables / 16 foreign keys, UTC seed check; final report completed incl. the required concise **AI Usage Log (a)–(d)** section (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan updated for the final status. **Evening:** final **23-slide PowerPoint deck** (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style DB diagram) added and slide references/docs updated. **Late evening: peer-testing session held with classmate Anthony Jay (`Anthony-Jay1`) — 3 issues filed on `Anthony-Jay1/Topic-6` (closed by partner), 3 issues received on `Giftuju/Topic-5` (#1–#3).** Both archives rebuilt; no peer-testing fabrication | `test(frontend): refresh screenshots from final E2E verification run` (`c26a34b`) + `docs: record final verification, AI usage summary and 23 Dec status` (`5ec6217`) + `docs(defence): final 23 Dec verification status for defence package and slides` (`790fb01`) + `docs(slides): add final 23-slide PowerPoint deck and update slide references` (`69d251c`) (4 commits on 23 Dec) |
+| 2026-12-24 | **Peer-testing follow-up (early hours):** verified the 3 received issues — #1 wrong password not reproducible (401 + clear UI alert), #2 short abbreviations not reproducible with official CS301 materials (SQL/2NF recalled; PK/FK absent from material), #3 punctuation-only FAQ question confirmed and fixed with a `@Pattern` letter/digit rule + regression assertions; regression `mvn test` 134 / `npm test` 15 / fresh-DB E2E 28/28 pass; peer-testing plan §4–6, final report §8, test plan, development plan, traceability, environment report, AGENTS, defence package, glossaries, slides README and PowerPoint slide 20 updated; GitHub issues commented and closed; archives rebuilt | `fix(faq): reject questions without letters or digits (closes #3)` (`bfeb82e`) + `docs: record genuine peer-testing session and issue outcomes` (2 commits on 24 Dec) |
 
 ---
 
@@ -413,17 +414,85 @@ commit. **Commit:** `docs(slides): add final 23-slide PowerPoint deck and update
 — **51 commits total** (17 + 7 + 12 + 11 + 4). The earlier 19-slide HTML deck remains in `slides/`
 as an interactive preview only. Peer testing is still **PENDING** for Thu 24 Dec.
 
-**Honest notes on 23 Dec:** (a) **peer testing was not performed or simulated** — it remains
-PENDING for Thursday 24 December with the classmate; (b) no new code defects were found today and
+**Honest notes on 23 Dec:** (a) at the time of the afternoon/evening work described above peer
+testing had not yet happened; it was held later the same evening (23 Dec) — see the 24 Dec entry
+below for the genuine evidence; nothing was simulated or fabricated; (b) no new code defects were
+found during the afternoon final verification and
 no code was modified; (c) MAN-01…MAN-35 were not re-run by curl today — the final day re-ran the
 automated suites and the real-browser E2E on a fresh database; (d) no commit was backdated, empty
 or meaningless; (e) the final review found only documentation inconsistencies (AI usage section
 missing, stale screenshot counts), both fixed.
 
-**Next planned real work:** Thu 24 Dec — genuine peer-testing session with the classmate (official
-Day 8 content), real GitHub Issues, fixes with regression tests if needed, peer-testing report
-from actual evidence, defence rehearsal. Fri 25 Dec — individual defence. No Wednesday work
-remains; nothing about peer testing is claimed before it happens.
+**Next planned real work (written before the late-evening session):** Thu 24 Dec — genuine
+peer-testing session with the classmate, real GitHub Issues, fixes and peer-testing report from
+actual evidence, defence rehearsal; Fri 25 Dec — individual defence. *(Later update: the session
+took place on the evening of 23 Dec 2026 and the follow-up is recorded in the 24 Dec entry below.)*
+
+---
+
+## 2026-12-24 — peer-testing follow-up: issue triage, one real fix and evidence (early hours)
+
+**Context.** The peer-testing session (official Day 8) was held on the **evening of Wednesday
+23 December 2026** with classmate **Anthony Jay (GitHub `Anthony-Jay1`)**, ahead of the rescheduled
+Thursday 24 December slot. The student filed **3 issues** on `Anthony-Jay1/Topic-6` (20:20–20:21
+CST; all closed by the partner at 23:08 CST); the partner filed **3 issues** on `Giftuju/Topic-5`
+(#1–#3, 23:49–23:51 CST). This entry records the follow-up verification and fix completed just
+after midnight.
+
+**Triage and verification of the received issues**
+
+1. **#1 [Authentication] Incorrect password is not handled properly → not reproducible.**
+   Live API: `POST /api/auth/login` with `student1 / WrongPassword123` → HTTP 401 `UNAUTHORIZED`,
+   message "Invalid username or password". Real Chrome: stays on `/login`, shows the alert
+   "Invalid username or password", no token is issued. This matches the expected result (deny
+   access, stay on login page, clear generic message). Commented with evidence and closed as
+   works-as-expected.
+2. **#2 [Ask / Search] Short technical abbreviations fail to retrieve relevant course materials
+   → not reproducible with real course materials.** The database at test time contained an
+   unrelated PDF (the ChatGPT peer-testing prompt as course text, uploaded with an "Advanced
+   Database Systems…" title) and the SE302 file; none contained SQL, PK, FK or 2NF. After uploading
+   the official `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` and searching with
+   `courseId: 1`: `SQL` → `PASSAGES_ONLY`, 1 passage (score 90.0); `2NF` → `FAQ_AND_PASSAGES`,
+   1 FAQ + 3 passages; `Primary key` → FAQ + 5 passages; `Foreign key` → FAQ + 5 passages;
+   `Second normal form` → 2 passages; `PK` and `FK` → `NO_RESULTS` because those abbreviations occur
+   0 times in the material (it spells out primary key / foreign key; 2-character terms use the
+   LIKE whole-word fallback). Abbreviation synonym expansion beyond FAQ keywords is a known future
+   enhancement, not a defect. Commented with evidence and closed.
+3. **#3 [FAQ Management] FAQ questions containing only punctuation can be saved → confirmed and
+   fixed.** The database held the tester's FAQ #101 with question `????!!!!!` (CS301). Root cause:
+   `@NotBlank` accepted non-blank punctuation-only strings. **Fix `bfeb82e`:** added
+   `@Pattern(regexp = "(?s).*[\\p{L}\\p{N}].*", message = "Question must contain at least one letter or digit")`
+   on `FaqRequest.question` (applies to create and update); regression assertions added inside
+   `FaqIntegrationTest.faqValidationRejectsMissingQuestionOrAnswer` (create + update) — backend
+   test count stays **134** (77 unit + 57 integration). Verified live: API → HTTP 400
+   `VALIDATION_FAILED` with `fieldErrors.question = "Question must contain at least one letter or
+   digit"`; real Chrome dialog displays that message and stays open; valid `What is 2NF?` accepted
+   (201) and removed after the check. Commented with evidence and closed.
+
+**Regression after the fix (24 Dec 2026, early hours):** `cd backend && mvn test` → **Tests run:
+134, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS**; `cd frontend && npm test` → **15 passed
+(4 files)**; `npm run build` success; Chrome E2E on a freshly initialised database (backend
+restarted with the fix) → **28/28 checks passed**, 0 console errors. Screenshot files overwritten
+by that run were restored to the committed 23 Dec images, so no binary churn was committed. The
+development database was then reset to a clean seeded state (9 tables, 16 foreign keys, 5 FAQs,
+0 documents).
+
+**Evidence and documentation:** `docs/05-peer-testing/00-peer-testing-plan.md` §4–§6 filled with
+the real links, titles, timestamps and outcomes; final report §8 rewritten from PENDING to the real
+evidence (3 filed, 3 received, 1 fixed, 2 not reproducible) and commit table updated; test plan
+defect 8 added; development plan, traceability, environment report, `AGENTS.md`, defence package
+(README, 01, 02, 03, 04, 09, 10 problem 21, 11, 12, 14), both glossaries, `slides/README.md` and
+PowerPoint slide 20 count updated to **53 commits across 18–24 Dec**.
+
+**Honest notes:** none of the six GitHub issues had an attached screenshot in the issue body
+(the three received issues also left the Actual Result placeholder unfilled — the owner verified
+them); two of the three received issues were not defects; the session was held on 23 Dec evening
+rather than the rescheduled 24 Dec, and the fix/docs landed just after midnight (24 Dec 00:00+ CST).
+Nothing was fabricated or backdated.
+
+**Commits on 24 December (2):** `bfeb82e` `fix(faq): reject questions without letters or digits
+(closes #3)`; `docs: record genuine peer-testing session and issue outcomes` — **53 commits in
+total** (17 + 7 + 12 + 11 + 4 + 2). Remaining: defence preparation for Friday 25 December.
 
 ---
 

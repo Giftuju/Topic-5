@@ -877,17 +877,21 @@ CR-5B work (database, backend, tests, frontend, E2E, docs) — 12 commits on 21 
 E2E `556295c`, docs; evening audit fixes `40fa7e6` and refreshed screenshots `8be5640`; `AGENTS.md`
 and documentation); and **4 commits on 23 December** (final verification screenshots `c26a34b`,
 final documentation incl. report §9.1 AI Usage Log, defence/slides, final 23-slide PowerPoint
-deck) — **51 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`; after the
-21 Dec work `origin/main` was confirmed at `8dc5bd7` (35 commits), the 22 Dec commits were pushed
-and confirmed in sync (47 commits), and the 23 Dec commits were pushed and confirmed in sync
-(51 commits). Real work
-started 18 December 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on
-their official days; the Day 6 change requests were first implemented on 21 December and
-**corrected and verified against the official document on 22 December**; Day 8 peer testing with a
-classmate was **not** performed on 22 or 23 December — the practical session was moved to
-**Thursday 24 December 2026** (official milestone label remains Day 8; conflict with the earlier
-Wed 23 Dec personal deadline flagged in `development-plan.md` §3a). See
-`../00-project-management/development-plan.md`.
+deck) and **2 commits on 24 December** (peer-testing fix `bfeb82e`, peer-testing evidence/docs) —
+**53 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`; after the 21 Dec
+work `origin/main` was confirmed at `8dc5bd7` (35 commits), the 22 Dec commits were pushed and
+confirmed in sync (47 commits), the 23 Dec commits were pushed and confirmed in sync (51 commits),
+and the 24 Dec commits were pushed and confirmed in sync (53 commits). Real work started
+18 December 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their
+official days; the Day 6 change requests were first implemented on 21 December and **corrected
+and verified against the official document on 22 December**. **Peer testing (Day 8)** was
+completed on the evening of 23 December 2026 with classmate Anthony Jay (`Anthony-Jay1/Topic-6`):
+3 issues were filed there (all closed by partner) and 3 received on our repository (#1–#3); #1
+(wrong password) and #2 (short abbreviations) were verified not reproducible with evidence and
+closed; #3 (punctuation-only FAQ question) was confirmed and fixed in `bfeb82e` with regression
+assertions. Honest limitations: no screenshots were attached in the six GitHub issue bodies;
+2 of the 3 received issues were not defects. See `../05-peer-testing/00-peer-testing-plan.md`
+§4–§6 and `../00-project-management/development-plan.md`.
 
 **Q119. Without writing code yet: if the instructor asks "return 10 passages instead of 5", what would you change?**
 `backend/src/main/resources/application.yml` → `app.search.max-results: 10` (or environment variable

@@ -5,12 +5,12 @@
 **Student:** Gift Ujunwa (GitHub: Giftuju; email: giftujunwa16@gmail.com)
 **Course:** 10-Day Intensive Individual Software Project Training
 **Repository:** https://github.com/Giftuju/Topic-5 (local branch `main`)
-**Report material prepared:** 21 December 2026 · **updated 22 December 2026** after reading the official Mid-Term Change document verbatim and after the evening quality audit · **finalised Wednesday 23 December 2026** (final development day) after the final verification pass on a freshly initialised database · **Student's earlier personal deadline:** Wednesday 23 December 2026 · **Final personal schedule:** Wed 23 Dec = final development day (done) · Thu 24 Dec = practical peer testing + defence preparation · Fri 25 Dec = individual defence
+**Report material prepared:** 21 December 2026 · **updated 22 December 2026** after reading the official Mid-Term Change document verbatim and after the evening quality audit · **finalised Wednesday 23 December 2026** (final development day) after the final verification pass on a freshly initialised database · **peer-testing follow-up completed 24 December 2026 (early hours)** · **Student's earlier personal deadline:** Wednesday 23 December 2026 · **Final personal schedule:** Wed 23 Dec = final development day + peer-testing session (done) · Thu 24 Dec = peer-testing follow-up, fix and defence preparation · Fri 25 Dec = individual defence
 
 > **How to use this document.** It is the single source for compiling the final written report and
 > the final completion report. Every number and claim below was produced by real command runs or
 > documented in the referenced files; nothing is invented. Sections that can only be completed by
-> activities still pending (peer testing moved to Thursday 24 December 2026) are marked clearly as **PENDING**; everything else was finalised on 23 December 2026.
+> Everything is finalised — the final development day was 23 December 2026 and the peer-testing follow-up (issue triage, fix `bfeb82e`, evidence) was completed on 24 December 2026 in the early hours. No section is left pending.
 
 ---
 
@@ -290,6 +290,11 @@ success, Chrome E2E **28/28 checks passed** with **0 console errors** (14 screen
 documents, 18 chunks, 6 FAQs (incl. converted FAQ #100, course 4), 4 history entries and 2 feedback
 rows. No new defects were found.
 
+**Verification after the peer-testing fix (24 December 2026, early hours):** backend `mvn test` →
+**134 tests, 0 failures**; `npm test` → **15 tests passed (4 files)**; `npm run build` success;
+Chrome E2E on a freshly initialised database → **28/28 checks passed**, 0 console errors. The only
+code change from peer testing was a validation rule on FAQ questions (defect in §8, commit `bfeb82e`).
+
 **Real defects found by tests during development (all fixed):** Spring Boot `4.2.0.RELEASE` 404 →
 used 4.2.1; `TaskExecutor` bean type startup failure; FAQ single-term threshold too strict; InnoDB
 FULLTEXT rows invisible until commit (led to committed `course_qa_test` strategy); Hibernate
@@ -298,7 +303,9 @@ several wrong test expectations corrected after inspecting real output; CSS uppe
 and missing favicon in E2E; E2E screenshots with lingering toasts/dropdown (21 Dec); FAQ course
 filter silently accepting unknown course ids (21 Dec); **the CR interpretation gap found by review
 on 22 Dec** (missing instructor flow; general-FAQ leakage) and wrong expectations in the first
-`LowSatisfactionIntegrationTest` draft. Details:
+`LowSatisfactionIntegrationTest` draft. **Peer testing (23 Dec)** also found a real input-validation
+defect: an FAQ question made only of punctuation (`????!!!!!`) was accepted — fixed with a content
+pattern on `FaqRequest.question` and regression assertions (`bfeb82e`). Details:
 `docs/07-defence/10-problems-and-resolutions.md` and `docs/06-report/ai-usage-log.md`.
 
 ---
@@ -320,31 +327,45 @@ on 22 Dec** (missing instructor flow; general-FAQ leakage) and wrong expectation
 
 ---
 
-## 8. Peer Testing (Day 8) — GENUINE EVIDENCE STATUS
+## 8. Peer Testing (Day 8) — GENUINE EVIDENCE (completed 23 December 2026)
 
-**Status as of Wednesday 23 December 2026 (final development day): PENDING — requires the student and a classmate.**
-The practical peer-testing session was **NOT performed on 22 or 23 December** and nothing about it
-is claimed, simulated or fabricated. The final development day was used for verification and
-documentation only.
+**Status: performed on the evening of Wednesday 23 December 2026** with classmate **Anthony Jay**
+(GitHub `Anthony-Jay1`, project repository https://github.com/Anthony-Jay1/Topic-6) — ahead of the
+rescheduled Thursday 24 December slot. Real GitHub Issues were filed in both directions and all
+statements below come from the actual issues, timestamps and verification runs. Nothing was invented.
 
-* Plan and templates: `docs/05-peer-testing/00-peer-testing-plan.md` and `01-issue-report-template.md`.
-* **Rescheduled by the student to Thursday 24 December 2026** (official milestone label remains
-  **Day 8** of the course guidelines; the guidelines contain day numbers only, no calendar dates).
-  On that day: test the classmate's system using the plan, file 3–5 reproducible GitHub Issues
-  with screenshots on their repository, and receive issues on CourseQ.
-* **Fixes after the real session** (Day 9 content): fix issues received on CourseQ with regression
-  tests, commit with `fix(scope): … (closes #N)`, record the received issues and the filed issue
-  links/screenshots in `docs/05-peer-testing/`. Extra genuine commits are allowed for peer fixes
-  and the peer-testing report.
-* **Conflict flag:** the student's earlier personal completion deadline was Wednesday 23 December
-  2026 (evening). Because the practical session is now on Thursday 24 December, peer-testing
-  evidence and any fixes caused by it fall after that personal deadline. Wednesday 23 December
-  (the **final development day**) covered everything not dependent on the peer session. This conflict
-  is a personal scheduling matter, not a change to the instructor's documents, and is recorded in
-  `docs/00-project-management/development-plan.md` §3a.
-* This section will be updated with the real issue numbers, titles, screenshots and fix commits
-  after the session. If the session cannot take place, the final report will state that plainly
-  rather than invent evidence.
+**Issues the student filed on the partner's repository (3, using the issue template):**
+
+| Issue | Title | Area / severity | State |
+|-------|-------|-----------------|-------|
+| [#1](https://github.com/Anthony-Jay1/Topic-6/issues/1) | [Usability] Unsaved bonus application data is lost without warning | Usability · Low | Closed by partner (23 Dec 2026 23:08 CST) |
+| [#2](https://github.com/Anthony-Jay1/Topic-6/issues/2) | [Usability] Missing supported file formats and upload size instructions | Usability · Low | Closed by partner (23 Dec 2026 23:08 CST) |
+| [#3](https://github.com/Anthony-Jay1/Topic-6/issues/3) | [Validation] Negative category point cap silently changes to zero | Validation · Low (CR-6A) | Closed by partner (23 Dec 2026 23:08 CST) |
+
+**Issues received on the CourseQ repository (3, reporter `Anthony-Jay1`, 23 Dec 2026 23:49–23:51 CST) and their resolution:**
+
+| Issue | Title | Verification result | Action |
+|-------|-------|---------------------|--------|
+| [#1](https://github.com/Giftuju/Topic-5/issues/1) | [Authentication] Incorrect password is not handled properly | **Not reproducible.** `POST /api/auth/login` with `student1 / WrongPassword123` → HTTP 401 `UNAUTHORIZED`, message "Invalid username or password"; real Chrome stays on `/login` and shows the alert "Invalid username or password"; no token is issued — this matches the expected result (deny, stay on page, clear generic feedback). | Commented with evidence and closed as works-as-expected |
+| [#2](https://github.com/Giftuju/Topic-5/issues/2) | [Ask / Search] Short technical abbreviations fail to retrieve relevant course materials | **Not reproducible with real course materials.** At test time CS301 held an unrelated PDF (the ChatGPT peer-testing prompt text) and the SE302 file; none contained SQL, PK, FK or 2NF. With the official `samples/valid/CS301_Lecture_Notes_Database_Systems.pdf` uploaded to CS301 and filtered by CS301: `SQL` → 1 passage (90.0), `2NF` → FAQ + 3 passages, `Primary key` → FAQ + 5 passages, `Foreign key` → FAQ + 5 passages, `Second normal form` → 2 passages; `PK`/`FK` → NO_RESULTS because those abbreviations occur 0 times in the material (it spells out primary key / foreign key). Synonym expansion beyond FAQ keywords is a known future enhancement. | Commented with evidence and closed as not reproducible |
+| [#3](https://github.com/Giftuju/Topic-5/issues/3) | [FAQ Management] FAQ questions containing only punctuation can be saved | **Confirmed and fixed.** The tester's FAQ #101 with question `????!!!!!` existed in the database. Cause: `@NotBlank` accepted non-blank punctuation-only strings. Fix commit `bfeb82e`: `@Pattern(regexp = "(?s).*[\\p{L}\\p{N}].*", message = "Question must contain at least one letter or digit")` on `FaqRequest.question` (create + update). Regression assertions added to `FaqIntegrationTest.faqValidationRejectsMissingQuestionOrAnswer` (count stays 134). Live API → HTTP 400 `VALIDATION_FAILED` with that field message; real Chrome dialog shows the message and stays open; a valid question (`What is 2NF?`) is still accepted (201). | Commented with fix evidence and closed |
+
+**Verification after the fix (24 December 2026, early hours):** backend `mvn test` → **134 tests,
+0 failures**; `npm test` → **15 passed (4 files)**; `npm run build` success; real-Chrome E2E on a
+freshly initialised database → **28/28 checks passed**, 0 console errors. Exact links, comments and
+timestamps are recorded in `docs/05-peer-testing/00-peer-testing-plan.md` §4–§6.
+
+**Honest notes on the peer-testing evidence:**
+* All six GitHub issues used the template, but **no screenshot was attached** in any issue body;
+  the student's three filed issues had the Actual Result filled, the three received issues left the
+  Actual Result placeholder unfilled (the owner verified them). This is recorded plainly.
+* Two of the three received issues were not reproducible: #1 describes behaviour that already
+  works as expected, and #2 came from a test where the CS301 course did not contain those
+  abbreviations (an unrelated PDF had been uploaded as the course document). Only #3 was a real
+  product defect, and it was fixed with regression assertions.
+* The session was held on the evening of Wednesday 23 December 2026 rather than the planned
+  Thursday 24 December; the fix commit `bfeb82e` and this evidence were completed just after
+  midnight (00:00–00:15 CST on 24 December 2026).
 
 ---
 
@@ -353,7 +374,7 @@ documentation only.
 * **Honest timeline:** real work started on **18 December 2026** (before that only the two
   instructor documents existed). Day 2 design and Day 5 MVP artefacts were therefore produced
   late; this is recorded in `docs/00-project-management/development-plan.md` and `daily-log.md`.
-* **Real work days and commits (51 commits in total):**
+* **Real work days and commits (53 commits in total):**
 
 | Date | Commits | Content |
 |------|--------:|---------|
@@ -362,15 +383,16 @@ documentation only.
 | 21 Dec 2026 | 12 | Five extra edge-case tests; 17-slide deck; CR-5A + CR-5B first implementation (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates (deck extended to 19 slides); GitHub sync record |
 | 22 Dec 2026 | 11 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates. **Evening audit:** `saveAndFlush` fresh `updatedAt` responses + UTC seed timestamps with regression assertions (`40fa7e6`), refreshed screenshots (`8be5640`), `AGENTS.md`, manual checks MAN-27…MAN-35, revised schedule docs |
 | 23 Dec 2026 | 4 | **Final development day:** final verification on a freshly initialised database (backend 134, frontend 15, build success, Chrome E2E 28/28, 0 console errors), 14 screenshots refreshed (`c26a34b`); 9 tables / 16 foreign keys and UTC seed confirmed; final report completed incl. the required concise **AI Usage Log (a)–(d)** (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan finalised; archives rebuilt; no peer-testing claim. **Evening:** final 23-slide PowerPoint deck (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style database diagram) added to the repository and slide references/docs updated |
-| 24 Dec 2026 | *to be added* | Genuine peer-testing session with a classmate (Day 8 content), real GitHub Issues, fixes with regression tests if needed (Day 9 content), peer-testing report from actual evidence, defence rehearsal |
+| 24 Dec 2026 | 2 | **Peer-testing follow-up (early hours):** verified the 3 issues received on 23 Dec (#1 and #2 not reproducible; #3 confirmed and fixed in `bfeb82e` with validation pattern + regression assertions), re-ran backend 134 / frontend 15 / fresh-DB Chrome E2E 28/28, recorded the genuine peer-testing evidence in `docs/05-peer-testing/`, final report, test plan, defence package and glossaries, and updated the PowerPoint commit count |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
   https://github.com/Giftuju/Topic-5 — pushed and confirmed in sync with `origin/main` after each
   work session (21 Dec: `8dc5bd7`, 35 commits; 22 Dec: 47 commits after the official-document
   corrections, the evening audit fixes and the documentation updates; 23 Dec: 50 commits after the
   final verification screenshots `c26a34b`, the final documentation and the defence/slides
-  updates, then **51 commits** after the final 23-slide PowerPoint deck was added with the slide
-  reference updates).
+  updates, then 51 commits after the final 23-slide PowerPoint deck was added with the slide
+  reference updates; **24 Dec: 53 commits** after the peer-testing fix `bfeb82e` and the
+  peer-testing evidence commit).
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
@@ -429,11 +451,13 @@ and continues studying before the defence on Friday 25 December.
 
 ## 10. Honest Limitations and Unverified Items
 
-1. **Peer testing** (Day 8) had not been performed by the time of this 23 December final update
-   (it was not performed on 22 or 23 December); it depends on a classmate and was **rescheduled
-   on 22 December to Thursday 24 December 2026** (fixes after the session; official milestone
-   label remains Day 8). This falls after the student's earlier personal deadline of Wednesday
-   23 December evening — flagged in `development-plan.md` §3a.
+1. **Peer testing (Day 8)** was completed on the evening of Wednesday 23 December 2026 with
+   classmate Anthony Jay (GitHub `Anthony-Jay1`, `Anthony-Jay1/Topic-6`): the student filed 3
+   issues there (#1–#3, all closed by the partner) and received 3 issues on CourseQ (#1–#3).
+   **Honest limitations of that evidence:** no screenshots were attached in any of the six GitHub
+   issue bodies; two of the three received issues (#1 and #2) were verified not reproducible with
+   evidence; only #3 was a real defect and was fixed (`bfeb82e`). The session was held on 23 Dec
+   evening rather than the rescheduled 24 Dec; the fix/evidence were completed early on 24 Dec.
 2. **Change requests:** the official Mid-Term Change document was read verbatim on 22 December
    and both CRs were corrected and verified clause-by-clause (CR records §8). The English CR-5B
    wording mentions "a specific course or document category"; the Chinese text and the acceptance
@@ -494,9 +518,13 @@ development day (23 December) re-ran the complete verification on a freshly init
 documentation counts and added the concise AI Usage Log (§9.1). The project's evidence — 134
 backend tests, 15 frontend tests, 28 browser checks, 14 screenshots, 35 manual checks (MAN-01…26 on
 18 Dec, MAN-27…35 on 22 Dec), recorded defects and honest limitations — is real and reproducible.
-The remaining obligations are the genuine peer-testing session (Thursday 24 December) with any
-fixes it produces, and the student's own defence preparation for Friday 25 December; the archives
-were rebuilt at the final commit of 23 December.
+Peer testing was then completed on the evening of 23 December 2026 with classmate Anthony Jay:
+three issues were filed on `Anthony-Jay1/Topic-6` and three issues were received on CourseQ; two
+were verified not reproducible and one genuine input-validation defect (punctuation-only FAQ
+question) was fixed in commit `bfeb82e` with regression assertions and re-verified (backend 134,
+frontend 15, fresh-database Chrome E2E 28/28). The only remaining obligation is the student's own
+defence preparation for Friday 25 December; the archives were rebuilt at the final commit
+(53 commits across 18–24 December).
 
 ---
 

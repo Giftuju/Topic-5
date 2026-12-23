@@ -38,7 +38,7 @@ Chapter dividers (slides 8, 15 and 19) include progress bars and the topics cove
 
 ## Keeping numbers accurate
 
-Numbers shown in the deck match the documents as of **23 December 2026**: **134** backend tests (77 unit + 57 integration), **15** frontend Vitest tests, **28/28** Chrome E2E checks (0 console errors, 14 screenshots), **35** manual API checks (MAN-01…26 + MAN-27…35), **9 tables / 16 foreign keys**, **50 commits at the morning verification — 51 commits after the PowerPoint commit** (17 + 7 + 12 + 11 + 4 across 18–23 Dec). Sources: `docs/03-testing/test-plan-and-results.md`, `docs/00-project-management/daily-log.md`, `docs/06-report/final-project-report.md`. If peer-testing fixes add commits or tests, update slides 16 and 20 and the same documents.
+Numbers shown in the deck match the documents as of **23 December 2026**: **134** backend tests (77 unit + 57 integration), **15** frontend Vitest tests, **28/28** Chrome E2E checks (0 console errors, 14 screenshots), **35** manual API checks (MAN-01…26 + MAN-27…35), **9 tables / 16 foreign keys**, **53 commits across 18–24 Dec** (17 + 7 + 12 + 11 + 4 + 2 — the last two are the peer-testing fix `bfeb82e` and the peer-testing evidence commit). Sources: `docs/03-testing/test-plan-and-results.md`, `docs/00-project-management/daily-log.md`, `docs/06-report/final-project-report.md`. If peer-testing fixes add commits or tests, update slides 16 and 20 and the same documents.
 
 The 35 manual checks include the edge cases on slide 6/7: unauthorised access (403), duplicate FAQ question (409), invalid/scanned uploads, unknown course filter (400), and HTML/SQL characters in a query.
 

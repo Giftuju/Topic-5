@@ -3,15 +3,16 @@
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
 The tree below lists **every tracked file** (**230 files** after the 23 Dec 2026 final development
 work, which added the final 23-slide PowerPoint deck `slides/courseqa-defence-slides.pptx` on top
-of the 229 files from the 22 Dec official-document corrections and evening audit; the first version
-of this package listed 183 files). Generated folders that are **not** part of the
+of the 229 files from the 22 Dec official-document corrections and evening audit; no files were
+added or removed by the 24 Dec peer-testing fix/evidence commits; the first version of this package
+listed 183 files). Generated folders that are **not** part of the
 repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 51 commits: 18, 19, 21, 22 and 23 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 53 commits: 18, 19, 21, 22, 23 and 24 Dec 2026)
 
 ```
 course-qa/

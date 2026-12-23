@@ -1,7 +1,7 @@
 # 13. Actual Problems Encountered During Implementation and How They Were Resolved
 
 Every problem below was really observed in command output, logs, tests or the browser on
-18, 19, 21 and 22 December 2026 (problems 14–16 were added on 19 and 21 December; problems 17–18 on 22 December; problems 19–20 on 22 December evening, from the quality audit). Format:
+18, 19, 21 and 22 December 2026 (problems 14–16 were added on 19 and 21 December; problems 17–18 on 22 December; problems 19–20 on 22 December evening, from the quality audit; problem 21 on 24 December, from peer testing). Format:
 **Symptom → Cause → Fix → Proof**.
 
 ---
@@ -129,6 +129,13 @@ Every problem below was really observed in command output, logs, tests or the br
 * **Fix:** `SET time_zone = '+00:00';` at the top of both SQL scripts after the database is selected (and before any inserts), so seeded rows are stored in UTC like every application-written row. Regression assertion in `FaqIntegrationTest`: the seeded FAQ's `createdAt` is not in the future (more than 120 s ahead of now).
 * **Proof:** MAN-27 — seeded FAQ 1 `createdAt=2026-12-22T12:08:15.815689Z`, 20.8 s before UTC now; test database seeded FAQ `created_at=2026-12-22 12:07:52` vs `utc_now` `12:11:07`; E2E screenshots refreshed (commit `8be5640`) show consistent dates; `mvn test` → 134 tests, 0 failures.
 * **Lesson:** when SQL scripts and an ORM both write timestamps, pin the session time zone in the scripts too.
+
+### 21. Peer testing: FAQ question made only of punctuation was accepted (24 Dec 2026)
+* **Symptom (reported by peer tester `Anthony-Jay1`, GitHub issue #3, 23 Dec 2026):** an instructor could save an FAQ with the question `????!!!!!` and answer "Test answer."; the FAQ existed in the database as FAQ #101 (course CS301).
+* **Cause:** `FaqRequest.question` had `@NotBlank` and `@Size` but no content rule; a punctuation-only string is not blank, so Bean Validation accepted it and `FaqService.create` saved it.
+* **Fix (commit `bfeb82e`):** added `@Pattern(regexp = "(?s).*[\p{L}\p{N}].*", message = "Question must contain at least one letter or digit")` to `FaqRequest.question`; applies to create and update; the frontend shows the returned field error in the dialog alert. Regression assertions added inside `FaqIntegrationTest.faqValidationRejectsMissingQuestionOrAnswer` (create and update; test count stays 134).
+* **Proof:** live API `POST /api/faqs` with `{"question":"????!!!!!","answer":"Test answer.","courseId":1}` → HTTP 400 `VALIDATION_FAILED`, `fieldErrors.question = "Question must contain at least one letter or digit"`; real Chrome dialog displays that message and remains open; a valid question (`What is 2NF?`) is still saved (201); `mvn test` → 134 tests, 0 failures; fresh-DB Chrome E2E 28/28 passed. Issue #3 commented with evidence and closed.
+* **Lesson:** `@NotBlank` is not enough for free-text fields — require meaningful content (at least one letter or digit) and test both create and update paths. Of the three issues received from peer testing, this was the only real defect; #1 (wrong password) and #2 (short abbreviations) were verified not reproducible with evidence and closed.
 
 ---
 
