@@ -3,6 +3,7 @@ package com.campus.courseqa.faq;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -16,6 +17,7 @@ public final class FaqDtos {
     public record FaqRequest(
             @NotBlank(message = "Question is required")
             @Size(max = 500, message = "Question must be at most 500 characters")
+            @Pattern(regexp = "(?s).*[\\p{L}\\p{N}].*", message = "Question must contain at least one letter or digit")
             String question,
 
             @NotBlank(message = "Answer is required")

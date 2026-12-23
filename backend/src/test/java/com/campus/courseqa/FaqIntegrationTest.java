@@ -218,6 +218,21 @@ class FaqIntegrationTest extends IntegrationTestSupport {
                         .content("{\"question\":\"Q?\",\"answer\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.answer").exists());
+
+        // Regression for peer-testing issue #3 (23 Dec 2026): a question made only of punctuation
+        // or symbols must be rejected on create and on update, with a clear field error.
+        mockMvc.perform(post("/api/faqs").header(HttpHeaders.AUTHORIZATION, instructor1())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"????!!!!!\",\"answer\":\"Test answer.\",\"courseId\":1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors.question").value("Question must contain at least one letter or digit"));
+
+        mockMvc.perform(put("/api/faqs/1").header(HttpHeaders.AUTHORIZATION, admin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"????!!!!!\",\"answer\":\"Test answer.\",\"courseId\":1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.question").value("Question must contain at least one letter or digit"));
     }
 
     @Test
