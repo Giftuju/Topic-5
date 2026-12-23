@@ -45,7 +45,7 @@ project. Keep this file growing as new terms are met.
 ## E
 
 * **Entity (JPA)** — a Java class mapped to a database table. *CourseQ:* `User`, `CourseCategory`, `Course`, `CourseDocument`, `KnowledgeChunk`, `Faq`, `QueryHistory`, `QueryResultPassage`.
-* **ERD (Entity Relationship Diagram)** — a diagram of database tables and how they relate. *CourseQ:* `docs/02-design/database-design.md`.
+* **ERD (Entity Relationship Diagram)** — a diagram of database tables and how they relate. *CourseQ:* `docs/02-design/database-design.md`; editable draw.io version: `docs/02-design/CourseQ-ERD.drawio` (PNG preview `CourseQ-ERD.png`).
 * **Exception handling** — catching errors and turning them into safe responses instead of crashing. *CourseQ:* `GlobalExceptionHandler` maps exceptions to `ApiError` JSON.
 * **Extractor** — class that reads one file format and returns text blocks. *CourseQ:* `TextExtractor` interface with four implementations.
 
@@ -59,7 +59,7 @@ project. Keep this file growing as new terms are met.
 
 ## G
 
-* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **53 commits** across 18–24 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
+* **Git** — distributed version control system that records snapshots (commits) of a project. *CourseQ:* branch `main`, **54 commits** across 18–24 Dec 2026 (author Giftuju), pushed to https://github.com/Giftuju/Topic-5; each real work day adds commits.
 * **GitHub / Gitee** — websites that host Git repositories. *CourseQ:* GitHub chosen (via VPN proxy); Gitee as fallback.
 
 ## H

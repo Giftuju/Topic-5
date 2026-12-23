@@ -87,10 +87,10 @@ created that day as the single quick-start context for assistants and developers
   `slides/courseqa-defence-slides.html` is the earlier 19-slide interactive preview.
 * **Archives:** `~/Desktop/CourseQ_Source_Code_Study.zip` (sanitized study copy; its `COMMIT_ID.txt`
   records the commit) and `../course-qa-technical-package.zip` (tracked files only) — both rebuilt
-  at the final commit of 24 Dec 2026 after the peer-testing fix/evidence commits (53 commits).
-* **Git:** real work days 18, 19, 21, 22, 23 and 24 Dec 2026; **53 commits** after 24 Dec (17 on 18 Dec,
-  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec, 2 on 24 Dec: peer-testing fix `bfeb82e` +
-  peer-testing evidence/docs); every commit has a real timestamp and the trailer
+  at the final commit of 24 Dec 2026 after the peer-testing fix/evidence commits and the draw.io ERD commit (54 commits).
+* **Git:** real work days 18, 19, 21, 22, 23 and 24 Dec 2026; **54 commits** after 24 Dec (17 on 18 Dec,
+  7 on 19 Dec, 12 on 21 Dec, 11 on 22 Dec, 4 on 23 Dec, 3 on 24 Dec: peer-testing fix `bfeb82e` +
+  peer-testing evidence/docs + editable draw.io ERD `CourseQ-ERD.drawio`); every commit has a real timestamp and the trailer
   `Co-Authored-By: Claude Code <noreply@anthropic.com>` when AI-assisted. Remote `origin/main`
   kept in sync after each session (final `main` = `origin/main` after the 24 Dec commits).
 
@@ -113,7 +113,7 @@ given in the instructor documents):**
 |------|------|
 | **Tue 22 Dec** | Official-document verification/correction of CR-5A/CR-5B (done); audit fixes (stale `updatedAt` responses, UTC seed timestamps); functional checks, full regression, docs (done) |
 | **Wed 23 Dec — FINAL DEVELOPMENT DAY ✅ done** | Completed: final verification on fresh DB (backend 134, frontend 15, build OK, Chrome E2E 28/28, 0 console errors, 14 screenshots refreshed); report finalised incl. §9.1 AI Usage Log (a)–(d); defence package/slides/AGENTS/plan/test plan updated; final 23-slide PowerPoint deck added in the evening; 4 commits on 23 Dec; late evening peer-testing session with Anthony Jay (`Anthony-Jay1`): 3 issues filed on `Anthony-Jay1/Topic-6`, 3 received on `Giftuju/Topic-5` (#1–#3); archives rebuilt and pushed |
-| **Thu 24 Dec — Peer-testing follow-up & defence preparation ✅ follow-up done** | Early hours: peer issues triaged — #1 wrong password and #2 short abbreviations verified not reproducible with evidence; #3 punctuation-only FAQ question fixed (`bfeb82e`) with regression assertions; `mvn test` 134, `npm test` 15, fresh-DB E2E 28/28 pass; evidence recorded in report §8 / peer plan §4–§6; GitHub issues commented and closed; 2 commits on 24 Dec (53 total). Remaining: defence preparation for Fri 25 Dec |
+| **Thu 24 Dec — Peer-testing follow-up & defence preparation ✅ follow-up done** | Early hours: peer issues triaged — #1 wrong password and #2 short abbreviations verified not reproducible with evidence; #3 punctuation-only FAQ question fixed (`bfeb82e`) with regression assertions; `mvn test` 134, `npm test` 15, fresh-DB E2E 28/28 pass; evidence recorded in report §8 / peer plan §4–§6; GitHub issues commented and closed; 3 commits on 24 Dec (54 total, incl. editable draw.io ERD). Remaining: defence preparation for Fri 25 Dec |
 | **Fri 25 Dec — Individual Defence** | Live defence (official Day 10 content): 3–5 min demo + 2–3 min code Q&A; system operational, reproducible and documented |
 
 **Conflicts / flags:**
@@ -201,7 +201,7 @@ reset it before each test with `backend/src/test/resources/db/reset-test-data.sq
   limitations:** no screenshots were attached in any of the six GitHub issues; 2 of the 3 received
   issues were not defects.
 * Final development day (Wed 23 Dec) and peer-testing follow-up (24 Dec early hours) COMPLETED:
-  verification 134 / 15 / 28 E2E, peer fix `bfeb82e`, evidence and docs updated, 53 commits total
+  verification 134 / 15 / 28 E2E, peer fix `bfeb82e`, evidence/docs and editable draw.io ERD added, 54 commits total
   (including the final 23-slide PowerPoint deck). **Remaining: only the student's own defence
   preparation for Friday 25 December** (rehearse the 23-slide deck + live demo, code walkthrough,
   edge cases and a small live change).

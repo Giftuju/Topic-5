@@ -877,11 +877,11 @@ CR-5B work (database, backend, tests, frontend, E2E, docs) — 12 commits on 21 
 E2E `556295c`, docs; evening audit fixes `40fa7e6` and refreshed screenshots `8be5640`; `AGENTS.md`
 and documentation); and **4 commits on 23 December** (final verification screenshots `c26a34b`,
 final documentation incl. report §9.1 AI Usage Log, defence/slides, final 23-slide PowerPoint
-deck) and **2 commits on 24 December** (peer-testing fix `bfeb82e`, peer-testing evidence/docs) —
-**53 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`; after the 21 Dec
+deck) and **3 commits on 24 December** (peer-testing fix `bfeb82e`, peer-testing evidence/docs,
+editable draw.io ERD) — **54 commits in total**. The remote is `https://github.com/Giftuju/Topic-5`; after the 21 Dec
 work `origin/main` was confirmed at `8dc5bd7` (35 commits), the 22 Dec commits were pushed and
 confirmed in sync (47 commits), the 23 Dec commits were pushed and confirmed in sync (51 commits),
-and the 24 Dec commits were pushed and confirmed in sync (53 commits). Real work started
+and the 24 Dec commits were pushed and confirmed in sync (54 commits). Real work started
 18 December 2026; the Day 2 design and Day 5 MVP artefacts exist but were not delivered on their
 official days; the Day 6 change requests were first implemented on 21 December and **corrected
 and verified against the official document on 22 December**. **Peer testing (Day 8)** was

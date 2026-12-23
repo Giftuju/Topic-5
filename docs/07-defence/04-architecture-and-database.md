@@ -347,6 +347,8 @@ Additional database rules enforced **in services** (not by FKs):
 
 ## 5. Complete Entity Relationship Diagram (ERD)
 
+> An editable draw.io version of this ERD is `../02-design/CourseQ-ERD.drawio` (PNG preview: `../02-design/CourseQ-ERD.png`).
+
 ```mermaid
 erDiagram
     USERS ||--o{ COURSES : "instructor_id (RESTRICT)"

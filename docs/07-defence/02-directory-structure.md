@@ -1,18 +1,19 @@
 # 2. Complete Project Directory Structure
 
 Repository root: `course-qa/` (inside `/Users/mac/Documents/School Files/3rd Year/1st Sems/2 weeks project/`).
-The tree below lists **every tracked file** (**230 files** after the 23 Dec 2026 final development
-work, which added the final 23-slide PowerPoint deck `slides/courseqa-defence-slides.pptx` on top
-of the 229 files from the 22 Dec official-document corrections and evening audit; no files were
-added or removed by the 24 Dec peer-testing fix/evidence commits; the first version of this package
-listed 183 files). Generated folders that are **not** part of the
+The tree below lists **every tracked file** (**232 files** after 24 Dec 2026: 230 after the
+23 Dec 2026 final development work, which added the final 23-slide PowerPoint deck
+`slides/courseqa-defence-slides.pptx` on top of the 229 files from the 22 Dec official-document
+corrections and evening audit; no files were added or removed by the early 24 Dec peer-testing
+fix/evidence commits; later on 24 Dec two ERD files were added — `docs/02-design/CourseQ-ERD.drawio`
+and `docs/02-design/CourseQ-ERD.png`; the first version of this package listed 183 files). Generated folders that are **not** part of the
 repository are shown only for orientation:
 
 * `backend/target/` — Maven build output (compiled classes, test reports, JAR) — ignored by Git
 * `backend/data/uploads/` — runtime storage for uploaded documents (UUID file names) — ignored by Git
 * `frontend/node_modules/` — installed npm dependencies (~205 MB) — ignored by Git
 * `frontend/dist/` — production build output — ignored by Git
-* `.git/` — Git internal database (branch `main`, 53 commits: 18, 19, 21, 22, 23 and 24 Dec 2026)
+* `.git/` — Git internal database (branch `main`, 54 commits: 18, 19, 21, 22, 23 and 24 Dec 2026)
 
 ```
 course-qa/
@@ -267,6 +268,8 @@ course-qa/
     ├── 02-design/
     │   ├── system-architecture.md    High-level diagram, layers, request lifecycle, design trade-offs
     │   ├── database-design.md        ERD, column notes, referential actions, indexes, SQL examples, integrity
+    │   ├── CourseQ-ERD.drawio        Editable draw.io ERD (9 tables, 16 foreign keys; added 24 Dec 2026)
+    │   ├── CourseQ-ERD.png           High-resolution PNG preview of CourseQ-ERD.drawio
     │   ├── workflows.md              State machine, flowcharts, sequence diagrams, FAQ decision flow, scoring formula, RBAC matrix
     │   ├── ui-wireframes.md          ASCII wireframes per screen + screenshots references
     │   └── api-specification.md      Every endpoint with request/response JSON and error format

@@ -10,7 +10,7 @@ timestamps are never backdated or manipulated. Days with no real change have no 
 | 2026-12-21 | Morning: five missing edge-case integration tests → **118 backend tests**; 17-slide presentation deck and presenting guide; docs updated. Later: **instructor mid-term change requests CR-5A (Answer Feedback) and CR-5B (Course-Scoped Filtering) implemented end-to-end** — new `answer_feedback` table (9 tables / 16 FKs) + migration, backend endpoints, frontend screens, new tests → **124 backend tests**, 12 Vitest tests, **21 browser E2E checks**, 10 screenshots; CR records, requirements, design, test report, defence package and 19-slide deck updated | `test(backend): …` + `docs(slides): …` + `docs: …` + `feat(db): add answer_feedback table…` (`3f0c568`) + `feat(backend): CR-5A … and CR-5B …` (`4da83e1`) + `test(backend): add FeedbackIntegrationTest…` (`56d7398`) + `fix(backend): reject unknown course filter…` (`55c483c`) + `feat(frontend): CR-5A … CR-5B …` (`0005714`) + `test(frontend): extend browser E2E to 21 checks…` (`13a9533`) + docs commits |
 | 2026-12-22 | **Official Mid-Term Change document read verbatim** after an independent review flagged a mismatch: completed the official **CR-5A instructor flow** (Low-Satisfaction Questions page/API with own-course restrictions; one-click Convert to FAQ → prefilled form → reviewed official FAQ with duplicate protection) and **corrected CR-5B to strict FAQ scoping** (general FAQs no longer recalled under a course filter; course dropdown grouped by document category). Tests → **134 backend**, **15 Vitest**, **28 Chrome E2E checks**, 14 screenshots; requirements, design, test plan, CR records, defence package and slides updated. Evening: created `AGENTS.md`; quality audit found and fixed 2 defects (stale `updatedAt` in update responses; mixed local/UTC seed timestamps) with regression assertions; live manual checks MAN-27…MAN-35; full regression re-run (134/15/28); screenshots refreshed. **Peer testing was NOT performed** — practical session moved to **Thu 24 Dec**; Wed 23 Dec = final development day; Fri 25 Dec = defence | `feat(backend): complete CR-5A instructor flow and strict CR-5B FAQ scoping` (`11816aa`) + `test(backend): cover low-satisfaction retrieval, FAQ conversion, duplicates and strict scoping` (`be7f35a`) + `feat(frontend): Low-Satisfaction Questions page with prefilled Convert-to-FAQ (CR-5A), strict CR-5B wording` (`bbe5571`) + `test(frontend): E2E covers CR-5A instructor conversion and strict CR-5B scoping (28 checks)` (`556295c`) + `fix(backend): return fresh updatedAt from update responses and seed UTC timestamps` (`40fa7e6`) + `test(frontend): refresh E2E screenshots after timestamp and timezone fixes` (`8be5640`) + docs commits (11 commits on 22 Dec) |
 | 2026-12-23 | **Final development day:** final comprehensive verification on a freshly initialised database — backend **134 tests**, frontend **15 Vitest tests**, `npm run build` success, Chrome E2E **28/28**, 0 console errors, 14 screenshots refreshed; 9 tables / 16 foreign keys, UTC seed check; final report completed incl. the required concise **AI Usage Log (a)–(d)** section (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan updated for the final status. **Evening:** final **23-slide PowerPoint deck** (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style DB diagram) added and slide references/docs updated. **Late evening: peer-testing session held with classmate Anthony Jay (`Anthony-Jay1`) — 3 issues filed on `Anthony-Jay1/Topic-6` (closed by partner), 3 issues received on `Giftuju/Topic-5` (#1–#3).** Both archives rebuilt; no peer-testing fabrication | `test(frontend): refresh screenshots from final E2E verification run` (`c26a34b`) + `docs: record final verification, AI usage summary and 23 Dec status` (`5ec6217`) + `docs(defence): final 23 Dec verification status for defence package and slides` (`790fb01`) + `docs(slides): add final 23-slide PowerPoint deck and update slide references` (`69d251c`) (4 commits on 23 Dec) |
-| 2026-12-24 | **Peer-testing follow-up (early hours):** verified the 3 received issues — #1 wrong password not reproducible (401 + clear UI alert), #2 short abbreviations not reproducible with official CS301 materials (SQL/2NF recalled; PK/FK absent from material), #3 punctuation-only FAQ question confirmed and fixed with a `@Pattern` letter/digit rule + regression assertions; regression `mvn test` 134 / `npm test` 15 / fresh-DB E2E 28/28 pass; peer-testing plan §4–6, final report §8, test plan, development plan, traceability, environment report, AGENTS, defence package, glossaries, slides README and PowerPoint slide 20 updated; GitHub issues commented and closed; archives rebuilt | `fix(faq): reject questions without letters or digits (closes #3)` (`bfeb82e`) + `docs: record genuine peer-testing session and issue outcomes` (2 commits on 24 Dec) |
+| 2026-12-24 | **Peer-testing follow-up (early hours):** verified the 3 received issues — #1 wrong password not reproducible (401 + clear UI alert), #2 short abbreviations not reproducible with official CS301 materials (SQL/2NF recalled; PK/FK absent from material), #3 punctuation-only FAQ question confirmed and fixed with a `@Pattern` letter/digit rule + regression assertions; regression `mvn test` 134 / `npm test` 15 / fresh-DB E2E 28/28 pass; peer-testing plan §4–6, final report §8, test plan, development plan, traceability, environment report, AGENTS, defence package, glossaries, slides README and PowerPoint slide 20 updated; GitHub issues commented and closed; archives rebuilt. **Later on 24 Dec:** editable draw.io ERD added (`docs/02-design/CourseQ-ERD.drawio` + PNG preview) and final counts + submission package updated | `fix(faq): reject questions without letters or digits (closes #3)` (`bfeb82e`) + `docs: record genuine peer-testing session and issue outcomes` + `docs(design): add editable draw.io ERD and update final counts` (3 commits on 24 Dec) |
 
 ---
 
@@ -482,7 +482,7 @@ the real links, titles, timestamps and outcomes; final report §8 rewritten from
 evidence (3 filed, 3 received, 1 fixed, 2 not reproducible) and commit table updated; test plan
 defect 8 added; development plan, traceability, environment report, `AGENTS.md`, defence package
 (README, 01, 02, 03, 04, 09, 10 problem 21, 11, 12, 14), both glossaries, `slides/README.md` and
-PowerPoint slide 20 count updated to **53 commits across 18–24 Dec**.
+PowerPoint slide 20 count updated to **53 commits across 18–24 Dec** at that point (later 54 after the ERD commit below).
 
 **Honest notes:** none of the six GitHub issues had an attached screenshot in the issue body
 (the three received issues also left the Actual Result placeholder unfilled — the owner verified
@@ -490,9 +490,27 @@ them); two of the three received issues were not defects; the session was held o
 rather than the rescheduled 24 Dec, and the fix/docs landed just after midnight (24 Dec 00:00+ CST).
 Nothing was fabricated or backdated.
 
-**Commits on 24 December (2):** `bfeb82e` `fix(faq): reject questions without letters or digits
+**Commits on 24 December so far (2):** `bfeb82e` `fix(faq): reject questions without letters or digits
 (closes #3)`; `docs: record genuine peer-testing session and issue outcomes` — **53 commits in
-total** (17 + 7 + 12 + 11 + 4 + 2). Remaining: defence preparation for Friday 25 December.
+total at that point** (17 + 7 + 12 + 11 + 4 + 2).
+
+---
+
+## 2026-12-24 (later) — editable draw.io ERD and final submission package
+
+At the student's request all four required final deliverables were grouped into a submission folder
+`~/Desktop/courseq/` (source code + Git history, reproducible setup package, documentation/report,
+slides + live demo info; no repository changes at that step). An editable draw.io ERD was created
+at `docs/02-design/CourseQ-ERD.drawio` with a PNG preview `docs/02-design/CourseQ-ERD.png` — all 9
+tables and 16 foreign keys, PK/FK/UK badges, solid mandatory / dashed nullable relationships and a
+legend. It was checked by exporting the PNG with draw.io desktop 32.7.4 and inspecting the render.
+
+Committed as `docs(design): add editable draw.io ERD and update final counts` — **54 commits in
+total** (17 + 7 + 12 + 11 + 4 + 3); **232 tracked files**. All documents, `slides/README.md` and
+PowerPoint slide 20 (in the repository and Desktop copies) were updated to 54 commits / 232 files;
+both archives were rebuilt at the new commit; the submission folder snapshot was refreshed. No
+application code, tests or database were changed. Remaining: defence preparation for Friday
+25 December.
 
 ---
 

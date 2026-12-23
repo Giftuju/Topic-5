@@ -21,7 +21,7 @@ follow-up (issue triage, fix `bfeb82e`, evidence).
 > question) was confirmed and fixed in `bfeb82e`** with regression assertions. Honest limitation:
 > no screenshots were attached in any of the six GitHub issues. The final development day
 > (23 Dec) and the peer-testing follow-up (24 Dec early hours) are complete (134 backend tests,
-> 15 frontend tests, 28/28 Chrome E2E after the fix; **53 commits** across 18–24 Dec 2026,
+> 15 frontend tests, 28/28 Chrome E2E after the fix; **54 commits** across 18–24 Dec 2026,
 > author Giftuju, remote https://github.com/Giftuju/Topic-5). The **official Mid-Term Change
 > document was read verbatim on 22 December 2026**; the CR-5A instructor flow was completed and
 > CR-5B corrected to strict FAQ scoping (see the CR records §8). The individual defence is
@@ -37,7 +37,7 @@ follow-up (issue triage, fix `bfeb82e`, evidence).
 | 3 | Every technology used and why it was selected | `03-technology-stack.md` |
 | 4 | System architecture diagram | `04-architecture-and-database.md` §1 (also `../02-design/system-architecture.md`) |
 | 5 | Actual database tables, fields, constraints, relationships | `04-architecture-and-database.md` §2–§4 (deeper: `../02-design/database-design.md`) |
-| 6 | Complete Entity Relationship Diagram (ERD) | `04-architecture-and-database.md` §5 (also `../02-design/database-design.md` §1) |
+| 6 | Complete Entity Relationship Diagram (ERD) | `04-architecture-and-database.md` §5 (also `../02-design/database-design.md` §1 and editable draw.io `../02-design/CourseQ-ERD.drawio` / `CourseQ-ERD.png`) |
 | 7 | Authentication and authorization implementation | `05-auth-and-security.md` |
 | 8 | Document uploading, validation, extraction and chunking | `06-document-pipeline.md` |
 | 9 | Actual search algorithm and relevance score (with formulas) | `07-search-faq-history.md` §1–§3 |

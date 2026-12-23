@@ -357,7 +357,7 @@ Full request/response details: `docs/02-design/api-specification.md`.
 | Change request records (CR-5A Answer Feedback — incl. instructor Low-Satisfaction → Convert to FAQ; CR-5B Course-Scoped Filtering — strict FAQ scope) | `docs/04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` (both with official verification tables §8; + blank template) |
 | Day 8 peer-testing plan & issue template | `docs/05-peer-testing/00-peer-testing-plan.md`, `01-issue-report-template.md` |
 | System architecture | `docs/02-design/system-architecture.md` |
-| Database design & ERD | `docs/02-design/database-design.md` |
+| Database design & ERD | `docs/02-design/database-design.md`; editable draw.io version `docs/02-design/CourseQ-ERD.drawio` (PNG preview `docs/02-design/CourseQ-ERD.png`) |
 | Core business workflows & state diagrams | `docs/02-design/workflows.md` |
 | UI wireframes | `docs/02-design/ui-wireframes.md` |
 | API specification | `docs/02-design/api-specification.md` |

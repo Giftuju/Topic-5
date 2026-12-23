@@ -4,6 +4,7 @@
 **Source of truth:** `database/init.sql` (schema + seeds, **9 tables / 16 foreign keys**) and `database/init-test.sql` (test schema).
 **Upgrade script for existing databases:** `database/migrations/CR-5A_answer_feedback.sql`.
 **ORM mapping:** JPA/Hibernate entities validated at startup (`ddl-auto: validate`).
+**Editable diagram (added 24 Dec 2026):** `docs/02-design/CourseQ-ERD.drawio` (draw.io / diagrams.net) with PNG preview `docs/02-design/CourseQ-ERD.png`; the Mermaid ERD below is the text source embedded in this document.
 
 ---
 

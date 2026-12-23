@@ -169,7 +169,9 @@ tables: `docs/02-design/system-architecture.md`, `docs/02-design/workflows.md`.
 | 9 | `answer_feedback` | **CR-5A:** one optional rating per history entry (`UNIQUE query_history_id`), `helpful`, `comment`, cascades |
 
 The Entity Relationship Diagram (ERD) is in `docs/02-design/database-design.md` §1 (and
-`docs/07-defence/04-architecture-and-database.md` §5); column-level notes, referential actions,
+`docs/07-defence/04-architecture-and-database.md` §5); an editable draw.io version is
+`docs/02-design/CourseQ-ERD.drawio` with a PNG preview `docs/02-design/CourseQ-ERD.png`;
+column-level notes, referential actions,
 index justification and verification SQL are in the same files. The schema survives deletions
 through deliberate snapshot columns plus `ON DELETE SET NULL` foreign keys, so history always
 shows what the student actually saw.
@@ -374,7 +376,7 @@ timestamps are recorded in `docs/05-peer-testing/00-peer-testing-plan.md` §4–
 * **Honest timeline:** real work started on **18 December 2026** (before that only the two
   instructor documents existed). Day 2 design and Day 5 MVP artefacts were therefore produced
   late; this is recorded in `docs/00-project-management/development-plan.md` and `daily-log.md`.
-* **Real work days and commits (53 commits in total):**
+* **Real work days and commits (54 commits in total):**
 
 | Date | Commits | Content |
 |------|--------:|---------|
@@ -383,7 +385,7 @@ timestamps are recorded in `docs/05-peer-testing/00-peer-testing-plan.md` §4–
 | 21 Dec 2026 | 12 | Five extra edge-case tests; 17-slide deck; CR-5A + CR-5B first implementation (db, backend, tests, fix, frontend, E2E); documentation and defence-package updates (deck extended to 19 slides); GitHub sync record |
 | 22 Dec 2026 | 11 | **Official Mid-Term Change document read verbatim:** CR-5A instructor Low-Satisfaction Questions + Convert-to-FAQ flow, strict CR-5B FAQ scoping, tests (134 backend, 15 frontend, 28 E2E), documentation and slide updates. **Evening audit:** `saveAndFlush` fresh `updatedAt` responses + UTC seed timestamps with regression assertions (`40fa7e6`), refreshed screenshots (`8be5640`), `AGENTS.md`, manual checks MAN-27…MAN-35, revised schedule docs |
 | 23 Dec 2026 | 4 | **Final development day:** final verification on a freshly initialised database (backend 134, frontend 15, build success, Chrome E2E 28/28, 0 console errors), 14 screenshots refreshed (`c26a34b`); 9 tables / 16 foreign keys and UTC seed confirmed; final report completed incl. the required concise **AI Usage Log (a)–(d)** (§9.1) and corrected screenshot counts; defence package, slides, AGENTS.md, plan, traceability and test plan finalised; archives rebuilt; no peer-testing claim. **Evening:** final 23-slide PowerPoint deck (`slides/courseqa-defence-slides.pptx`, 16:9, speaker notes, annotated result page, ERD-style database diagram) added to the repository and slide references/docs updated |
-| 24 Dec 2026 | 2 | **Peer-testing follow-up (early hours):** verified the 3 issues received on 23 Dec (#1 and #2 not reproducible; #3 confirmed and fixed in `bfeb82e` with validation pattern + regression assertions), re-ran backend 134 / frontend 15 / fresh-DB Chrome E2E 28/28, recorded the genuine peer-testing evidence in `docs/05-peer-testing/`, final report, test plan, defence package and glossaries, and updated the PowerPoint commit count |
+| 24 Dec 2026 | 3 | **Peer-testing follow-up (early hours):** verified the 3 issues received on 23 Dec (#1 and #2 not reproducible; #3 confirmed and fixed in `bfeb82e` with validation pattern + regression assertions), re-ran backend 134 / frontend 15 / fresh-DB Chrome E2E 28/28, recorded the genuine peer-testing evidence in `docs/05-peer-testing/`, final report, test plan, defence package and glossaries, and updated the PowerPoint commit count. **Later on 24 Dec:** editable draw.io ERD added (`docs/02-design/CourseQ-ERD.drawio` + `CourseQ-ERD.png`, 9 tables / 16 foreign keys); counts updated to 54 commits / 232 tracked files |
 
 * No commit was backdated, emptied or fabricated; timestamps are real. Remote:
   https://github.com/Giftuju/Topic-5 — pushed and confirmed in sync with `origin/main` after each
@@ -391,8 +393,8 @@ timestamps are recorded in `docs/05-peer-testing/00-peer-testing-plan.md` §4–
   corrections, the evening audit fixes and the documentation updates; 23 Dec: 50 commits after the
   final verification screenshots `c26a34b`, the final documentation and the defence/slides
   updates, then 51 commits after the final 23-slide PowerPoint deck was added with the slide
-  reference updates; **24 Dec: 53 commits** after the peer-testing fix `bfeb82e` and the
-  peer-testing evidence commit).
+  reference updates; **24 Dec: 54 commits** after the peer-testing fix `bfeb82e`, the
+  peer-testing evidence commit and the editable draw.io ERD commit).
 * **AI usage:** Claude Code (Anthropic) was used as an assistant for code, tests and
   documentation throughout; all output was verified by real builds, tests and database queries.
   Real AI mistakes and how they were caught are listed in `docs/06-report/ai-usage-log.md`.
@@ -401,7 +403,7 @@ timestamps are recorded in `docs/05-peer-testing/00-peer-testing-plan.md` §4–
 ### 9.1 AI Usage Log (concise section required by the Course Guidelines — 0.5–1 page)
 
 **(a) Tools used.** Claude Code (Anthropic) was the only AI coding assistant used, throughout
-18–23 December 2026. Its output was never accepted on trust: every change was reviewed in
+18–24 December 2026. Its output was never accepted on trust: every change was reviewed in
 `git diff`, built, tested and checked against the real database before commit. Full chronological
 log: `docs/06-report/ai-usage-log.md`.
 
@@ -524,7 +526,7 @@ were verified not reproducible and one genuine input-validation defect (punctuat
 question) was fixed in commit `bfeb82e` with regression assertions and re-verified (backend 134,
 frontend 15, fresh-database Chrome E2E 28/28). The only remaining obligation is the student's own
 defence preparation for Friday 25 December; the archives were rebuilt at the final commit
-(53 commits across 18–24 December).
+(54 commits across 18–24 December).
 
 ---
 
@@ -559,7 +561,7 @@ Upgrade an existing database instead of recreating it:
 | Topic | File |
 |-------|------|
 | Requirements and traceability | `docs/01-requirements/requirements-analysis.md`, `requirement-traceability-matrix.md` |
-| Architecture, database, workflows, wireframes, API | `docs/02-design/` (5 files) |
+| Architecture, database, workflows, wireframes, API, editable ERD (draw.io + PNG preview) | `docs/02-design/` (7 files) |
 | Test plan and results | `docs/03-testing/test-plan-and-results.md` |
 | Change request records | `docs/04-change-requests/CR-5A-answer-feedback.md`, `CR-5B-course-scoped-filtering.md` |
 | Peer-testing plan and trackers | `docs/05-peer-testing/` |
